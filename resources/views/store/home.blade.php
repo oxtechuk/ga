@@ -1315,7 +1315,7 @@
           <div class="cars__left">
             @foreach($offers->slice(1, 2) as $item)
             <div class="car-card">
-              <img class="car-card__img" src="{{ asset('storage/' . ($item->image ?? $item->thumbnail)) }}" alt="{{ $item->name }}" onerror="this.style.opacity='0.3'" />
+              <img loading="lazy" class="car-card__img" src="{{ asset('storage/' . ($item->image ?? $item->thumbnail)) }}" alt="{{ $item->name }}" onerror="this.style.opacity='0.3'" />
               <div class="car-card__overlay"></div>
               @if($item->badge_text)
                 <span class="car-card__badge car-card__badge--offer">{{ $item->badge_text }}</span>
@@ -1354,7 +1354,7 @@
           {{-- Right: Hero card --}}
           @php $hero = $offers->first(); @endphp
           <div class="car-hero">
-            <img class="car-hero__img" src="{{ asset('storage/' . ($hero->image ?? $hero->thumbnail)) }}" alt="{{ $hero->name }}" onerror="this.style.opacity='0.3'" />
+            <img loading="lazy" class="car-hero__img" src="{{ asset('storage/' . ($hero->image ?? $hero->thumbnail)) }}" alt="{{ $hero->name }}" onerror="this.style.opacity='0.3'" />
             <div class="car-hero__overlay"></div>
             @if($hero->badge_text)
               <span class="car-hero__badge-top">{{ $hero->badge_text }}</span>
@@ -1433,7 +1433,7 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
                             <a href="{{ route('store.cars.index', ['brand_id' => $brand->id]) }}" class="brand-premium-card">
                                 <div class="brand-card-logo">
                                     @if($brand->logo)
-                                        <img src="{{ asset('storage/' . $brand->logo) }}" alt="{{ $brand->name }}">
+                                        <img loading="lazy" src="{{ asset('storage/' . $brand->logo) }}" alt="{{ $brand->name }}">
                                     @else
                                         <div class="brand-initials">{{ substr($brand->name, 0, 1) }}</div>
                                     @endif
@@ -1477,7 +1477,7 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
                 @foreach($featuredCars as $car)
                 <div class="car-premium-card-v2 shadow-sm featured-item status-{{ $car->is_featured ? 'featured' : 'none' }}">
                     <div class="card-media">
-                        <img src="{{ asset('storage/' . $car->thumbnail) }}" alt="{{ $car->name }}" class="car-img-v2">
+                        <img loading="lazy" src="{{ asset('storage/' . $car->thumbnail) }}" alt="{{ $car->name }}" class="car-img-v2">
                         <div class="card-overlay-top">
                             <span class="year-badge">{{ $car->year ?? '2025' }}</span>
                         </div>
@@ -1986,7 +1986,7 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
                             <span class="car-card__year">{{ $car->year }}</span>
                         @endif
 
-                        <img class="car-card__image" src="{{ $car->thumbnail ? asset('storage/' . $car->thumbnail) : asset('assets/images/placeholder-car.jpg') }}" alt="{{ $car->name }}" />
+                        <img loading="lazy" class="car-card__image" src="{{ $car->thumbnail ? asset('storage/' . $car->thumbnail) : asset('assets/images/placeholder-car.jpg') }}" alt="{{ $car->name }}" />
                     </div>
 
                     <div class="car-card__body">
@@ -2076,7 +2076,7 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
           {{-- Column 1: Facebook --}}
           <div class="social-card-premium">
             @php $fbPost = $socialDesigns->where('platform', 'Facebook')->first() ?? $socialDesigns->first(); @endphp
-            <img class="main-img" src="{{ asset('storage/' . ($fbPost->image ?? '')) }}" alt="Facebook">
+            <img loading="lazy" class="main-img" src="{{ asset('storage/' . ($fbPost->image ?? '')) }}" alt="Facebook">
             <div class="overlay"></div>
             <div class="platform-badge fb">
                 <i class="bi bi-facebook"></i> Facebook
@@ -2090,7 +2090,7 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
           {{-- Column 2: Instagram --}}
           <div class="social-card-premium">
             @php $igPost = $socialDesigns->where('platform', 'Instagram')->first() ?? $socialDesigns->skip(1)->first(); @endphp
-            <img class="main-img" src="{{ asset('storage/' . ($igPost->image ?? '')) }}" alt="Instagram">
+            <img loading="lazy" class="main-img" src="{{ asset('storage/' . ($igPost->image ?? '')) }}" alt="Instagram">
             <div class="overlay"></div>
             <div class="platform-badge ig">
                 <i class="bi bi-instagram"></i> Instagram
@@ -2115,7 +2115,7 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
             <div class="stories-list">
                 @foreach($socialDesigns->slice(2)->take(2) as $story)
                 <div class="story-premium-item">
-                    <img src="{{ asset('storage/' . $story->image) }}" alt="Story">
+                    <img loading="lazy" src="{{ asset('storage/' . $story->image) }}" alt="Story">
                     <div class="story-badge-new">{{ __('جديد') }}</div>
                     <div class="story-premium-overlay">
                         <h5 class="story-item-title">{{ $story->getTranslation('name', app()->getLocale()) }}</h5>
@@ -2151,16 +2151,16 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
                 <div class="testimonial-premium-card-v2 h-100">
                   @if($testimonial->review_image)
                     <div class="testimonial-review-img-wrap">
-                      <img src="{{ asset('storage/' . $testimonial->review_image) }}" alt="Review Screenshot" class="testimonial-review-img">
+                      <img loading="lazy" src="{{ asset('storage/' . $testimonial->review_image) }}" alt="Review Screenshot" class="testimonial-review-img">
                     </div>
                   @endif
                   
                   <div class="testimonial-footer-v2">
                     <div class="author-avatar-v2">
                       @if($testimonial->image)
-                        <img src="{{ asset('storage/' . $testimonial->image) }}" alt="{{ $testimonial->name }}">
+                        <img loading="lazy" src="{{ asset('storage/' . $testimonial->image) }}" alt="{{ $testimonial->name }}">
                       @else
-                        <img src="{{ asset('assets/images/default-avatar.jpg') }}" alt="{{ $testimonial->name }}">
+                        <img loading="lazy" src="{{ asset('assets/images/default-avatar.jpg') }}" alt="{{ $testimonial->name }}">
                       @endif
                     </div>
 
@@ -2333,7 +2333,7 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
         <div style="background:#fff;border-radius:24px;max-width:460px;width:90%;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,0.3);position:relative;animation:popupIn 0.35s ease;">
             <button onclick="closePromoPopup()" style="position:absolute;top:12px;right:16px;border:none;background:none;font-size:28px;cursor:pointer;color:#666;z-index:10;line-height:1;">&times;</button>
             @if(!empty($promoPopup['image']))
-            <img src="{{ asset('storage/' . $promoPopup['image']) }}" alt="{{ $promoPopup['title'] }}" style="width:100%;max-height:240px;object-fit:cover;display:block;">
+            <img loading="lazy" src="{{ asset('storage/' . $promoPopup['image']) }}" alt="{{ $promoPopup['title'] }}" style="width:100%;max-height:240px;object-fit:cover;display:block;">
             @endif
             <div style="padding:32px 28px;text-align:center;">
                 <h4 style="font-weight:900;margin:0 0 8px;">{{ $promoPopup['title'] }}</h4>

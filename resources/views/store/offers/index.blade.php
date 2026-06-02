@@ -27,9 +27,9 @@
                 <div class="offer-new-card">
                     <div class="offer-img-wrapper">
                         @if($offer->image)
-                            <img src="{{ asset('storage/' . $offer->image) }}" alt="{{ $offer->title }}" class="offer-img">
+                            <img loading="lazy" src="{{ asset('storage/' . $offer->image) }}" alt="{{ $offer->title }}" class="offer-img">
                         @elseif($offer->cars->count() > 0)
-                            <img src="{{ asset('storage/' . $offer->cars->first()->thumbnail) }}" alt="{{ $offer->title }}" class="offer-img">
+                            <img loading="lazy" src="{{ asset('storage/' . $offer->cars->first()->thumbnail) }}" alt="{{ $offer->title }}" class="offer-img">
                         @else
                             <div class="offer-img bg-placeholder" style="background-image: url('https://images.unsplash.com/photo-1555215695-30049fa5a4fd?q=80&w=600&auto=format&fit=crop');"></div>
                         @endif
@@ -99,7 +99,7 @@
             @endif
 
             <div class="gallery__item {{ $class }}">
-              <img src="{{ asset('storage/' . $imgPath) }}" alt="Gallery Image" class="gallery__img" />
+              <img loading="lazy" src="{{ asset('storage/' . $imgPath) }}" alt="Gallery Image" class="gallery__img" />
             </div>
           @endforeach
         @else
@@ -117,7 +117,7 @@
             @endif
 
             <div class="gallery__item {{ $class }}">
-              <img src="{{ asset('storage/' . $car->thumbnail) }}" alt="{{ $car->name }}" class="gallery__img" />
+              <img loading="lazy" src="{{ asset('storage/' . $car->thumbnail) }}" alt="{{ $car->name }}" class="gallery__img" />
               <div class="gallery__overlay">
                 <span class="gallery__tag">{{ optional($car->brand)->name }} {{ $car->name }}</span>
                 <span class="gallery__price">{{ __('بـ') }} {{ number_format($car->cash_price) }} {!! __('ريال') !!}</span>
