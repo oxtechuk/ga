@@ -1,0 +1,201 @@
+<?php
+
+namespace App\Http\Controllers\CRM;
+
+use App\Http\Controllers\Controller;
+use App\Models\Setting;
+use Illuminate\Http\Request;
+
+class GeneralSettingController extends Controller
+{
+    public function index()
+    {
+        $settings = Setting::all()->pluck('value', 'key');
+        $cars = \App\Models\Car::select('id', 'name')->where('is_active', true)->orderBy('name')->get();
+        
+        $bentoCars = $settings['bento_cars'] ?? [];
+        if (!is_array($bentoCars) && is_string($bentoCars)) {
+            $bentoCars = json_decode($bentoCars, true) ?: [];
+        }
+
+        $socialMedia = $settings['social_media'] ?? [];
+        if (!is_array($socialMedia) && is_string($socialMedia)) {
+            $socialMedia = json_decode($socialMedia, true) ?: [];
+        }
+
+        return view('crm.settings.general', compact('settings', 'cars', 'bentoCars', 'socialMedia'));
+    }
+
+    public function seo()
+    {
+        $settings = Setting::all()->pluck('value', 'key');
+        return view('crm.settings.seo', compact('settings'));
+    }
+
+    public function integrations()
+    {
+        $settings = Setting::all()->pluck('value', 'key');
+        return view('crm.settings.integrations', compact('settings'));
+    }
+
+    public function update(Request $request)
+    {
+        // Whitelist of settings to update
+        $keys = [
+            'site_name', 'footer_text', 'contact_email', 'contact_phone', 
+            'contact_whatsapp', 'contact_address', 'bento_cars',
+            'hero_ad_1_link', 'hero_ad_2_link', 'auto_assign_bookings',
+            'page_loader_enabled',
+            'twilio_sid', 'twilio_auth_token', 'twilio_whatsapp_number', 'twilio_sms_number',
+            'whatsapp_template_new_lead', 'whatsapp_template_status_update'
+        ];
+
+        // Update text/array settings
+        foreach ($keys as $key) {
+            if ($request->has($key)) {
+                Setting::updateOrCreate(['key' => $key], ['value' => $request->get($key)]);
+            } else if (in_array($key, ['twilio_sid', 'twilio_auth_token', 'twilio_whatsapp_number', 'twilio_sms_number', 'whatsapp_template_new_lead', 'whatsapp_template_status_update'])) {
+                // Allow empty values for these keys
+                Setting::updateOrCreate(['key' => $key], ['value' => $request->get($key, '')]);
+            }
+        }
+        
+        // Checkbox unchecked case for page_loader_enabled and auto_assign_bookings
+        if (!$request->has('page_loader_enabled')) {
+            Setting::updateOrCreate(['key' => 'page_loader_enabled'], ['value' => '0']);
+        }
+
+        // Handle Social Media Array
+        $socialIcons = $request->input('social_icon', []);
+        $socialLinks = $request->input('social_link', []);
+        $socialColors = $request->input('social_color', []);
+        $socialMedia = [];
+        foreach ($socialIcons as $index => $icon) {
+            if (!empty($icon) && !empty($socialLinks[$index])) {
+                $socialMedia[] = [
+                    'icon'  => $icon,
+                    'link'  => $socialLinks[$index],
+                    'color' => $socialColors[$index] ?? '#333333',
+                ];
+            }
+        }
+        Setting::updateOrCreate(['key' => 'social_media'], ['value' => $socialMedia]);
+
+        // Handle File Uploads (Only if new files are uploaded)
+        $files = ['site_logo', 'site_favicon', 'breadcrumb_bg', 'hero_video', 'hero_ad_1_image', 'hero_ad_2_image', 'page_loader_image'];
+        foreach ($files as $fileKey) {
+            if ($request->hasFile($fileKey)) {
+                $path = $request->file($fileKey)->store('settings', 'public');
+                Setting::updateOrCreate(['key' => $fileKey], ['value' => $path]);
+            }
+        }
+
+        // Handle Hero Slides (Carousel Slider Banners)
+        if ($request->has('hero_slides_submitted')) {
+            $existingSlidesSetting = Setting::where('key', 'hero_slides')->first();
+            $existingSlides = [];
+            if ($existingSlidesSetting && !empty($existingSlidesSetting->value)) {
+                $existingSlides = is_array($existingSlidesSetting->value) ? $existingSlidesSetting->value : (json_decode($existingSlidesSetting->value, true) ?: []);
+            }
+
+            $newSlides = [];
+            $slidesData = $request->input('hero_slides', []);
+
+            foreach ($slidesData as $index => $slide) {
+                $imagePath = $slide['image_path'] ?? null;
+
+                // Check if a new file is uploaded for this slide
+                if ($request->hasFile("hero_slides.{$index}.image")) {
+                    $path = $request->file("hero_slides.{$index}.image")->store('settings/hero', 'public');
+                    // Delete old image if exists
+                    if ($imagePath && \Storage::disk('public')->exists($imagePath)) {
+                        \Storage::disk('public')->delete($imagePath);
+                    }
+                    $imagePath = $path;
+                }
+
+                // If we have an image path (either new or existing), we add the slide
+                if ($imagePath) {
+                    $newSlides[] = [
+                        'image' => $imagePath,
+                        'link' => $slide['link'] ?? '',
+                        'button_text' => $slide['button_text'] ?? __('اكتشف السيارات'),
+                    ];
+                }
+            }
+
+            // Clean up deleted slides (files that are on disk but not in the new slides)
+            $newPaths = array_column($newSlides, 'image');
+            foreach ($existingSlides as $oldSlide) {
+                $oldPath = $oldSlide['image'] ?? null;
+                if ($oldPath && !in_array($oldPath, $newPaths)) {
+                    if (\Storage::disk('public')->exists($oldPath)) {
+                        \Storage::disk('public')->delete($oldPath);
+                    }
+                }
+            }
+
+            Setting::updateOrCreate(['key' => 'hero_slides'], ['value' => $newSlides]);
+        }
+
+        // Handle Promo Popup
+        $existingPopup = Setting::where('key', 'promo_popup')->first();
+        $existingPopupValue = [];
+        if ($existingPopup && !empty($existingPopup->value)) {
+            $existingPopupValue = is_array($existingPopup->value) ? $existingPopup->value : (json_decode($existingPopup->value, true) ?: []);
+        }
+
+        $popupImage = $existingPopupValue['image'] ?? null;
+        if ($request->hasFile('popup_image')) {
+            $popupImage = $request->file('popup_image')->store('settings/popup', 'public');
+            if (!empty($existingPopupValue['image']) && \Storage::disk('public')->exists($existingPopupValue['image'])) {
+                \Storage::disk('public')->delete($existingPopupValue['image']);
+            }
+        }
+
+        $popupData = [
+            'enabled'     => $request->boolean('popup_enabled', false),
+            'image'       => $popupImage,
+            'title'       => $request->input('popup_title', ''),
+            'text'        => $request->input('popup_text', ''),
+            'link'        => $request->input('popup_link', ''),
+            'button_text' => $request->input('popup_button_text', __('تصفح العروض')),
+        ];
+        Setting::updateOrCreate(['key' => 'promo_popup'], ['value' => $popupData]);
+
+        // Handle Main Gallery (Multiple Images)
+        if ($request->hasFile('main_gallery')) {
+            $existingGallery = Setting::where('key', 'main_gallery')->first();
+            $galleryPaths = [];
+            if ($existingGallery && !empty($existingGallery->value)) {
+                $galleryPaths = is_array($existingGallery->value) ? $existingGallery->value : (json_decode($existingGallery->value, true) ?: []);
+            }
+            
+            foreach ($request->file('main_gallery') as $image) {
+                $path = $image->store('settings/gallery', 'public');
+                $galleryPaths[] = $path;
+            }
+            Setting::updateOrCreate(['key' => 'main_gallery'], ['value' => $galleryPaths]);
+        }
+
+        // Handle Gallery Image Deletion
+        if ($request->has('delete_gallery_image')) {
+            $imageToDelete = $request->get('delete_gallery_image');
+            $existingGallery = Setting::where('key', 'main_gallery')->first();
+            if ($existingGallery && !empty($existingGallery->value)) {
+                $galleryPaths = is_array($existingGallery->value) ? $existingGallery->value : (json_decode($existingGallery->value, true) ?: []);
+                $galleryPaths = array_values(array_filter($galleryPaths, function($path) use ($imageToDelete) {
+                    return $path !== $imageToDelete;
+                }));
+                Setting::updateOrCreate(['key' => 'main_gallery'], ['value' => $galleryPaths]);
+                
+                // Optionally delete the physical file
+                if (\Storage::disk('public')->exists($imageToDelete)) {
+                    \Storage::disk('public')->delete($imageToDelete);
+                }
+            }
+        }
+
+        return back()->with('success', __('تم تحديث الإعدادات بنجاح'));
+    }
+}
