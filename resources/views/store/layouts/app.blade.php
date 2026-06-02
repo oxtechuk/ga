@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 @php
-    $globalSettings = \App\Models\Setting::all()->pluck('value', 'key');
+    $globalSettings = app(\App\Services\Cache\BaseCacheService::class)->rememberSettings();
     $socialMedia = $globalSettings['social_media'] ?? [];
     if (!is_array($socialMedia) && is_string($socialMedia)) {
         $socialMedia = json_decode($socialMedia, true) ?: [];
@@ -29,68 +29,11 @@
 
     @yield('css')
 
-    @if(($globalSettings['page_loader_enabled'] ?? '1') == '1')
-    <style>
-        /* Page Loader */
-        #page-loader {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: #0f0f11; /* Dark theme to match luxury cars */
-            z-index: 999999;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            transition: opacity 0.6s ease, visibility 0.6s ease;
-        }
-        .loader-logo img {
-            width: 150px;
-            margin-bottom: 30px;
-            animation: pulseLoader 1.5s infinite ease-in-out;
-        }
-        .loader-spinner {
-            width: 40px;
-            height: 40px;
-            border: 3px solid rgba(238, 30, 38, 0.2); /* Brand red */
-            border-radius: 50%;
-            border-top-color: #EE1E26;
-            animation: spinLoader 1s linear infinite;
-        }
-        @keyframes spinLoader {
-            to { transform: rotate(360deg); }
-        }
-        @keyframes pulseLoader {
-            0% { transform: scale(0.95); opacity: 0.7; }
-            50% { transform: scale(1.05); opacity: 1; }
-            100% { transform: scale(0.95); opacity: 0.7; }
-        }
-        body.page-loaded #page-loader {
-            opacity: 0;
-            visibility: hidden;
-        }
-    </style>
-    @endif
+
 </head>
 
 <body class="{{ App::getLocale() == 'en' ? 'ltr' : '' }}">
    
-    @if(($globalSettings['page_loader_enabled'] ?? '1') == '1')
-    {{-- Page Loader --}}
-    <div id="page-loader">
-        <div class="loader-logo">
-            @if(!empty($globalSettings['page_loader_image']))
-                <img src="{{ asset('storage/' . $globalSettings['page_loader_image']) }}" alt="Loader Logo">
-            @else
-                <img src="{{ asset('assets/images/logo.png') }}" alt="Logo">
-            @endif
-        </div>
-        <div class="loader-spinner"></div>
-    </div>
-    @endif
-
     {{-- Top Bar --}}
     <div class="top-bar">
         <div class="container top-bar-inner">
@@ -375,15 +318,6 @@
     </a>
 
     <script>
-        @if(($globalSettings['page_loader_enabled'] ?? '1') == '1')
-        // Page Loader
-        window.addEventListener('load', function() {
-            setTimeout(function() {
-                document.body.classList.add('page-loaded');
-            }, 500); // 500ms delay for smooth loading effect
-        });
-        @endif
-
         const menuBtn = document.getElementById('mobileMenuBtn');
         const nav = document.getElementById('siteNav');
         const overlay = document.getElementById('mobNavOverlay');

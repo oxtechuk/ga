@@ -1,6 +1,6 @@
 <div class="post-card">
     @if($post->thumbnail)
-        <img src="{{ asset('storage/' . $post->thumbnail) }}" alt="{{ $post->title }}" class="post-card-img">
+        <img loading="lazy" src="{{ asset('storage/' . $post->thumbnail) }}" alt="{{ $post->title }}" class="post-card-img">
     @else
         <div class="post-card-img" style="background: var(--color-bg); display: flex; align-items: center; justify-content: center; color: var(--color-border); font-size: 40px;">
             <i class="bi bi-image"></i>

@@ -1,41 +1,42 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\LanguageController;
 // =============================================
 //  Language Switcher
 // =============================================
-use App\Http\Controllers\LanguageController;
+use Illuminate\Support\Facades\Route;
+
 Route::get('/lang/{lang}', [LanguageController::class, 'switchLang'])->name('lang.switch');
 
 // =============================================
 //  STORE (Public Frontend)
 // =============================================
-use App\Http\Controllers\Store\HomeController;
-use App\Http\Controllers\Store\CarController      as StoreCarController;
-use App\Http\Controllers\Store\BookingController  as StoreBookingController;
-use App\Http\Controllers\Store\BlogController     as StoreBlogController;
-use App\Http\Controllers\Store\OfferController    as StoreOfferController;
+use App\Http\Controllers\Store\AboutController as StoreAboutController;
+use App\Http\Controllers\Store\BlogController as StoreBlogController;
+use App\Http\Controllers\Store\BookingController as StoreBookingController;
 use App\Http\Controllers\Store\CalculatorController as StoreCalculatorController;
+use App\Http\Controllers\Store\CarController as StoreCarController;
+use App\Http\Controllers\Store\HomeController;
+use App\Http\Controllers\Store\OfferController as StoreOfferController;
 
 // الصفحة الرئيسية
 Route::get('/', [HomeController::class, 'index'])->name('store.home');
 
 // السيارات
-Route::get('/cars',             [StoreCarController::class, 'index'])->name('store.cars.index');
-Route::get('/cars/{slug}',      [StoreCarController::class, 'show'])->name('store.cars.show');
+Route::get('/cars', [StoreCarController::class, 'index'])->name('store.cars.index');
+Route::get('/cars/{slug}', [StoreCarController::class, 'show'])->name('store.cars.show');
 
 // الحجز
-Route::get('/booking',          [StoreBookingController::class, 'create'])->name('store.booking.create');
-Route::post('/booking',         [StoreBookingController::class, 'store'])->name('store.booking.store');
+Route::get('/booking', [StoreBookingController::class, 'create'])->name('store.booking.create');
+Route::post('/booking', [StoreBookingController::class, 'store'])->name('store.booking.store');
 Route::get('/booking/{booking}/success', [StoreBookingController::class, 'success'])->name('store.booking.success');
 
 // المدونة
-Route::get('/blog',             [StoreBlogController::class, 'index'])->name('store.blog.index');
-Route::get('/blog/{slug}',      [StoreBlogController::class, 'show'])->name('store.blog.show');
+Route::get('/blog', [StoreBlogController::class, 'index'])->name('store.blog.index');
+Route::get('/blog/{slug}', [StoreBlogController::class, 'show'])->name('store.blog.show');
 
 // العروض
-Route::get('/offers',           [StoreOfferController::class, 'index'])->name('store.offers.index');
+Route::get('/offers', [StoreOfferController::class, 'index'])->name('store.offers.index');
 
 // حاسبة التقسيط
 Route::get('/calculator', [StoreCalculatorController::class, '__invoke'])->name('store.calculator');
@@ -45,76 +46,65 @@ Route::post('/calculator/otp/verify', [StoreCalculatorController::class, 'verify
 
 // مقارنة السيارات
 use App\Http\Controllers\Store\CompareController as StoreCompareController;
-Route::get('/compare',          [StoreCompareController::class, 'index'])->name('store.compare');
-Route::get('/compare/search',   [StoreCompareController::class, 'search'])->name('store.compare.search');
+
+Route::get('/compare', [StoreCompareController::class, 'index'])->name('store.compare');
+Route::get('/compare/search', [StoreCompareController::class, 'search'])->name('store.compare.search');
 
 // النشرة الإخبارية
 use App\Http\Controllers\Store\NewsletterController as StoreNewsletterController;
+
 Route::post('/newsletter/subscribe', [StoreNewsletterController::class, 'store'])->name('store.newsletter.subscribe');
 
-
 // من نحن
-Route::get('/about', function() { 
-    $testimonials = \App\Models\Testimonial::where('is_visible', true)->get();
-    $partners = \App\Models\Partner::orderBy('sort_order')->get();
-    
-    // Fetch 5 cars for the bento gallery (Featured or with Offers)
-    $bentoCars = \App\Models\Car::where('is_active', true)
-        ->where(function($q) {
-            $q->where('is_featured', true)->orWhereHas('offers');
-        })
-        ->with('brand')
-        ->latest()
-        ->take(5)
-        ->get();
-
-    $settings = \App\Models\Setting::all()->pluck('value', 'key');
-    $mainGallery = isset($settings['main_gallery']) ? (is_array($settings['main_gallery']) ? $settings['main_gallery'] : (json_decode($settings['main_gallery'], true) ?: [])) : [];
-
-    return view('store.about', compact('testimonials', 'partners', 'bentoCars', 'mainGallery'));
-})->name('store.about');
+Route::get('/about', StoreAboutController::class)->name('store.about');
 
 // تسجيل الدخول
-Route::get('/login',            function() { return view('store.auth.login'); })->name('store.auth.login');
-Route::post('/login',           function() { return back(); })->name('store.auth.login.post');
-Route::get('/register',         function() { return view('store.auth.login'); })->name('store.auth.register');
+Route::get('/login', function () {
+    return view('store.auth.login');
+})->name('store.auth.login');
+Route::post('/login', function () {
+    return back();
+})->name('store.auth.login.post');
+Route::get('/register', function () {
+    return view('store.auth.login');
+})->name('store.auth.register');
 
 // =============================================
 //  CRM (Admin Dashboard)
 // =============================================
-use App\Http\Controllers\CRM\DashboardController;
-use App\Http\Controllers\CRM\BookingController;
-use App\Http\Controllers\CRM\CarController;
-use App\Http\Controllers\CRM\BrandController;
-use App\Http\Controllers\CRM\EmployeeController;
-use App\Http\Controllers\CRM\RoleController;
-use App\Http\Controllers\CRM\OfferController;
-use App\Http\Controllers\CRM\BlogController;
-use App\Http\Controllers\CRM\CalculatorSettingsController;
-use App\Http\Controllers\CRM\LeadController;
-use App\Http\Controllers\CRM\ContactSourceController;
-use App\Http\Controllers\CRM\CarCategoryController;
-use App\Http\Controllers\CRM\ReportController;
 use App\Http\Controllers\CRM\AuthController;
-use App\Http\Controllers\CRM\GeneralSettingController;
-use App\Http\Controllers\CRM\TestimonialController;
-use App\Http\Controllers\CRM\PartnerController;
-use App\Http\Controllers\CRM\ProjectDesignController;
-use App\Http\Controllers\CRM\SearchController;
-use App\Http\Controllers\CRM\NotificationController;
-use App\Http\Controllers\CRM\ProfileController;
-use App\Http\Controllers\CRM\TaskController;
-use App\Http\Controllers\CRM\TrackingController;
-use App\Http\Controllers\CRM\SpecificationController;
+use App\Http\Controllers\CRM\BlogController;
+use App\Http\Controllers\CRM\BookingController;
+use App\Http\Controllers\CRM\BrandController;
+use App\Http\Controllers\CRM\CalculatorSettingsController;
+use App\Http\Controllers\CRM\CarCategoryController;
+use App\Http\Controllers\CRM\CarController;
+use App\Http\Controllers\CRM\ContactSourceController;
+use App\Http\Controllers\CRM\DashboardController;
+use App\Http\Controllers\CRM\EmployeeController;
 use App\Http\Controllers\CRM\FeatureController;
+use App\Http\Controllers\CRM\GeneralSettingController;
+use App\Http\Controllers\CRM\LeadController;
 use App\Http\Controllers\CRM\NewsletterSubscriberController;
+use App\Http\Controllers\CRM\NotificationController;
+use App\Http\Controllers\CRM\OfferController;
+use App\Http\Controllers\CRM\PartnerController;
+use App\Http\Controllers\CRM\ProfileController;
+use App\Http\Controllers\CRM\ProjectDesignController;
+use App\Http\Controllers\CRM\ReportController;
+use App\Http\Controllers\CRM\RoleController;
+use App\Http\Controllers\CRM\SearchController;
+use App\Http\Controllers\CRM\SpecificationController;
+use App\Http\Controllers\CRM\TaskController;
+use App\Http\Controllers\CRM\TestimonialController;
+use App\Http\Controllers\CRM\TrackingController;
 
 // Unique Secure Login
 Route::get('/gr-manager-login', [AuthController::class, 'showLoginForm'])->name('crm.login');
 Route::post('/gr-manager-login', [AuthController::class, 'login'])->name('crm.login.post');
 
 Route::prefix('crm')->name('crm.')->middleware('auth:employee')->group(function () {
-    
+
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     // المهام
@@ -127,7 +117,7 @@ Route::prefix('crm')->name('crm.')->middleware('auth:employee')->group(function 
     Route::get('tracking', [TrackingController::class, 'index'])->name('tracking.index');
 
     // لوحة التحكم (تم تحويلها لـ Vue SPA الجديد)
-    Route::get('/dashboard',  [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // السيارات
     Route::resource('cars', CarController::class);
@@ -138,9 +128,9 @@ Route::prefix('crm')->name('crm.')->middleware('auth:employee')->group(function 
     Route::resource('features', FeatureController::class);
 
     // الماركات
-    Route::get('brands',            [BrandController::class, 'index'])->name('brands.index');
-    Route::post('brands',           [BrandController::class, 'store'])->name('brands.store');
-    Route::put('brands/{brand}',    [BrandController::class, 'update'])->name('brands.update');
+    Route::get('brands', [BrandController::class, 'index'])->name('brands.index');
+    Route::post('brands', [BrandController::class, 'store'])->name('brands.store');
+    Route::put('brands/{brand}', [BrandController::class, 'update'])->name('brands.update');
     Route::delete('brands/{brand}', [BrandController::class, 'destroy'])->name('brands.destroy');
 
     // تصنيفات السيارات
@@ -173,41 +163,41 @@ Route::prefix('crm')->name('crm.')->middleware('auth:employee')->group(function 
     Route::delete('calculator/factors/{calculatorFactor}', [CalculatorSettingsController::class, 'destroyFactor'])->name('calculator.factors.destroy');
 
     // الطلبات (Leads)
-    Route::get('bookings',                     [BookingController::class, 'index'])->name('bookings.index');
-    Route::get('bookings/new',                 [BookingController::class, 'index'])->name('bookings.new')->defaults('status', 'new');
-    Route::get('bookings/inprogress',          [BookingController::class, 'index'])->name('bookings.inprogress');
-    Route::get('bookings/completed',           [BookingController::class, 'index'])->name('bookings.completed');
-    Route::post('bookings',                    [BookingController::class, 'store'])->name('bookings.store');
-    Route::get('bookings/{booking}',           [BookingController::class, 'show'])->name('bookings.show');
-    Route::patch('bookings/{booking}/status',  [BookingController::class, 'updateStatus'])->name('bookings.status');
-    Route::patch('bookings/{booking}/assign',  [BookingController::class, 'assign'])->name('bookings.assign');
-    Route::post('bookings/{booking}/note',     [BookingController::class, 'addNote'])->name('bookings.note');
+    Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
+    Route::get('bookings/new', [BookingController::class, 'index'])->name('bookings.new')->defaults('status', 'new');
+    Route::get('bookings/inprogress', [BookingController::class, 'index'])->name('bookings.inprogress');
+    Route::get('bookings/completed', [BookingController::class, 'index'])->name('bookings.completed');
+    Route::post('bookings', [BookingController::class, 'store'])->name('bookings.store');
+    Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
+    Route::patch('bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.status');
+    Route::patch('bookings/{booking}/assign', [BookingController::class, 'assign'])->name('bookings.assign');
+    Route::post('bookings/{booking}/note', [BookingController::class, 'addNote'])->name('bookings.note');
     Route::post('bookings/{booking}/documents', [BookingController::class, 'uploadDocument'])->name('bookings.documents.store');
     Route::delete('booking-documents/{document}', [BookingController::class, 'deleteDocument'])->name('bookings.documents.destroy');
-    Route::delete('bookings/{booking}',        [BookingController::class, 'destroy'])->name('bookings.destroy');
+    Route::delete('bookings/{booking}', [BookingController::class, 'destroy'])->name('bookings.destroy');
 
     // الموظفين
-    Route::get('employees',               [EmployeeController::class, 'index'])->name('employees.index');
-    Route::post('employees',              [EmployeeController::class, 'store'])->name('employees.store');
-    Route::put('employees/{employee}',    [EmployeeController::class, 'update'])->name('employees.update');
+    Route::get('employees', [EmployeeController::class, 'index'])->name('employees.index');
+    Route::post('employees', [EmployeeController::class, 'store'])->name('employees.store');
+    Route::put('employees/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
     Route::delete('employees/{employee}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
 
     // الصلاحيات والأدوار
     Route::resource('roles', RoleController::class);
 
     // العروض
-    Route::get('offers',              [OfferController::class, 'index'])->name('offers.index');
-    Route::post('offers',             [OfferController::class, 'store'])->name('offers.store');
-    Route::put('offers/{offer}',      [OfferController::class, 'update'])->name('offers.update');
-    Route::delete('offers/{offer}',   [OfferController::class, 'destroy'])->name('offers.destroy');
+    Route::get('offers', [OfferController::class, 'index'])->name('offers.index');
+    Route::post('offers', [OfferController::class, 'store'])->name('offers.store');
+    Route::put('offers/{offer}', [OfferController::class, 'update'])->name('offers.update');
+    Route::delete('offers/{offer}', [OfferController::class, 'destroy'])->name('offers.destroy');
 
     // المدونة
-    Route::get('blog',               [BlogController::class, 'index'])->name('blog.index');
-    Route::get('blog/create',        [BlogController::class, 'create'])->name('blog.create');
-    Route::post('blog',              [BlogController::class, 'store'])->name('blog.store');
-    Route::get('blog/{blog}/edit',   [BlogController::class, 'edit'])->name('blog.edit');
-    Route::put('blog/{blog}',        [BlogController::class, 'update'])->name('blog.update');
-    Route::delete('blog/{blog}',     [BlogController::class, 'destroy'])->name('blog.destroy');
+    Route::get('blog', [BlogController::class, 'index'])->name('blog.index');
+    Route::get('blog/create', [BlogController::class, 'create'])->name('blog.create');
+    Route::post('blog', [BlogController::class, 'store'])->name('blog.store');
+    Route::get('blog/{blog}/edit', [BlogController::class, 'edit'])->name('blog.edit');
+    Route::put('blog/{blog}', [BlogController::class, 'update'])->name('blog.update');
+    Route::delete('blog/{blog}', [BlogController::class, 'destroy'])->name('blog.destroy');
     Route::post('blog/{blog}/toggle-featured', [BlogController::class, 'toggleFeatured'])->name('blog.toggle-featured');
 
     // إدارة الترجمة

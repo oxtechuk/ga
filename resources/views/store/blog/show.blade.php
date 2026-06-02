@@ -21,7 +21,7 @@
             {{-- Featured Image --}}
             @if($post->thumbnail)
                 <div class="blog-post-img-wrapper">
-                    <img src="{{ asset('storage/' . $post->thumbnail) }}" alt="{{ $post->title }}">
+                    <img loading="lazy" src="{{ asset('storage/' . $post->thumbnail) }}" alt="{{ $post->title }}">
                 </div>
             @endif
 

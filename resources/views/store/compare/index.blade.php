@@ -118,7 +118,7 @@
             <div class="compare-slot__body">
                 @if($car1)
                     <div class="compare-car-card">
-                        <img src="{{ $car1->thumbnail ? asset('storage/'.$car1->thumbnail) : asset('assets/images/placeholder-car.jpg') }}" alt="{{ $car1->name }}">
+                        <img loading="lazy" src="{{ $car1->thumbnail ? asset('storage/'.$car1->thumbnail) : asset('assets/images/placeholder-car.jpg') }}" alt="{{ $car1->name }}">
                         <div class="compare-car-card__brand">{{ $car1->brand?->name }}</div>
                         <div class="compare-car-card__name">{{ $car1->name }} {{ $car1->year }}</div>
                         <div class="compare-car-card__price">{{ number_format($car1->cash_price) }} <small>{!! __('ريال') !!}</small></div>
@@ -159,7 +159,7 @@
             <div class="compare-slot__body">
                 @if($car2)
                     <div class="compare-car-card">
-                        <img src="{{ $car2->thumbnail ? asset('storage/'.$car2->thumbnail) : asset('assets/images/placeholder-car.jpg') }}" alt="{{ $car2->name }}">
+                        <img loading="lazy" src="{{ $car2->thumbnail ? asset('storage/'.$car2->thumbnail) : asset('assets/images/placeholder-car.jpg') }}" alt="{{ $car2->name }}">
                         <div class="compare-car-card__brand">{{ $car2->brand?->name }}</div>
                         <div class="compare-car-card__name">{{ $car2->name }} {{ $car2->year }}</div>
                         <div class="compare-car-card__price">{{ number_format($car2->cash_price) }} <small>{!! __('ريال') !!}</small></div>
@@ -262,7 +262,7 @@ function doSearch(term, slot) {
         } else {
             resultsEl.innerHTML = data.map(car => `
                 <div class="compare-search-item" onclick="selectCar('${car.slug}', ${slot})">
-                    <img src="${car.thumbnail}" alt="${car.name}">
+                    <img loading="lazy" src="${car.thumbnail}" alt="${car.name}">
                     <div>
                         <div class="compare-search-item__name">${car.name} ${car.year}</div>
                         <div class="compare-search-item__meta">${car.brand ?? ''} • ${car.price} ريال</div>

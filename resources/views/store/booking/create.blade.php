@@ -56,7 +56,7 @@
         <div class="bk-car-card">
           @if($car)
             <div class="bk-car-card__img-wrap">
-              <img
+<img loading="lazy" 
                 src="{{ $car->thumbnail ? asset('storage/' . $car->thumbnail) : asset('assets/images/placeholder-car.jpg') }}"
                 alt="{{ $car->name }}"
                 class="bk-car-card__img"

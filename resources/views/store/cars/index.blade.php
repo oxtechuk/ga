@@ -901,7 +901,7 @@
                         <div class="brand-card-info">
                             <span class="brand-card-name">{{ $brand->name }}</span>
                             <div class="brand-card-logo">
-                                <img src="{{ $brand->logo ? asset('storage/' . $brand->logo) : asset('assets/images/placeholder-brand.png') }}"
+                                <img loading="lazy" src="{{ $brand->logo ? asset('storage/' . $brand->logo) : asset('assets/images/placeholder-brand.png') }}"
                                      alt="{{ $brand->name }}">
                             </div>
                         </div>
@@ -997,7 +997,7 @@
                   @if($car->year)
                     <span class="car-card__year">{{ $car->year }}</span>
                   @endif
-                  <img class="car-card__image" src="{{ $car->thumbnail ? asset('storage/' . $car->thumbnail) : asset('assets/images/placeholder-car.jpg') }}" alt="{{ $car->name }}" />
+                  <img loading="lazy" class="car-card__image" src="{{ $car->thumbnail ? asset('storage/' . $car->thumbnail) : asset('assets/images/placeholder-car.jpg') }}" alt="{{ $car->name }}" />
                 </div>
                 <div class="car-card__body">
                   <h3 class="car-card__title">{{ $car->name }}</h3>

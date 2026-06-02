@@ -101,7 +101,7 @@
             @endif
 
             <div class="gallery__item {{ $class }}">
-              <img src="{{ asset('storage/' . $imgPath) }}" alt="Gallery Image" class="gallery__img" />
+              <img loading="lazy" src="{{ asset('storage/' . $imgPath) }}" alt="Gallery Image" class="gallery__img" />
             </div>
           @endforeach
         @else
@@ -119,7 +119,7 @@
             @endif
 
             <div class="gallery__item {{ $class }}">
-              <img src="{{ asset('storage/' . $car->thumbnail) }}" alt="{{ $car->name }}" class="gallery__img" />
+              <img loading="lazy" src="{{ asset('storage/' . $car->thumbnail) }}" alt="{{ $car->name }}" class="gallery__img" />
               <div class="gallery__overlay">
                 <span class="gallery__tag">{{ optional($car->brand)->name }} {{ $car->name }}</span>
                 <span class="gallery__price">{{ __('بـ') }} {{ number_format($car->cash_price) }} {!! __('ريال') !!}</span>
@@ -145,7 +145,7 @@
       <div class="partners__grid">
         @foreach($partners as $partner)
           <div class="partners__logo-wrap">
-            <img src="{{ asset('storage/' . $partner->logo) }}" alt="{{ $partner->name }}" class="partners__logo" />
+            <img loading="lazy" src="{{ asset('storage/' . $partner->logo) }}" alt="{{ $partner->name }}" class="partners__logo" />
           </div>
         @endforeach
       </div>
@@ -213,16 +213,16 @@
                 <div class="testimonial-premium-card-v2 h-100">
                   @if($testimonial->review_image)
                     <div class="testimonial-review-img-wrap">
-                      <img src="{{ asset('storage/' . $testimonial->review_image) }}" alt="Review Screenshot" class="testimonial-review-img">
+                      <img loading="lazy" src="{{ asset('storage/' . $testimonial->review_image) }}" alt="Review Screenshot" class="testimonial-review-img">
                     </div>
                   @endif
                   
                   <div class="testimonial-footer-v2">
                     <div class="author-avatar-v2">
                       @if($testimonial->image)
-                        <img src="{{ asset('storage/' . $testimonial->image) }}" alt="{{ $testimonial->name }}">
+                        <img loading="lazy" src="{{ asset('storage/' . $testimonial->image) }}" alt="{{ $testimonial->name }}">
                       @else
-                        <img src="{{ asset('assets/images/default-avatar.jpg') }}" alt="{{ $testimonial->name }}">
+                        <img loading="lazy" src="{{ asset('assets/images/default-avatar.jpg') }}" alt="{{ $testimonial->name }}">
                       @endif
                     </div>
 
