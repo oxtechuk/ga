@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
+            'guard.employee' => \App\Http\Middleware\SetEmployeeGuard::class,
         ]);
 
         $middleware->redirectTo(

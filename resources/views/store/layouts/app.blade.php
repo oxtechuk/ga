@@ -5,6 +5,8 @@
     if (!is_array($socialMedia) && is_string($socialMedia)) {
         $socialMedia = json_decode($socialMedia, true) ?: [];
     }
+    $googleAnalyticsId = $globalSettings['google_analytics_id'] ?? '';
+    $metaPixelId = $globalSettings['meta_pixel_id'] ?? '';
 @endphp
 <html lang="{{ App::getLocale() }}" dir="{{ App::getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
 
@@ -27,12 +29,42 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ asset('store.css') }}">
 
+    @if($googleAnalyticsId)
+    {{-- Google Analytics (GA4) --}}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ $googleAnalyticsId }}"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', '{{ $googleAnalyticsId }}');
+    </script>
+    @endif
+
     @yield('css')
 
 
 </head>
 
 <body class="{{ App::getLocale() == 'en' ? 'ltr' : '' }}">
+
+    @if($metaPixelId)
+    {{-- Meta Pixel (Facebook) --}}
+    <script>
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '{{ $metaPixelId }}');
+        fbq('track', 'PageView');
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+        src="https://www.facebook.com/tr?id={{ $metaPixelId }}&ev=PageView&noscript=1"
+    /></noscript>
+    @endif
    
     {{-- Top Bar --}}
     <div class="top-bar">
@@ -195,6 +227,7 @@
                     form.reset();
                     btn.innerHTML = '<i class="bi bi-check-circle-fill"></i> {{ __("تم الاشتراك") }}';
                     btn.style.background = '#16a34a';
+                    trackEvent('NewsletterSignup', { email: email });
                 } else {
                     msgBox.style.background = 'rgba(237,28,36,0.08)';
                     msgBox.style.color = '#C0152A';
@@ -335,6 +368,28 @@
 
         if (menuBtn) menuBtn.addEventListener('click', openNav);
         if (overlay) overlay.addEventListener('click', closeNav);
+    </script>
+
+    {{-- Global Tracking Helpers --}}
+    <script>
+        @if($googleAnalyticsId)
+        function trackGA(action, params) {
+            if (typeof gtag === 'function') {
+                gtag('event', action, params || {});
+            }
+        }
+        @endif
+        @if($metaPixelId)
+        function trackPixel(action, params) {
+            if (typeof fbq === 'function') {
+                fbq('track', action, params || {});
+            }
+        }
+        @endif
+        function trackEvent(action, params) {
+            @if($googleAnalyticsId)trackGA(action, params);@endif
+            @if($metaPixelId)trackPixel(action, params);@endif
+        }
     </script>
 
     @yield('js')

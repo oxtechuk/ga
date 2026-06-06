@@ -103,7 +103,7 @@ use App\Http\Controllers\CRM\TrackingController;
 Route::get('/gr-manager-login', [AuthController::class, 'showLoginForm'])->name('crm.login');
 Route::post('/gr-manager-login', [AuthController::class, 'login'])->name('crm.login.post');
 
-Route::prefix('crm')->name('crm.')->middleware('auth:employee')->group(function () {
+Route::prefix('crm')->name('crm.')->middleware(['auth:employee', 'guard.employee'])->group(function () {
 
     // === Open routes (accessible to all authenticated employees) ===
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');

@@ -3,12 +3,14 @@
 
 @section('content')
     <div class="container-fluid" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
-        <div class="mb-4 d-flex align-items-center justify-content-between">
+        <div class="mb-2 d-flex align-items-center justify-content-between">
             <div>
                 <h4 class="mb-1 fw-bold"> <i class="bi bi-plugin me-2 text-primary"></i>{{ __('الربط والإشعارات (Integrations)') }}</h4>
                 <p class="text-muted mb-0 small">{{ __('إدارة ربط الواجهات البرمجية (API) وقوالب رسائل الواتساب والـ SMS') }}</p>
             </div>
         </div>
+
+        @include('partials.settings-subnav')
 
         <form action="{{ route('crm.settings.update') }}" method="POST">
             @csrf

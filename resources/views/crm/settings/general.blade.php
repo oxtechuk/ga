@@ -3,14 +3,14 @@
 
 @section('content')
     <div class="container-fluid" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
-        <div class="mb-4 d-flex align-items-center justify-content-between">
+        <div class="mb-2 d-flex align-items-center justify-content-between">
             <div>
                 <h4 class="mb-1 fw-bold"> {{ __('الإعدادات العامة للموقع') }}</h4>
                 <p class="text-muted mb-0 small">{{ __('إدارة معلومات الموقع الأساسية، بيانات التواصل، والمظهر العام') }}</p>
             </div>
         </div>
 
-      
+        @include('partials.settings-subnav')
 
         <form action="{{ route('crm.settings.update') }}" method="POST" enctype="multipart/form-data">
             @csrf

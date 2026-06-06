@@ -65,6 +65,51 @@
         </div>
     </div>
 
+    {{-- ===== Tracking Status Widget ===== --}}
+    @can('manage-settings')
+    <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden" style="border:1px solid var(--crm-border)!important;">
+        <div class="card-body px-4 py-3">
+            <div class="d-flex align-items-center flex-wrap gap-4">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-graph-up" style="font-size:18px;color:var(--crm-text-muted);"></i>
+                    <span class="fw-bold small text-muted">{{ __('حالة التتبع') }}</span>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-google" style="color:#1877F2;font-size:15px;"></i>
+                        <span class="small fw-bold">{{ __('Google Analytics') }}</span>
+                        @if($trackingGA)
+                            <span class="badge rounded-pill" style="background:#EDFAF4;color:#12B76A;font-size:10px;">
+                                <i class="bi bi-check-circle-fill me-1"></i>{{ $trackingGA }}
+                            </span>
+                        @else
+                            <span class="badge rounded-pill" style="background:#F5F6FA;color:#8E92A4;font-size:10px;">
+                                <i class="bi bi-dash-circle me-1"></i>{{ __('غير مفعل') }}
+                            </span>
+                        @endif
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-facebook" style="color:#1877F2;font-size:15px;"></i>
+                        <span class="small fw-bold">{{ __('Meta Pixel') }}</span>
+                        @if($trackingPixel)
+                            <span class="badge rounded-pill" style="background:#EDFAF4;color:#12B76A;font-size:10px;">
+                                <i class="bi bi-check-circle-fill me-1"></i>{{ $trackingPixel }}
+                            </span>
+                        @else
+                            <span class="badge rounded-pill" style="background:#F5F6FA;color:#8E92A4;font-size:10px;">
+                                <i class="bi bi-dash-circle me-1"></i>{{ __('غير مفعل') }}
+                            </span>
+                        @endif
+                    </div>
+                </div>
+                <a href="{{ route('crm.settings.seo') }}" class="btn btn-sm rounded-3 ms-auto" style="background:var(--crm-red-light);color:var(--crm-red);font-weight:700;font-size:11px;text-decoration:none;">
+                    <i class="bi bi-gear me-1"></i>{{ __('إعدادات التتبع') }}
+                </a>
+            </div>
+        </div>
+    </div>
+    @endcan
+
     {{-- ===== Row 2: Orders Table + Income/Complaints ===== --}}
     <div class="row g-3 mb-4">
 

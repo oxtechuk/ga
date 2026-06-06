@@ -534,12 +534,16 @@ document.addEventListener('DOMContentLoaded', () => {
   recalculate();
   updateQuickChips();
 
-  // Form submit loading state
+  // Form submit loading state + tracking
   document.getElementById('bookingForm').addEventListener('submit', function() {
     const btn = document.getElementById('submitBtn');
     btn.classList.add('bk-form__submit--loading');
     btn.querySelector('.bk-form__submit-text').innerHTML =
       '<span class="bk-spinner"></span> {{ __('جاري الإرسال...') }}';
+    trackEvent('BookingSubmitted', {
+      car_id: document.getElementById('car_id')?.value,
+      monthly_installment: document.getElementById('hiddenMonthly')?.value
+    });
   });
 });
 </script>

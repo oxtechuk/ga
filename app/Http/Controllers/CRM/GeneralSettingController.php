@@ -12,14 +12,14 @@ class GeneralSettingController extends Controller
     {
         $settings = Setting::all()->pluck('value', 'key');
         $cars = \App\Models\Car::select('id', 'name')->where('is_active', true)->orderBy('name')->get();
-        
+
         $bentoCars = $settings['bento_cars'] ?? [];
-        if (!is_array($bentoCars) && is_string($bentoCars)) {
+        if (! is_array($bentoCars) && is_string($bentoCars)) {
             $bentoCars = json_decode($bentoCars, true) ?: [];
         }
 
         $socialMedia = $settings['social_media'] ?? [];
-        if (!is_array($socialMedia) && is_string($socialMedia)) {
+        if (! is_array($socialMedia) && is_string($socialMedia)) {
             $socialMedia = json_decode($socialMedia, true) ?: [];
         }
 
@@ -29,12 +29,14 @@ class GeneralSettingController extends Controller
     public function seo()
     {
         $settings = Setting::all()->pluck('value', 'key');
+
         return view('crm.settings.seo', compact('settings'));
     }
 
     public function integrations()
     {
         $settings = Setting::all()->pluck('value', 'key');
+
         return view('crm.settings.integrations', compact('settings'));
     }
 
@@ -42,26 +44,27 @@ class GeneralSettingController extends Controller
     {
         // Whitelist of settings to update
         $keys = [
-            'site_name', 'footer_text', 'contact_email', 'contact_phone', 
+            'site_name', 'footer_text', 'contact_email', 'contact_phone',
             'contact_whatsapp', 'contact_address', 'bento_cars',
             'hero_ad_1_link', 'hero_ad_2_link', 'auto_assign_bookings',
             'page_loader_enabled',
             'twilio_sid', 'twilio_auth_token', 'twilio_whatsapp_number', 'twilio_sms_number',
-            'whatsapp_template_new_lead', 'whatsapp_template_status_update'
+            'whatsapp_template_new_lead', 'whatsapp_template_status_update',
+            'google_analytics_id', 'meta_pixel_id',
         ];
 
         // Update text/array settings
         foreach ($keys as $key) {
             if ($request->has($key)) {
                 Setting::updateOrCreate(['key' => $key], ['value' => $request->get($key)]);
-            } else if (in_array($key, ['twilio_sid', 'twilio_auth_token', 'twilio_whatsapp_number', 'twilio_sms_number', 'whatsapp_template_new_lead', 'whatsapp_template_status_update'])) {
+            } elseif (in_array($key, ['twilio_sid', 'twilio_auth_token', 'twilio_whatsapp_number', 'twilio_sms_number', 'whatsapp_template_new_lead', 'whatsapp_template_status_update'])) {
                 // Allow empty values for these keys
                 Setting::updateOrCreate(['key' => $key], ['value' => $request->get($key, '')]);
             }
         }
-        
+
         // Checkbox unchecked case for page_loader_enabled and auto_assign_bookings
-        if (!$request->has('page_loader_enabled')) {
+        if (! $request->has('page_loader_enabled')) {
             Setting::updateOrCreate(['key' => 'page_loader_enabled'], ['value' => '0']);
         }
 
@@ -71,10 +74,10 @@ class GeneralSettingController extends Controller
         $socialColors = $request->input('social_color', []);
         $socialMedia = [];
         foreach ($socialIcons as $index => $icon) {
-            if (!empty($icon) && !empty($socialLinks[$index])) {
+            if (! empty($icon) && ! empty($socialLinks[$index])) {
                 $socialMedia[] = [
-                    'icon'  => $icon,
-                    'link'  => $socialLinks[$index],
+                    'icon' => $icon,
+                    'link' => $socialLinks[$index],
                     'color' => $socialColors[$index] ?? '#333333',
                 ];
             }
@@ -94,7 +97,7 @@ class GeneralSettingController extends Controller
         if ($request->has('hero_slides_submitted')) {
             $existingSlidesSetting = Setting::where('key', 'hero_slides')->first();
             $existingSlides = [];
-            if ($existingSlidesSetting && !empty($existingSlidesSetting->value)) {
+            if ($existingSlidesSetting && ! empty($existingSlidesSetting->value)) {
                 $existingSlides = is_array($existingSlidesSetting->value) ? $existingSlidesSetting->value : (json_decode($existingSlidesSetting->value, true) ?: []);
             }
 
@@ -128,7 +131,7 @@ class GeneralSettingController extends Controller
             $newPaths = array_column($newSlides, 'image');
             foreach ($existingSlides as $oldSlide) {
                 $oldPath = $oldSlide['image'] ?? null;
-                if ($oldPath && !in_array($oldPath, $newPaths)) {
+                if ($oldPath && ! in_array($oldPath, $newPaths)) {
                     if (\Storage::disk('public')->exists($oldPath)) {
                         \Storage::disk('public')->delete($oldPath);
                     }
@@ -141,24 +144,24 @@ class GeneralSettingController extends Controller
         // Handle Promo Popup
         $existingPopup = Setting::where('key', 'promo_popup')->first();
         $existingPopupValue = [];
-        if ($existingPopup && !empty($existingPopup->value)) {
+        if ($existingPopup && ! empty($existingPopup->value)) {
             $existingPopupValue = is_array($existingPopup->value) ? $existingPopup->value : (json_decode($existingPopup->value, true) ?: []);
         }
 
         $popupImage = $existingPopupValue['image'] ?? null;
         if ($request->hasFile('popup_image')) {
             $popupImage = $request->file('popup_image')->store('settings/popup', 'public');
-            if (!empty($existingPopupValue['image']) && \Storage::disk('public')->exists($existingPopupValue['image'])) {
+            if (! empty($existingPopupValue['image']) && \Storage::disk('public')->exists($existingPopupValue['image'])) {
                 \Storage::disk('public')->delete($existingPopupValue['image']);
             }
         }
 
         $popupData = [
-            'enabled'     => $request->boolean('popup_enabled', false),
-            'image'       => $popupImage,
-            'title'       => $request->input('popup_title', ''),
-            'text'        => $request->input('popup_text', ''),
-            'link'        => $request->input('popup_link', ''),
+            'enabled' => $request->boolean('popup_enabled', false),
+            'image' => $popupImage,
+            'title' => $request->input('popup_title', ''),
+            'text' => $request->input('popup_text', ''),
+            'link' => $request->input('popup_link', ''),
             'button_text' => $request->input('popup_button_text', __('تصفح العروض')),
         ];
         Setting::updateOrCreate(['key' => 'promo_popup'], ['value' => $popupData]);
@@ -167,10 +170,10 @@ class GeneralSettingController extends Controller
         if ($request->hasFile('main_gallery')) {
             $existingGallery = Setting::where('key', 'main_gallery')->first();
             $galleryPaths = [];
-            if ($existingGallery && !empty($existingGallery->value)) {
+            if ($existingGallery && ! empty($existingGallery->value)) {
                 $galleryPaths = is_array($existingGallery->value) ? $existingGallery->value : (json_decode($existingGallery->value, true) ?: []);
             }
-            
+
             foreach ($request->file('main_gallery') as $image) {
                 $path = $image->store('settings/gallery', 'public');
                 $galleryPaths[] = $path;
@@ -182,13 +185,13 @@ class GeneralSettingController extends Controller
         if ($request->has('delete_gallery_image')) {
             $imageToDelete = $request->get('delete_gallery_image');
             $existingGallery = Setting::where('key', 'main_gallery')->first();
-            if ($existingGallery && !empty($existingGallery->value)) {
+            if ($existingGallery && ! empty($existingGallery->value)) {
                 $galleryPaths = is_array($existingGallery->value) ? $existingGallery->value : (json_decode($existingGallery->value, true) ?: []);
-                $galleryPaths = array_values(array_filter($galleryPaths, function($path) use ($imageToDelete) {
+                $galleryPaths = array_values(array_filter($galleryPaths, function ($path) use ($imageToDelete) {
                     return $path !== $imageToDelete;
                 }));
                 Setting::updateOrCreate(['key' => 'main_gallery'], ['value' => $galleryPaths]);
-                
+
                 // Optionally delete the physical file
                 if (\Storage::disk('public')->exists($imageToDelete)) {
                     \Storage::disk('public')->delete($imageToDelete);

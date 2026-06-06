@@ -1269,6 +1269,7 @@
 
                     if (data.success) {
                         unlockCalculator();
+                        trackEvent('CalculatorLeadVerified', { phone: currentPhone });
                     } else {
                         showError(step2Error, data.message || '{{ __("الرمز غير صحيح") }}');
                         verifyOtpBtn.disabled = false;

@@ -85,5 +85,13 @@ class PermissionSeeder extends Seeder
             'manage-tracking',
             'manage-tasks',
         ]);
+
+        foreach (\App\Models\Employee::all() as $emp) {
+            if ($emp->role === 'admin') {
+                $emp->assignRole('admin');
+            } else {
+                $emp->assignRole('employee');
+            }
+        }
     }
 }
