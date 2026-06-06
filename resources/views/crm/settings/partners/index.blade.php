@@ -8,9 +8,11 @@
                 <h4 class="mb-1 fw-bold">{{ __('شركاء النجاح (Partners)') }}</h4>
                 <p class="text-muted mb-0 small">{{ __('إدارة شعارات الشركاء والروابط') }}</p>
             </div>
+            @can('manage-partners')
             <button class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold" data-bs-toggle="modal" data-bs-target="#addPartnerModal">
                 <i class="bi bi-plus-circle me-1"></i> {{ __('إضافة شريك') }}
             </button>
+            @endcan
         </div>
 
       
@@ -27,13 +29,17 @@
                             <p class="text-muted small text-truncate mb-0" dir="ltr">{{ $partner->link ? $partner->link : __('لا يوجد رابط') }}</p>
                         </div>
                         <div class="card-footer bg-light border-0 d-flex gap-2 p-2">
+                            @can('manage-partners')
                             <button class="btn btn-sm btn-white border shadow-xs rounded-2 flex-grow-1" data-bs-toggle="modal" data-bs-target="#editPartnerModal{{ $partner->id }}">
                                 <i class="bi bi-pencil"></i> {{ __('تعديل') }}
                             </button>
+                            @endcan
+                            @can('manage-partners')
                             <form action="{{ route('crm.settings.partners.destroy', $partner) }}" method="POST" onsubmit="return confirm('{{ __('هل أنت متأكد من حذف هذا الشريك؟') }}')">
                                 @csrf @method('DELETE')
                                 <button class="btn btn-sm btn-outline-danger border shadow-xs rounded-2 px-3"><i class="bi bi-trash"></i></button>
                             </form>
+                            @endcan
                         </div>
                     </div>
                 </div>

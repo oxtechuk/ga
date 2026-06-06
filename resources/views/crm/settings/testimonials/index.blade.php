@@ -8,9 +8,11 @@
                 <h4 class="mb-1 fw-bold">{{ __('توصيات العملاء (Testimonials)') }}</h4>
                 <p class="text-muted mb-0 small">{{ __('إجمالي') }} {{ $testimonials->count() }} {{ __('توصية مسجلة') }}</p>
             </div>
+            @can('manage-testimonials')
             <a href="{{ route('crm.settings.testimonials.create') }}" class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold">
                 <i class="bi bi-plus-circle me-1"></i> {{ __('إضافة توصية') }}
             </a>
+            @endcan
         </div>
 
      
@@ -43,13 +45,17 @@
                             </p>
                         </div>
                         <div class="card-footer bg-light border-0 d-flex gap-2 p-2">
+                            @can('manage-testimonials')
                             <a href="{{ route('crm.settings.testimonials.edit', $testimonial) }}" class="btn btn-sm btn-white border shadow-xs rounded-2 flex-grow-1">
                                 <i class="bi bi-pencil"></i> {{ __('تعديل') }}
                             </a>
+                            @endcan
+                            @can('manage-testimonials')
                             <form action="{{ route('crm.settings.testimonials.destroy', $testimonial) }}" method="POST" onsubmit="return confirm('{{ __('هل أنت متأكد من حذف هذه التوصية؟') }}')">
                                 @csrf @method('DELETE')
                                 <button class="btn btn-sm btn-outline-danger border shadow-xs rounded-2 px-3"><i class="bi bi-trash"></i></button>
                             </form>
+                            @endcan
                         </div>
                     </div>
                 </div>

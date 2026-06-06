@@ -9,9 +9,11 @@
                 <h4 class="mb-1 fw-bold"> {{ __('تصنيفات السيارات') }}</h4>
                 <p class="text-muted mb-0 small">{{ __('إجمالي') }} {{ $categories->total() }} {{ __('تصنيف متاح في النظام') }}</p>
             </div>
+            @can('manage-car-categories')
             <button class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold" data-bs-toggle="modal" data-bs-target="#addCatModal">
                 <i class="bi bi-plus-lg me-1"></i> {{ __('إضافة تصنيف جديد') }}
             </button>
+            @endcan
         </div>
 
         
@@ -35,13 +37,17 @@
                             @endif
                         </div>
                         <div class="card-footer bg-light border-0 d-flex gap-2 p-3">
+                            @can('manage-car-categories')
                             <button class="btn btn-sm btn-white border shadow-xs flex-grow-1 rounded-3 fw-bold" data-bs-toggle="modal"
                                 data-bs-target="#editCat{{ $cat->id }}"><i class="bi bi-pencil-square me-1"></i> {{ __('تعديل') }}</button>
+                            @endcan
+                            @can('manage-car-categories')
                             <form action="{{ route('crm.car-categories.destroy', $cat) }}" method="POST"
                                 onsubmit="return confirm('{{ __("هل أنت متأكد من حذف هذا التصنيف؟") }}')">
                                 @csrf @method('DELETE')
                                 <button class="btn btn-sm btn-danger-subtle text-danger rounded-3 px-3 shadow-xs"><i class="bi bi-trash"></i></button>
                             </form>
+                            @endcan
                         </div>
                     </div>
                 </div>

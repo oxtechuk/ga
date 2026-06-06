@@ -13,11 +13,13 @@
             </h4>
             <p class="text-muted mb-0">{{ __('إدارة بريد المشتركين وتصدير القوائم البريدية') }}</p>
         </div>
+        @can('manage-newsletter')
         <a href="{{ route('crm.newsletter.export') }}"
            class="btn btn-success fw-bold px-4 rounded-3">
             <i class="bi bi-file-earmark-spreadsheet-fill me-2"></i>
             {{ __('تصدير CSV') }}
         </a>
+        @endcan
     </div>
 
  
@@ -154,6 +156,7 @@
                             </td>
                             <td>
                                 <div class="d-flex gap-2 justify-content-end px-3">
+                                    @can('manage-newsletter')
                                     {{-- تفعيل / تعطيل --}}
                                     <form action="{{ route('crm.newsletter.toggle', $sub) }}" method="POST">
                                         @csrf @method('PATCH')
@@ -163,6 +166,8 @@
                                             <i class="bi {{ $sub->is_active ? 'bi-pause-fill' : 'bi-play-fill' }}"></i>
                                         </button>
                                     </form>
+                                    @endcan
+                                    @can('manage-newsletter')
                                     {{-- حذف --}}
                                     <form action="{{ route('crm.newsletter.destroy', $sub) }}" method="POST"
                                           onsubmit="return confirm('{{ __('هل أنت متأكد من حذف هذا المشترك؟') }}')">
@@ -172,6 +177,7 @@
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </form>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>

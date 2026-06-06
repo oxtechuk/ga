@@ -9,9 +9,11 @@
                 <h4 class="mb-1 fw-bold"> {{ __('إدارة ماركات السيارات') }}</h4>
                 <p class="text-muted mb-0 small">{{ __('إجمالي') }} {{ $brands->total() }} {{ __('ماركة مسجلة في النظام') }}</p>
             </div>
+            @can('manage-brands')
             <button class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold" data-bs-toggle="modal" data-bs-target="#addBrandModal">
                 <i class="bi bi-plus-lg me-1"></i> {{ __('إضافة ماركة جديدة') }}
             </button>
+            @endcan
         </div>
 
      
@@ -58,6 +60,7 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-end">
+                                    @can('manage-brands')
                                     <button class="btn btn-sm btn-light rounded-3 me-2" data-bs-toggle="modal" data-bs-target="#editBrandModal{{ $brand->id }}" title="{{ __('تعديل') }}">
                                         <i class="bi bi-pencil-square"></i>
                                     </button>
@@ -66,6 +69,7 @@
                                         @csrf @method('DELETE')
                                         <button class="btn btn-sm btn-outline-danger rounded-3" title="{{ __('حذف') }}"><i class="bi bi-trash"></i></button>
                                     </form>
+                                    @endcan
                                 </td>
                             </tr>
 

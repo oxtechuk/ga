@@ -9,9 +9,11 @@
                 <h4 class="mb-1">{{ __('إدارة المميزات والخصائص') }}</h4>
                 <p class="text-muted mb-0">{{ __('إجمالي') }} {{ $features->total() }} {{ __('خاصية') }}</p>
             </div>
+            @can('manage-features')
             <button class="btn btn-primary rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#addFeatureModal">
                 <i class="bi bi-plus-circle me-1"></i> {{ __('إضافة خاصية جديدة') }}
             </button>
+            @endcan
         </div>
 
         @if (session('success'))
@@ -48,13 +50,17 @@
                                 <td class="px-4 py-3 fw-bold">{{ $feature->name }}</td>
                                 <td class="px-4 py-3 text-muted" dir="ltr"><small>{{ $feature->icon ?? __('افتراضي') }}</small></td>
                                 <td class="px-4 py-3 text-end">
+                                    @can('manage-features')
                                     <button class="btn btn-sm btn-light rounded-3 me-2" data-bs-toggle="modal"
                                         data-bs-target="#editFeature{{ $feature->id }}" title="{{ __('تعديل') }}"><i class="bi bi-pencil-square"></i></button>
+                                    @endcan
+                                    @can('manage-features')
                                     <form action="{{ route('crm.features.destroy', $feature) }}" method="POST"
                                         class="d-inline-block" onsubmit="return confirm('{{ __("هل أنت متأكد من حذف هذه الخاصية؟") }}')">
                                         @csrf @method('DELETE')
                                         <button class="btn btn-sm btn-outline-danger rounded-3" title="{{ __('حذف') }}"><i class="bi bi-trash"></i></button>
                                     </form>
+                                    @endcan
                                 </td>
                             </tr>
 

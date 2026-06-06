@@ -97,7 +97,9 @@
                                 </div>
                             </div>
                             <div class="mt-4 d-flex gap-2">
+                                @can('manage-leads')
                                 <button type="submit" class="btn-crm-primary px-4">{{ __('حفظ') }}</button>
+                                @endcan
                                 <a href="{{ route('crm.leads.index') }}" class="btn btn-light px-4" style="border-radius:8px;">{{ __('إلغاء') }}</a>
                             </div>
                         </form>

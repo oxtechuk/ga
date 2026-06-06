@@ -16,9 +16,11 @@
     {{-- Header --}}
     <div class="d-flex align-items-center justify-content-between mb-4">
         <h5 class="fw-bold mb-0">{{ __('العملاء') }}</h5>
+        @can('manage-leads')
         <a href="{{ route('crm.leads.create') }}" class="btn-crm-primary">
             <i class="bi bi-person-plus"></i> {{ __('إضافة عميل') }}
         </a>
+        @endcan
     </div>
 
     {{-- Stat Cards --}}
@@ -131,9 +133,12 @@
                                 <a href="{{ route('crm.leads.show', $lead) }}" class="btn btn-sm btn-light rounded-2" title="{{ __('عرض') }}">
                                     <i class="bi bi-eye" style="font-size:14px;"></i>
                                 </a>
+                                @can('manage-leads')
                                 <a href="{{ route('crm.leads.edit', $lead) }}" class="btn btn-sm btn-light rounded-2" title="{{ __('تعديل') }}">
                                     <i class="bi bi-pencil" style="font-size:14px;"></i>
                                 </a>
+                                @endcan
+                                @can('manage-leads')
                                 <form action="{{ route('crm.leads.destroy', $lead) }}" method="POST"
                                       onsubmit="return confirm('{{ __('هل أنت متأكد؟') }}')">
                                     @csrf @method('DELETE')
@@ -142,6 +147,7 @@
                                         <i class="bi bi-trash" style="font-size:14px;"></i>
                                     </button>
                                 </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>

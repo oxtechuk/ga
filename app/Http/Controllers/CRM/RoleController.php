@@ -4,34 +4,42 @@ namespace App\Http\Controllers\CRM;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Spatie\Permission\Models\Role;
+use Illuminate\Validation\Rule;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class RoleController extends Controller
 {
     public function index()
     {
         $roles = Role::where('guard_name', 'employee')->withCount('users')->latest()->paginate(20);
+
         return view('crm.roles.index', compact('roles'));
     }
 
     public function create()
     {
         $permissions = Permission::where('guard_name', 'employee')->get();
+
         return view('crm.roles.create', compact('permissions'));
     }
 
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255|unique:roles,name',
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('roles', 'name')->where('guard_name', 'employee'),
+            ],
             'permissions' => 'nullable|array',
             'permissions.*' => 'exists:permissions,name',
         ]);
 
         $role = Role::create([
             'name' => $request->name,
-            'guard_name' => 'employee'
+            'guard_name' => 'employee',
         ]);
 
         if ($request->has('permissions')) {
@@ -45,13 +53,19 @@ class RoleController extends Controller
     {
         $permissions = Permission::where('guard_name', 'employee')->get();
         $rolePermissions = $role->permissions->pluck('name')->toArray();
+
         return view('crm.roles.edit', compact('role', 'permissions', 'rolePermissions'));
     }
 
     public function update(Request $request, Role $role)
     {
         $request->validate([
-            'name' => 'required|string|max:255|unique:roles,name,' . $role->id,
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('roles', 'name')->ignore($role->id)->where('guard_name', 'employee'),
+            ],
             'permissions' => 'nullable|array',
             'permissions.*' => 'exists:permissions,name',
         ]);
@@ -74,6 +88,7 @@ class RoleController extends Controller
         }
 
         $role->delete();
+
         return redirect()->route('crm.roles.index')->with('success', 'تم حذف الدور بنجاح');
     }
 }

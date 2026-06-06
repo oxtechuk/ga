@@ -9,9 +9,11 @@
             <h4 class="mb-1 fw-bold"> {{ __('إدارة العروض الترويجية') }}</h4>
             <p class="text-muted mb-0 small">{{ __('إجمالي') }} {{ $offers->total() }} {{ __('عرض متاح') }}</p>
         </div>
+        @can('manage-offers')
         <button class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold" data-bs-toggle="modal" data-bs-target="#addOfferModal">
             <i class="bi bi-plus-lg me-1"></i> {{ __('إضافة عرض جديد') }}
         </button>
+        @endcan
     </div>
 
     
@@ -91,13 +93,17 @@
                 </div>
                 
                 <div class="card-footer bg-light border-0 d-flex gap-2 p-3 ps-5">
+                    @can('manage-offers')
                     <button class="btn btn-sm btn-white border shadow-xs flex-grow-1 fw-bold rounded-3" data-bs-toggle="modal" data-bs-target="#editOfferModal{{ $offer->id }}">
                         <i class="bi bi-pencil-square me-1"></i> {{ __('تعديل') }}
                     </button>
+                    @endcan
+                    @can('manage-offers')
                     <form action="{{ route('crm.offers.destroy', $offer) }}" method="POST" onsubmit="return confirm('{{ __("هل أنت متأكد من حذف هذا العرض؟") }}')">
                         @csrf @method('DELETE')
                         <button class="btn btn-sm btn-danger-subtle text-danger rounded-3 px-3 shadow-xs"><i class="bi bi-trash"></i></button>
                     </form>
+                    @endcan
                 </div>
             </div>
         </div>

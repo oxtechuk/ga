@@ -179,6 +179,7 @@
                                 <a href="https://wa.me/{{ $b->client_phone }}" target="_blank" class="btn btn-sm btn-light rounded-2" title="{{ __('واتساب') }}" style="color:#25D366;">
                                     <i class="bi bi-whatsapp" style="font-size:14px;"></i>
                                 </a>
+                                @can('manage-bookings')
                                 <form action="{{ route('crm.bookings.destroy', $b) }}" method="POST"
                                       onsubmit="return confirm('{{ __('هل تريد حذف هذا الطلب؟') }}')">
                                     @csrf @method('DELETE')
@@ -186,6 +187,7 @@
                                         <i class="bi bi-trash" style="font-size:14px;"></i>
                                     </button>
                                 </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>
@@ -260,10 +262,12 @@
                     <a href="https://wa.me/{{ $b->client_phone }}" target="_blank" class="btn btn-sm btn-light rounded-2 flex-fill text-center" style="font-size:12px;color:#25D366;">
                         <i class="bi bi-whatsapp"></i> {{ __('واتساب') }}
                     </a>
+                    @can('manage-bookings')
                     <form action="{{ route('crm.bookings.destroy', $b) }}" method="POST" onsubmit="return confirm('{{ __('هل تريد حذف هذا الطلب؟') }}')">
                         @csrf @method('DELETE')
                         <button class="btn btn-sm btn-light rounded-2" style="color:var(--crm-red);font-size:12px;"><i class="bi bi-trash"></i></button>
                     </form>
+                    @endcan
                 </div>
             </div>
             @empty
@@ -282,11 +286,13 @@
     </div>
 
     {{-- Floating Action Button --}}
+    @can('manage-bookings')
     <button class="btn btn-crm-primary position-fixed shadow-lg d-flex align-items-center justify-content-center hover-lift" 
             style="bottom: 30px; left: 30px; width: 60px; height: 60px; border-radius: 50%; z-index: 1050; border: none; background: #E30613;"
             data-bs-toggle="modal" data-bs-target="#createBookingModal" title="{{ __('إضافة طلب جديد') }}">
         <i class="bi bi-plus" style="font-size: 2rem; color: #fff;"></i>
     </button>
+    @endcan
 
     {{-- Create Booking Modal --}}
     <div class="modal fade" id="createBookingModal" tabindex="-1" aria-hidden="true">
@@ -373,7 +379,9 @@
                         </div>
                     </div>
                     <div class="modal-footer border-0 px-4 pb-4 pt-0 gap-2 flex-nowrap">
+                        @can('manage-bookings')
                         <button type="submit" class="btn flex-fill fw-bold py-3 text-white" style="background: #E30613; border-radius: 12px;">{{ __('حفظ بيانات العميل') }}</button>
+                        @endcan
                         <button type="button" class="btn btn-outline-secondary flex-fill fw-bold py-3" data-bs-dismiss="modal" style="border-radius: 12px; background: white;">{{ __('إلغاء') }}</button>
                     </div>
                 </form>

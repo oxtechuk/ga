@@ -30,7 +30,10 @@ class AuthController extends Controller
             'username' => ['required', 'string'],
             'password' => ['required', 'string'],
         ]);
-
+        if (str_contains($request->username, '@')) {
+            $credentials['email'] = $request->username;
+            unset($credentials['username']);
+        }
         $remember = $request->boolean('remember');
 
         if (Auth::guard('employee')->attempt($credentials, $remember)) {

@@ -8,9 +8,11 @@
         <h1 class="crm-page-title">{{ __('المهام') }}</h1>
         <p class="crm-page-sub">{{ __('إدارة مهام الفريق ومتابعة التنفيذ') }}</p>
     </div>
+    @can('manage-tasks')
     <button class="btn-crm-primary" data-bs-toggle="modal" data-bs-target="#addTaskModal">
         <i class="bi bi-plus-lg"></i> {{ __('مهمة جديدة') }}
     </button>
+    @endcan
 </div>
 
 {{-- Stats Row --}}
@@ -85,18 +87,22 @@
                     </span>
                 @endif
                 <div class="d-flex gap-1 me-auto">
+                    @can('manage-tasks')
                     <form action="{{ route('crm.tasks.toggle', $task) }}" method="POST">
                         @csrf @method('PATCH')
                         <button class="btn-crm-light" style="padding:5px 10px;font-size:11px;" title="{{ __('تغيير الحالة') }}">
                             <i class="bi bi-arrow-repeat"></i>
                         </button>
                     </form>
+                    @endcan
+                    @can('manage-tasks')
                     <form action="{{ route('crm.tasks.destroy', $task) }}" method="POST" onsubmit="return confirm('{{ __('حذف هذه المهمة؟') }}')">
                         @csrf @method('DELETE')
                         <button class="btn-crm-light" style="padding:5px 10px;font-size:11px;color:var(--crm-red);" title="{{ __('حذف') }}">
                             <i class="bi bi-trash"></i>
                         </button>
                     </form>
+                    @endcan
                 </div>
             </div>
         </div>

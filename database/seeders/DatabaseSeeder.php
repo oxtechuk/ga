@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
 
+        $this->call(PermissionSeeder::class);
         $this->call(CalculatorDefaultsSeeder::class);
         $this->call(ContactSourcesSeeder::class);
     }

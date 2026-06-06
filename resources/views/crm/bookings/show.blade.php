@@ -195,9 +195,11 @@
                         <input type="file" name="file" class="form-control form-control-sm" required style="border-radius:8px;font-size:13px;padding:8px 12px;">
                     </div>
                     <div class="col-md-2">
+                        @can('manage-bookings')
                         <button type="submit" class="btn-crm-primary w-100" style="padding:8px 16px;">
                             <i class="bi bi-upload"></i> {{ __('رفع') }}
                         </button>
+                        @endcan
                     </div>
                 </div>
             </form>
@@ -241,12 +243,14 @@
                                     <a href="{{ asset('storage/'.$doc->file_path) }}" target="_blank" class="btn btn-sm btn-light rounded-2 text-primary" title="{{ __('عرض') }}">
                                         <i class="bi bi-eye"></i>
                                     </a>
+                                    @can('manage-bookings')
                                     <form action="{{ route('crm.bookings.documents.destroy', $doc) }}" method="POST" onsubmit="return confirm('{{ __('هل تريد حذف هذا المستند؟') }}')">
                                         @csrf @method('DELETE')
                                         <button class="btn btn-sm btn-light rounded-2" style="color:var(--crm-red);" title="{{ __('حذف') }}">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </form>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>
@@ -270,6 +274,7 @@
         </div>
         <div class="card-body p-4">
             {{-- إضافة ملاحظة --}}
+            @can('manage-bookings')
             <form action="{{ route('crm.bookings.note', $booking) }}" method="POST" class="mb-4 p-3 rounded-3" style="background:#F8F9FC;border:1px solid var(--crm-border);">
                 @csrf
                 <div class="d-flex gap-2 align-items-end">
@@ -287,6 +292,7 @@
                     </div>
                 </div>
             </form>
+            @endcan
 
             {{-- Timeline --}}
             <div style="position:relative;padding-{{ app()->getLocale()=='ar'?'right':'left' }}:20px;border-{{ app()->getLocale()=='ar'?'right':'left' }}:2px solid var(--crm-border);">

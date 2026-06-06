@@ -10,9 +10,11 @@
             </div>
             <div class="d-flex gap-2">
                 <a href="{{ route('crm.leads.index') }}" class="btn btn-light btn-sm rounded-pill px-3">{{ __('العملاء المحتملون') }}</a>
+                @can('manage-contact-sources')
                 <button class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#addSourceModal">
                     <i class="bi bi-plus-lg"></i> {{ __('إضافة') }}
                 </button>
+                @endcan
             </div>
         </div>
 
@@ -51,13 +53,17 @@
                                 </td>
                                 <td class="px-4 text-end">
                                     <div class="d-flex gap-1 justify-content-end">
+                                        @can('manage-contact-sources')
                                         <button class="btn btn-sm btn-white border shadow-xs rounded-2" data-bs-toggle="modal" data-bs-target="#editModal{{ $src->id }}">
                                             <i class="bi bi-pencil text-muted"></i>
                                         </button>
+                                        @endcan
+                                        @can('manage-contact-sources')
                                         <form action="{{ route('crm.contact-sources.destroy', $src) }}" method="POST" onsubmit="return confirm('{{ __('تأكيد الحذف؟') }}')">
                                             @csrf @method('DELETE')
                                             <button class="btn btn-sm btn-outline-danger border shadow-xs rounded-2"><i class="bi bi-trash"></i></button>
                                         </form>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>

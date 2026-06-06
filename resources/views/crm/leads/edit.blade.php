@@ -89,16 +89,20 @@
                                 </div>
                             </div>
                             <div class="mt-4 d-flex gap-2 flex-wrap">
+                                @can('manage-leads')
                                 <button type="submit" class="btn-crm-primary px-4">{{ __('حفظ التغييرات') }}</button>
+                                @endcan
                                 <a href="{{ route('crm.leads.show', $lead) }}" class="btn btn-light px-4" style="border-radius:8px;">{{ __('رجوع') }}</a>
                             </div>
                         </form>
                         <hr class="my-4" style="border-color:var(--crm-border);">
+                        @can('manage-leads')
                         <form action="{{ route('crm.leads.destroy', $lead) }}" method="POST"
                             onsubmit="return confirm('{{ __('تأكيد الحذف؟') }}')">
                             @csrf @method('DELETE')
                             <button type="submit" class="btn btn-outline-danger px-4" style="border-radius:8px;"><i class="bi bi-trash me-1"></i> {{ __('حذف السجل') }}</button>
                         </form>
+                        @endcan
                     </div>
                 </div>
             </div>

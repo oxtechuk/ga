@@ -16,11 +16,16 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\LocalizationMiddleware::class,
         ]);
 
+        $middleware->alias([
+            'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
+        ]);
+
         $middleware->redirectTo(
             guests: function ($request) {
                 if ($request->is('crm') || $request->is('crm/*')) {
                     return route('crm.login');
                 }
+
                 return route('store.auth.login');
             }
         );

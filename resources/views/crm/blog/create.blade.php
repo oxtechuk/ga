@@ -87,9 +87,11 @@
                             <label class="form-check-label fw-bold ms-2" for="isFeatured" style="color: #ee1b24 !important;">{{ __('تمييز المقالة (تثبيت في المميزة)') }}</label>
                         </div>
                         
+                        @can('manage-blog')
                         <button type="submit" class="btn btn-white w-100 py-3 fw-black text-primary border-0 rounded-3 shadow-sm">
                             <i class="bi bi-save2 me-1"style="color: #ee1b24 !important;"></i> {{ __('حفظ المقالة الآن') }}
                         </button>
+                        @endcan
                     </div>
                 </div>
 

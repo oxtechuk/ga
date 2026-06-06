@@ -9,9 +9,11 @@
             <h4 class="mb-1 fw-bold"> {{ __('إدارة المدونة والمحتوى') }}</h4>
             <p class="text-muted mb-0 small">{{ __('إجمالي') }} {{ $posts->total() }} {{ __('مقالة منشورة أو مسودة') }}</p>
         </div>
+        @can('manage-blog')
         <a href="{{ route('crm.blog.create') }}" class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold">
             <i class="bi bi-pencil-square me-1"></i> {{ __('كتابة مقالة جديدة') }}
         </a>
+        @endcan
     </div>
 
     
@@ -79,13 +81,17 @@
                         </td>
                         <td class="text-end px-4">
                             <div class="d-flex gap-2 justify-content-end">
+                                @can('manage-blog')
                                 <a href="{{ route('crm.blog.edit', $post) }}" class="btn btn-sm btn-white border shadow-xs rounded-2">
                                     <i class="bi bi-pencil-square"></i>
                                 </a>
+                                @endcan
+                                @can('manage-blog')
                                 <form action="{{ route('crm.blog.destroy', $post) }}" method="POST" onsubmit="return confirm('{{ __("هل أنت متأكد من حذف هذه المقالة نهائياً؟") }}')">
                                     @csrf @method('DELETE')
                                     <button class="btn btn-sm btn-danger-subtle text-danger rounded-2 shadow-xs"><i class="bi bi-trash"></i></button>
                                 </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>

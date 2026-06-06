@@ -85,9 +85,11 @@
                             <i class="bi bi-save position-absolute opacity-10" style="font-size: 80px; right: -10px; bottom: -20px;"></i>
                             <h5 class="fw-bold mb-3">{{ __('حفظ إعدادات الربط') }}</h5>
                             <p class="small opacity-75 mb-4" >{{ __('تأكد من صحة بيانات Twilio قبل الحفظ لتجنب تعطل خدمة الإشعارات.') }}</p>
+                            @can('manage-settings-integrations')
                             <button type="submit" class="btn btn-white w-100 py-3 fw-black text-primary border-0 rounded-3 shadow-sm">
                                 <i class="bi bi-check2-circle me-2"#ee1b24"></i> {{ __('تحديث الإعدادات') }}
                             </button>
+                            @endcan
                         </div>
                     </div>
                 </div>

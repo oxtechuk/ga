@@ -12,12 +12,16 @@
             </h4>
         </div>
         <div class="d-flex gap-2">
+            @can('manage-bookings')
             <a href="{{ route('crm.bookings.index') }}" class="btn-crm-light">
                 <i class="bi bi-plus-lg"></i> {{ __('إضافة حجز جديد') }}
             </a>
+            @endcan
+            @can('manage-leads')
             <a href="{{ route('crm.leads.index') }}" class="btn-crm-primary">
                 <i class="bi bi-person-plus"></i> {{ __('إضافة عميل') }}
             </a>
+            @endcan
         </div>
     </div>
 

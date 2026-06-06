@@ -13,9 +13,11 @@
             <a href="{{ route('crm.employees.index') }}" class="btn btn-light rounded-pill px-4 shadow-sm fw-bold">
                 <i class="bi bi-arrow-right me-1"></i> {{ __('العودة للموظفين') }}
             </a>
+            @can('manage-roles')
             <a href="{{ route('crm.roles.create') }}" class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold">
                 <i class="bi bi-shield-plus me-1"></i> {{ __('إضافة دور جديد') }}
             </a>
+            @endcan
         </div>
     </div>
 
@@ -60,15 +62,19 @@
                         </td>
                         <td class="text-end px-4">
                             <div class="d-flex gap-2 justify-content-end">
+                                @can('manage-roles')
                                 <a href="{{ route('crm.roles.edit', $role) }}" class="btn btn-sm btn-white border shadow-xs rounded-2">
                                     <i class="bi bi-pencil-square"></i>
                                 </a>
+                                @endcan
+                                @can('manage-roles')
                                 @if($role->name !== 'admin')
                                 <form action="{{ route('crm.roles.destroy', $role) }}" method="POST" onsubmit="return confirm('{{ __("هل أنت متأكد من حذف هذا الدور؟") }}')">
                                     @csrf @method('DELETE')
                                     <button class="btn btn-sm btn-danger-subtle text-danger rounded-2 shadow-xs"><i class="bi bi-trash"></i></button>
                                 </form>
                                 @endif
+                                @endcan
                             </div>
                         </td>
                     </tr>

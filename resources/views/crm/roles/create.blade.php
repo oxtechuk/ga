@@ -55,9 +55,11 @@
                 </div>
 
                 <div class="d-flex justify-content-end mt-4">
+                    @can('manage-roles')
                     <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 shadow-sm fw-bold">
                         <i class="bi bi-check2-circle me-1"></i> {{ __('حفظ الدور') }}
                     </button>
+                    @endcan
                 </div>
             </form>
         </div>

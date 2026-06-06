@@ -9,9 +9,11 @@
                 <h4 class="mb-1 fw-bold"> {{ __('إدارة أسطول السيارات') }}</h4>
                 <p class="text-muted mb-0 small">{{ __('إجمالي') }} {{ $cars->total() }} {{ __('سيارة مسجلة') }}</p>
             </div>
+            @can('manage-cars')
             <a href="{{ route('crm.cars.create') }}" class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold">
                 <i class="bi bi-plus-lg me-1"></i> {{ __('إضافة سيارة جديدة') }}
             </a>
+            @endcan
         </div>
 
 
@@ -117,6 +119,7 @@
 
                             {{-- Actions --}}
                             <div class="car-actions mt-auto">
+                                @can('manage-cars')
                                 <a href="{{ route('crm.cars.edit', $car) }}" class="btn-action edit flex-grow-1">
                                     <i class="bi bi-pencil-square"></i> {{ __('تعديل') }}
                                 </a>
@@ -127,6 +130,7 @@
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </form>
+                                @endcan
                             </div>
                         </div>
                     </div>
@@ -137,7 +141,9 @@
                         <i class="bi bi-car-front fs-1 d-block mb-3"></i>
                         <h6 class="fw-bold">{{ __('لا توجد سيارات مسجلة حالياً') }}</h6>
                         <p class="small">{{ __('ابدأ بإضافة أول سيارة لأسطولك المعروض') }}</p>
+                        @can('manage-cars')
                         <a href="{{ route('crm.cars.create') }}" class="btn btn-primary btn-sm rounded-pill mt-3 px-4">{{ __('إضافة سيارة') }}</a>
+                        @endcan
                     </div>
                 </div>
             @endforelse

@@ -9,9 +9,11 @@
             <h4 class="mb-1 fw-bold"> {{ __('إدارة فريق العمل') }}</h4>
             <p class="text-muted mb-0 small">{{ __('إجمالي') }} {{ $employees->total() }} {{ __('موظف مسجل في النظام') }}</p>
         </div>
+        @can('manage-employees')
         <button class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold" data-bs-toggle="modal" data-bs-target="#addEmployeeModal">
             <i class="bi bi-person-plus-fill me-1"></i> {{ __('إضافة موظف جديد') }}
         </button>
+        @endcan
     </div>
 
    
@@ -87,13 +89,17 @@
                         </td>
                         <td class="text-end px-4">
                             <div class="d-flex gap-2 justify-content-end">
+                                @can('manage-employees')
                                 <button class="btn btn-sm btn-white border shadow-xs rounded-2" data-bs-toggle="modal" data-bs-target="#editEmployeeModal{{ $emp->id }}">
                                     <i class="bi bi-pencil-square"></i>
                                 </button>
+                                @endcan
+                                @can('manage-employees')
                                 <form action="{{ route('crm.employees.destroy', $emp) }}" method="POST" onsubmit="return confirm('{{ __("هل أنت متأكد من حذف هذا الموظف؟") }}')">
                                     @csrf @method('DELETE')
                                     <button class="btn btn-sm btn-danger-subtle text-danger rounded-2 shadow-xs"><i class="bi bi-trash"></i></button>
                                 </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>

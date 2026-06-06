@@ -19,9 +19,11 @@
                 <h4 class="mb-1 fw-bold"> {{ __('إعدادات حاسبة التقسيط') }}</h4>
                 <p class="text-muted mb-0 small">{{ __('إدارة البنوك ونسب الفائدة وعوامل التسعير الديناميكية') }}</p>
             </div>
+            @can('manage-calculator-settings')
             <button class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold" data-bs-toggle="modal" data-bs-target="#addBankModal">
                 <i class="bi bi-bank me-1"></i> {{ __('إضافة بنك جديد') }}
             </button>
+            @endcan
         </div>
 
         
@@ -68,13 +70,17 @@
                                 </td>
                                 <td class="text-end px-4">
                                     <div class="d-flex gap-2 justify-content-end">
+                                        @can('manage-calculator-settings')
                                         <button class="btn btn-sm btn-white border shadow-xs rounded-2" data-bs-toggle="modal"
                                             data-bs-target="#editBankModal{{ $bank->id }}"><i class="bi bi-pencil-square"></i></button>
+                                        @endcan
+                                        @can('manage-calculator-settings')
                                         <form action="{{ route('crm.calculator.banks.destroy', $bank) }}" method="POST"
                                             onsubmit="return confirm('{{ __('هل أنت متأكد من حذف هذا البنك؟') }}')">
                                             @csrf @method('DELETE')
                                             <button class="btn btn-sm btn-danger-subtle text-danger rounded-2 shadow-xs"><i class="bi bi-trash"></i></button>
                                         </form>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>
@@ -134,10 +140,12 @@
             <div class="card border-0 shadow-sm mb-4 rounded-4 overflow-hidden">
                 <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
                     <h5 class="mb-0 fw-bold"><i class="bi bi-sliders text-primary me-2"></i> {{ $typeTitle }}</h5>
+                    @can('manage-calculator-settings')
                     <button class="btn btn-sm btn-outline-primary px-3 rounded-pill fw-bold" data-bs-toggle="modal"
                         data-bs-target="#addFactorModal" data-factor-type="{{ $typeKey }}">
                         <i class="bi bi-plus-lg me-1"></i> {{ __('إضافة شريحة') }}
                     </button>
+                    @endcan
                 </div>
                 <div class="table-responsive">
                     <table class="table table-hover mb-0 align-middle">
@@ -177,13 +185,17 @@
                                     </td>
                                     <td class="text-end px-4">
                                         <div class="d-flex gap-2 justify-content-end">
+                                            @can('manage-calculator-settings')
                                             <button class="btn btn-sm btn-white border shadow-xs rounded-2" data-bs-toggle="modal"
                                                 data-bs-target="#editFactorModal{{ $factor->id }}"><i class="bi bi-pencil-square"></i></button>
+                                            @endcan
+                                            @can('manage-calculator-settings')
                                             <form action="{{ route('crm.calculator.factors.destroy', $factor) }}"
                                                 method="POST" onsubmit="return confirm('{{ __('هل أنت متأكد من الحذف؟') }}')">
                                                 @csrf @method('DELETE')
                                                 <button class="btn btn-sm btn-danger-subtle text-danger rounded-2 shadow-xs"><i class="bi bi-trash"></i></button>
                                             </form>
+                                            @endcan
                                         </div>
                                     </td>
                                 </tr>

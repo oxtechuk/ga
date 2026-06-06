@@ -61,10 +61,12 @@
                                 <td class="text-muted small">{{ $lead->created_at->format('Y-m-d H:i') }}</td>
                                 <td>
                                     <div class="d-flex gap-2 justify-content-end px-3">
+                                        @can('manage-calculator-leads')
                                         <form action="{{ route('crm.calculator-leads.destroy', $lead) }}" method="POST" onsubmit="return confirm('{{ __('هل أنت متأكد من حذف هذا السجل؟') }}')">
                                             @csrf @method('DELETE')
                                             <button class="btn btn-sm btn-danger-subtle text-danger rounded-2" title="{{ __('حذف') }}"><i class="bi bi-trash"></i></button>
                                         </form>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>

@@ -105,141 +105,183 @@ Route::post('/gr-manager-login', [AuthController::class, 'login'])->name('crm.lo
 
 Route::prefix('crm')->name('crm.')->middleware('auth:employee')->group(function () {
 
+    // === Open routes (accessible to all authenticated employees) ===
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-
-    // المهام
-    Route::get('tasks', [TaskController::class, 'index'])->name('tasks.index');
-    Route::post('tasks', [TaskController::class, 'store'])->name('tasks.store');
-    Route::patch('tasks/{task}/toggle', [TaskController::class, 'toggle'])->name('tasks.toggle');
-    Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
-
-    // تتبع الحالات (Kanban)
-    Route::get('tracking', [TrackingController::class, 'index'])->name('tracking.index');
-
-    // لوحة التحكم (تم تحويلها لـ Vue SPA الجديد)
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-
-    // السيارات
-    Route::resource('cars', CarController::class);
-    Route::get('cars/images/{image}/delete', [CarController::class, 'deleteImage'])->name('cars.delete-image');
-
-    // المواصفات والمميزات
-    Route::resource('specifications', SpecificationController::class);
-    Route::resource('features', FeatureController::class);
-
-    // الماركات
-    Route::get('brands', [BrandController::class, 'index'])->name('brands.index');
-    Route::post('brands', [BrandController::class, 'store'])->name('brands.store');
-    Route::put('brands/{brand}', [BrandController::class, 'update'])->name('brands.update');
-    Route::delete('brands/{brand}', [BrandController::class, 'destroy'])->name('brands.destroy');
-
-    // تصنيفات السيارات
-    Route::get('car-categories', [CarCategoryController::class, 'index'])->name('car-categories.index');
-    Route::post('car-categories', [CarCategoryController::class, 'store'])->name('car-categories.store');
-    Route::put('car-categories/{carCategory}', [CarCategoryController::class, 'update'])->name('car-categories.update');
-    Route::delete('car-categories/{carCategory}', [CarCategoryController::class, 'destroy'])->name('car-categories.destroy');
-
-    // العملاء المحتملون + مصادر التواصل
-    Route::resource('leads', LeadController::class);
-    Route::get('contact-sources', [ContactSourceController::class, 'index'])->name('contact-sources.index');
-    Route::post('contact-sources', [ContactSourceController::class, 'store'])->name('contact-sources.store');
-    Route::put('contact-sources/{contactSource}', [ContactSourceController::class, 'update'])->name('contact-sources.update');
-    Route::delete('contact-sources/{contactSource}', [ContactSourceController::class, 'destroy'])->name('contact-sources.destroy');
-
-    // تقارير منصة الحجز
-    Route::get('reports/bookings', [ReportController::class, 'bookings'])->name('reports.bookings');
-    Route::get('reports/sources', [ReportController::class, 'sources'])->name('reports.sources');
-    Route::get('reports/monthly', [ReportController::class, 'monthly'])->name('reports.monthly');
-
-    // حاسبة التقسيط (إعدادات)
-    Route::get('calculator', [CalculatorSettingsController::class, 'index'])->name('calculator.index');
-    Route::get('calculator-leads', [\App\Http\Controllers\CRM\CalculatorLeadController::class, 'index'])->name('calculator-leads.index');
-    Route::delete('calculator-leads/{calculatorLead}', [\App\Http\Controllers\CRM\CalculatorLeadController::class, 'destroy'])->name('calculator-leads.destroy');
-    Route::post('calculator/banks', [CalculatorSettingsController::class, 'storeBank'])->name('calculator.banks.store');
-    Route::put('calculator/banks/{calculatorBank}', [CalculatorSettingsController::class, 'updateBank'])->name('calculator.banks.update');
-    Route::delete('calculator/banks/{calculatorBank}', [CalculatorSettingsController::class, 'destroyBank'])->name('calculator.banks.destroy');
-    Route::post('calculator/factors', [CalculatorSettingsController::class, 'storeFactor'])->name('calculator.factors.store');
-    Route::put('calculator/factors/{calculatorFactor}', [CalculatorSettingsController::class, 'updateFactor'])->name('calculator.factors.update');
-    Route::delete('calculator/factors/{calculatorFactor}', [CalculatorSettingsController::class, 'destroyFactor'])->name('calculator.factors.destroy');
-
-    // الطلبات (Leads)
-    Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
-    Route::get('bookings/new', [BookingController::class, 'index'])->name('bookings.new')->defaults('status', 'new');
-    Route::get('bookings/inprogress', [BookingController::class, 'index'])->name('bookings.inprogress');
-    Route::get('bookings/completed', [BookingController::class, 'index'])->name('bookings.completed');
-    Route::post('bookings', [BookingController::class, 'store'])->name('bookings.store');
-    Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
-    Route::patch('bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.status');
-    Route::patch('bookings/{booking}/assign', [BookingController::class, 'assign'])->name('bookings.assign');
-    Route::post('bookings/{booking}/note', [BookingController::class, 'addNote'])->name('bookings.note');
-    Route::post('bookings/{booking}/documents', [BookingController::class, 'uploadDocument'])->name('bookings.documents.store');
-    Route::delete('booking-documents/{document}', [BookingController::class, 'deleteDocument'])->name('bookings.documents.destroy');
-    Route::delete('bookings/{booking}', [BookingController::class, 'destroy'])->name('bookings.destroy');
-
-    // الموظفين
-    Route::get('employees', [EmployeeController::class, 'index'])->name('employees.index');
-    Route::post('employees', [EmployeeController::class, 'store'])->name('employees.store');
-    Route::put('employees/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
-    Route::delete('employees/{employee}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
-
-    // الصلاحيات والأدوار
-    Route::resource('roles', RoleController::class);
-
-    // العروض
-    Route::get('offers', [OfferController::class, 'index'])->name('offers.index');
-    Route::post('offers', [OfferController::class, 'store'])->name('offers.store');
-    Route::put('offers/{offer}', [OfferController::class, 'update'])->name('offers.update');
-    Route::delete('offers/{offer}', [OfferController::class, 'destroy'])->name('offers.destroy');
-
-    // المدونة
-    Route::get('blog', [BlogController::class, 'index'])->name('blog.index');
-    Route::get('blog/create', [BlogController::class, 'create'])->name('blog.create');
-    Route::post('blog', [BlogController::class, 'store'])->name('blog.store');
-    Route::get('blog/{blog}/edit', [BlogController::class, 'edit'])->name('blog.edit');
-    Route::put('blog/{blog}', [BlogController::class, 'update'])->name('blog.update');
-    Route::delete('blog/{blog}', [BlogController::class, 'destroy'])->name('blog.destroy');
-    Route::post('blog/{blog}/toggle-featured', [BlogController::class, 'toggleFeatured'])->name('blog.toggle-featured');
-
-    // إدارة الترجمة
-    Route::get('translations', [\App\Http\Controllers\CRM\TranslationController::class, 'index'])->name('translations.index');
-    Route::post('translations', [\App\Http\Controllers\CRM\TranslationController::class, 'update'])->name('translations.update');
-
-    // الإعدادات
-    Route::prefix('settings')->name('settings.')->group(function () {
-        // العامة و SEO والربط
-        Route::get('general', [GeneralSettingController::class, 'index'])->name('general');
-        Route::get('seo', [GeneralSettingController::class, 'seo'])->name('seo');
-        Route::get('integrations', [GeneralSettingController::class, 'integrations'])->name('integrations');
-        Route::post('update', [GeneralSettingController::class, 'update'])->name('update');
-
-        // التوصيات
-        Route::resource('testimonials', TestimonialController::class);
-
-        // الشركاء
-        Route::resource('partners', PartnerController::class);
-
-        // التصميمات
-        Route::resource('designs', ProjectDesignController::class);
-        Route::post('designs/{projectDesign}/toggle-featured', [ProjectDesignController::class, 'toggleFeatured'])->name('designs.toggle-featured');
-    });
-
-    // Global Search
     Route::get('/global-search', [SearchController::class, 'globalSearch'])->name('global-search');
-
-    // Notifications
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
-
-    // Profile
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 
-    // المشتركون في النشرة الإخبارية
-    Route::get('newsletter-subscribers', [NewsletterSubscriberController::class, 'index'])->name('newsletter.index');
-    Route::delete('newsletter-subscribers/{subscriber}', [NewsletterSubscriberController::class, 'destroy'])->name('newsletter.destroy');
-    Route::patch('newsletter-subscribers/{subscriber}/toggle', [NewsletterSubscriberController::class, 'toggle'])->name('newsletter.toggle');
-    Route::get('newsletter-subscribers/export', [NewsletterSubscriberController::class, 'export'])->name('newsletter.export');
+    // === المهام ===
+    Route::middleware('permission:manage-tasks')->group(function () {
+        Route::get('tasks', [TaskController::class, 'index'])->name('tasks.index');
+        Route::post('tasks', [TaskController::class, 'store'])->name('tasks.store');
+        Route::patch('tasks/{task}/toggle', [TaskController::class, 'toggle'])->name('tasks.toggle');
+        Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+    });
+
+    // === تتبع الحالات (Kanban) ===
+    Route::middleware('permission:manage-tracking')->group(function () {
+        Route::get('tracking', [TrackingController::class, 'index'])->name('tracking.index');
+    });
+
+    // === السيارات ===
+    Route::middleware('permission:manage-cars')->group(function () {
+        Route::resource('cars', CarController::class);
+        Route::get('cars/images/{image}/delete', [CarController::class, 'deleteImage'])->name('cars.delete-image');
+    });
+
+    // === المواصفات والمميزات ===
+    Route::middleware('permission:manage-specifications')->group(function () {
+        Route::resource('specifications', SpecificationController::class);
+    });
+    Route::middleware('permission:manage-features')->group(function () {
+        Route::resource('features', FeatureController::class);
+    });
+
+    // === الماركات ===
+    Route::middleware('permission:manage-brands')->group(function () {
+        Route::get('brands', [BrandController::class, 'index'])->name('brands.index');
+        Route::post('brands', [BrandController::class, 'store'])->name('brands.store');
+        Route::put('brands/{brand}', [BrandController::class, 'update'])->name('brands.update');
+        Route::delete('brands/{brand}', [BrandController::class, 'destroy'])->name('brands.destroy');
+    });
+
+    // === تصنيفات السيارات ===
+    Route::middleware('permission:manage-car-categories')->group(function () {
+        Route::get('car-categories', [CarCategoryController::class, 'index'])->name('car-categories.index');
+        Route::post('car-categories', [CarCategoryController::class, 'store'])->name('car-categories.store');
+        Route::put('car-categories/{carCategory}', [CarCategoryController::class, 'update'])->name('car-categories.update');
+        Route::delete('car-categories/{carCategory}', [CarCategoryController::class, 'destroy'])->name('car-categories.destroy');
+    });
+
+    // === العملاء المحتملون + مصادر التواصل ===
+    Route::middleware('permission:manage-leads')->group(function () {
+        Route::resource('leads', LeadController::class);
+    });
+    Route::middleware('permission:manage-contact-sources')->group(function () {
+        Route::get('contact-sources', [ContactSourceController::class, 'index'])->name('contact-sources.index');
+        Route::post('contact-sources', [ContactSourceController::class, 'store'])->name('contact-sources.store');
+        Route::put('contact-sources/{contactSource}', [ContactSourceController::class, 'update'])->name('contact-sources.update');
+        Route::delete('contact-sources/{contactSource}', [ContactSourceController::class, 'destroy'])->name('contact-sources.destroy');
+    });
+
+    // === تقارير منصة الحجز ===
+    Route::middleware('permission:manage-reports')->group(function () {
+        Route::get('reports/bookings', [ReportController::class, 'bookings'])->name('reports.bookings');
+        Route::get('reports/sources', [ReportController::class, 'sources'])->name('reports.sources');
+        Route::get('reports/monthly', [ReportController::class, 'monthly'])->name('reports.monthly');
+    });
+
+    // === حاسبة التقسيط (إعدادات) ===
+    Route::middleware('permission:manage-calculator-settings')->group(function () {
+        Route::get('calculator', [CalculatorSettingsController::class, 'index'])->name('calculator.index');
+        Route::post('calculator/banks', [CalculatorSettingsController::class, 'storeBank'])->name('calculator.banks.store');
+        Route::put('calculator/banks/{calculatorBank}', [CalculatorSettingsController::class, 'updateBank'])->name('calculator.banks.update');
+        Route::delete('calculator/banks/{calculatorBank}', [CalculatorSettingsController::class, 'destroyBank'])->name('calculator.banks.destroy');
+        Route::post('calculator/factors', [CalculatorSettingsController::class, 'storeFactor'])->name('calculator.factors.store');
+        Route::put('calculator/factors/{calculatorFactor}', [CalculatorSettingsController::class, 'updateFactor'])->name('calculator.factors.update');
+        Route::delete('calculator/factors/{calculatorFactor}', [CalculatorSettingsController::class, 'destroyFactor'])->name('calculator.factors.destroy');
+    });
+
+    // === عملاء الحاسبة ===
+    Route::middleware('permission:manage-calculator-leads')->group(function () {
+        Route::get('calculator-leads', [\App\Http\Controllers\CRM\CalculatorLeadController::class, 'index'])->name('calculator-leads.index');
+        Route::delete('calculator-leads/{calculatorLead}', [\App\Http\Controllers\CRM\CalculatorLeadController::class, 'destroy'])->name('calculator-leads.destroy');
+    });
+
+    // === الطلبات (Leads) ===
+    Route::middleware('permission:manage-bookings')->group(function () {
+        Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
+        Route::get('bookings/new', [BookingController::class, 'index'])->name('bookings.new')->defaults('status', 'new');
+        Route::get('bookings/inprogress', [BookingController::class, 'index'])->name('bookings.inprogress');
+        Route::get('bookings/completed', [BookingController::class, 'index'])->name('bookings.completed');
+        Route::post('bookings', [BookingController::class, 'store'])->name('bookings.store');
+        Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
+        Route::patch('bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.status');
+        Route::patch('bookings/{booking}/assign', [BookingController::class, 'assign'])->name('bookings.assign');
+        Route::post('bookings/{booking}/note', [BookingController::class, 'addNote'])->name('bookings.note');
+        Route::post('bookings/{booking}/documents', [BookingController::class, 'uploadDocument'])->name('bookings.documents.store');
+        Route::delete('booking-documents/{document}', [BookingController::class, 'deleteDocument'])->name('bookings.documents.destroy');
+        Route::delete('bookings/{booking}', [BookingController::class, 'destroy'])->name('bookings.destroy');
+    });
+
+    // === الموظفين ===
+    Route::middleware('permission:manage-employees')->group(function () {
+        Route::get('employees', [EmployeeController::class, 'index'])->name('employees.index');
+        Route::post('employees', [EmployeeController::class, 'store'])->name('employees.store');
+        Route::put('employees/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
+        Route::delete('employees/{employee}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
+    });
+
+    // === الصلاحيات والأدوار ===
+    Route::middleware('permission:manage-roles')->group(function () {
+        Route::resource('roles', RoleController::class);
+    });
+
+    // === العروض ===
+    Route::middleware('permission:manage-offers')->group(function () {
+        Route::get('offers', [OfferController::class, 'index'])->name('offers.index');
+        Route::post('offers', [OfferController::class, 'store'])->name('offers.store');
+        Route::put('offers/{offer}', [OfferController::class, 'update'])->name('offers.update');
+        Route::delete('offers/{offer}', [OfferController::class, 'destroy'])->name('offers.destroy');
+    });
+
+    // === المدونة ===
+    Route::middleware('permission:manage-blog')->group(function () {
+        Route::get('blog', [BlogController::class, 'index'])->name('blog.index');
+        Route::get('blog/create', [BlogController::class, 'create'])->name('blog.create');
+        Route::post('blog', [BlogController::class, 'store'])->name('blog.store');
+        Route::get('blog/{blog}/edit', [BlogController::class, 'edit'])->name('blog.edit');
+        Route::put('blog/{blog}', [BlogController::class, 'update'])->name('blog.update');
+        Route::delete('blog/{blog}', [BlogController::class, 'destroy'])->name('blog.destroy');
+        Route::post('blog/{blog}/toggle-featured', [BlogController::class, 'toggleFeatured'])->name('blog.toggle-featured');
+    });
+
+    // === إدارة الترجمة ===
+    Route::middleware('permission:manage-translations')->group(function () {
+        Route::get('translations', [\App\Http\Controllers\CRM\TranslationController::class, 'index'])->name('translations.index');
+        Route::post('translations', [\App\Http\Controllers\CRM\TranslationController::class, 'update'])->name('translations.update');
+    });
+
+    // === الإعدادات ===
+    Route::prefix('settings')->name('settings.')->group(function () {
+        Route::middleware('permission:manage-settings')->group(function () {
+            Route::get('general', [GeneralSettingController::class, 'index'])->name('general');
+            Route::get('seo', [GeneralSettingController::class, 'seo'])->name('seo');
+            Route::post('update', [GeneralSettingController::class, 'update'])->name('update');
+        });
+        Route::middleware('permission:manage-settings-integrations')->group(function () {
+            Route::get('integrations', [GeneralSettingController::class, 'integrations'])->name('integrations');
+        });
+
+        // التوصيات
+        Route::middleware('permission:manage-testimonials')->group(function () {
+            Route::resource('testimonials', TestimonialController::class);
+        });
+
+        // الشركاء
+        Route::middleware('permission:manage-partners')->group(function () {
+            Route::resource('partners', PartnerController::class);
+        });
+
+        // التصميمات
+        Route::middleware('permission:manage-designs')->group(function () {
+            Route::resource('designs', ProjectDesignController::class);
+            Route::post('designs/{projectDesign}/toggle-featured', [ProjectDesignController::class, 'toggleFeatured'])->name('designs.toggle-featured');
+        });
+    });
+
+    // === المشتركون في النشرة الإخبارية ===
+    Route::middleware('permission:manage-newsletter')->group(function () {
+        Route::get('newsletter-subscribers', [NewsletterSubscriberController::class, 'index'])->name('newsletter.index');
+        Route::delete('newsletter-subscribers/{subscriber}', [NewsletterSubscriberController::class, 'destroy'])->name('newsletter.destroy');
+        Route::patch('newsletter-subscribers/{subscriber}/toggle', [NewsletterSubscriberController::class, 'toggle'])->name('newsletter.toggle');
+        Route::get('newsletter-subscribers/export', [NewsletterSubscriberController::class, 'export'])->name('newsletter.export');
+    });
 });
 
 // =============================================

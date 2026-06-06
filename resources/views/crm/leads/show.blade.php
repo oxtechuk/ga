@@ -14,8 +14,10 @@
                     <p class="text-muted mb-0 small">معرف العميل #{{ $lead->id }}</p>
                 </div>
             </div>
+            @can('manage-leads')
             <a href="{{ route('crm.leads.edit', $lead) }}" class="btn btn-primary rounded-pill px-4 shadow-sm border-0"><i class="bi bi-pencil-square me-1"></i>
                 تعديل البيانات</a>
+            @endcan
         </div>
 
         

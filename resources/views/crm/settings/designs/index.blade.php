@@ -8,9 +8,11 @@
                 <h4 class="mb-1 fw-bold">{{ __('معرض التصاميم والإعلانات') }}</h4>
                 <p class="text-muted mb-0 small">{{ __('إدارة صور السوشيال ميديا والعروض المميزة في الصفحة الرئيسية') }}</p>
             </div>
+            @can('manage-designs')
             <button class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold" data-bs-toggle="modal" data-bs-target="#addDesignModal">
                 <i class="bi bi-plus-circle me-1"></i> {{ __('إضافة جديد') }}
             </button>
+            @endcan
         </div>
 
         
@@ -34,13 +36,17 @@
                             <h6 class="mb-0 fw-bold text-dark text-truncate">{{ $design->getTranslation('name', app()->getLocale()) }}</h6>
                         </div>
                         <div class="card-footer bg-light border-0 d-flex gap-2 p-2">
+                            @can('manage-designs')
                             <button class="btn btn-sm btn-white border shadow-xs rounded-2 flex-grow-1" data-bs-toggle="modal" data-bs-target="#editDesignModal{{ $design->id }}">
                                 <i class="bi bi-pencil me-1"></i> {{ __('تعديل') }}
                             </button>
+                            @endcan
+                            @can('manage-designs')
                             <form action="{{ route('crm.settings.designs.destroy', $design) }}" method="POST" onsubmit="return confirm('{{ __('هل أنت متأكد؟') }}')">
                                 @csrf @method('DELETE')
                                 <button class="btn btn-sm btn-outline-danger border shadow-xs rounded-2"><i class="bi bi-trash"></i></button>
                             </form>
+                            @endcan
                         </div>
                     </div>
                 </div>

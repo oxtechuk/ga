@@ -41,9 +41,11 @@
                     </div>
                 </div>
                 <div>
+                    @can('manage-translations')
                     <button type="submit" class="btn-crm-primary shadow-sm rounded-pill px-4 fw-bold">
                         <i class="bi bi-save me-1"></i> {{ __('حفظ جميع التعديلات') }}
                     </button>
+                    @endcan
                 </div>
             </div>
 
@@ -85,9 +87,11 @@
 
             <!-- Footer Tools -->
             <div class="card-footer bg-white p-4 border-top">
+                @can('manage-translations')
                 <button type="button" id="addNewRow" class="btn-crm-outline shadow-sm rounded-pill px-4 fw-bold">
                     <i class="bi bi-plus-circle me-1"></i> {{ __('إضافة كلمة جديدة') }}
                 </button>
+                @endcan
             </div>
         </form>
     </div>
