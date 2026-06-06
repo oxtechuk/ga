@@ -141,7 +141,7 @@
                                             <i class="bi bi-person"></i>
                                         </div>
                                     @endif
-                                    <select name="employee_id" class="form-select form-select-sm border-0 shadow-none bg-transparent fw-bold p-0 ps-1" style="font-size:12px;color:var(--crm-text);width:auto;cursor:pointer;background-image:none;outline:none;" onchange="this.form.submit()">
+                                    <select @disabled(!auth()->user()->hasRole('admin')) name="employee_id" class="form-select form-select-sm border-0 shadow-none bg-transparent fw-bold p-0 ps-1" style="font-size:12px;color:var(--crm-text);width:auto;cursor:pointer;background-image:none;outline:none;" onchange="this.form.submit()">
                                         <option value="">{{ __('غير معين') }}</option>
                                         @foreach($employees as $emp)
                                             <option value="{{ $emp->id }}" {{ $b->assigned_to == $emp->id ? 'selected' : '' }}>{{ $emp->name }}</option>
@@ -287,7 +287,7 @@
 
     {{-- Floating Action Button --}}
     @can('manage-bookings')
-    <button class="btn btn-crm-primary position-fixed shadow-lg d-flex align-items-center justify-content-center hover-lift" 
+    <button class="btn btn-crm-primary position-fixed shadow-lg d-flex align-items-center justify-content-center hover-lift"
             style="bottom: 30px; left: 30px; width: 60px; height: 60px; border-radius: 50%; z-index: 1050; border: none; background: #E30613;"
             data-bs-toggle="modal" data-bs-target="#createBookingModal" title="{{ __('إضافة طلب جديد') }}">
         <i class="bi bi-plus" style="font-size: 2rem; color: #fff;"></i>
@@ -409,7 +409,7 @@
                 if(selectedOption.value) {
                     const price = selectedOption.getAttribute('data-price');
                     const installment = selectedOption.getAttribute('data-installment');
-                    
+
                     if(priceInput) priceInput.value = price || '';
                     if(installmentInput) installmentInput.value = installment || '';
                 } else {

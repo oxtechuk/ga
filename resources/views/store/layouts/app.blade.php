@@ -65,7 +65,7 @@
         src="https://www.facebook.com/tr?id={{ $metaPixelId }}&ev=PageView&noscript=1"
     /></noscript>
     @endif
-   
+
     {{-- Top Bar --}}
     <div class="top-bar">
         <div class="container top-bar-inner">
