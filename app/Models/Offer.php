@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\AsImageUrl;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\Translatable\HasTranslations;
@@ -18,9 +19,10 @@ class Offer extends Model
     ];
 
     protected $casts = [
-        'is_active'  => 'boolean',
-        'starts_at'  => 'datetime',
-        'ends_at'    => 'datetime',
+        'is_active' => 'boolean',
+        'starts_at' => 'datetime',
+        'ends_at' => 'datetime',
+        'image' => AsImageUrl::class,
     ];
 
     public function car(): BelongsTo
@@ -36,8 +38,8 @@ class Offer extends Model
     public function scopeActive($query)
     {
         return $query->where('is_active', true)
-                     ->where(function ($q) {
-                         $q->whereNull('ends_at')->orWhere('ends_at', '>=', now());
-                     });
+            ->where(function ($q) {
+                $q->whereNull('ends_at')->orWhere('ends_at', '>=', now());
+            });
     }
 }

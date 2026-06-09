@@ -5,9 +5,11 @@ use App\Http\Controllers\Api\Store\BlogController;
 use App\Http\Controllers\Api\Store\BookingController;
 use App\Http\Controllers\Api\Store\CalculatorController;
 use App\Http\Controllers\Api\Store\CarController;
+use App\Http\Controllers\Api\Store\GalleryController;
 use App\Http\Controllers\Api\Store\HomeController;
 use App\Http\Controllers\Api\Store\NewsletterController;
 use App\Http\Controllers\Api\Store\OfferController;
+use App\Http\Controllers\Api\Store\SettingsController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('store')->name('store.api.')->group(function () {
@@ -33,4 +35,8 @@ Route::prefix('store')->name('store.api.')->group(function () {
     // Home & Static (US4)
     Route::get('/home', [HomeController::class, '__invoke'])->name('home');
     Route::get('/about', [AboutController::class, '__invoke'])->name('about');
+
+    // Settings & Gallery (US5)
+    Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
+    Route::get('/gallery', [GalleryController::class, '__invoke'])->name('gallery');
 });

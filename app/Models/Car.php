@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\AsImageUrl;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -20,6 +21,14 @@ class Car extends Model
         'availability_status',
     ];
 
+    protected $casts = [
+        'specs' => 'array',
+        'colors' => 'array',
+        'is_featured' => 'boolean',
+        'is_active' => 'boolean',
+        'thumbnail' => AsImageUrl::class,
+    ];
+
     public function specifications()
     {
         return $this->belongsToMany(Specification::class, 'car_specification');
@@ -29,13 +38,6 @@ class Car extends Model
     {
         return $this->belongsToMany(Feature::class, 'car_feature');
     }
-
-    protected $casts = [
-        'specs'          => 'array',
-        'colors'         => 'array',
-        'is_featured'    => 'boolean',
-        'is_active'      => 'boolean',
-    ];
 
     public function brand(): BelongsTo
     {
@@ -65,11 +67,11 @@ class Car extends Model
     public function activeOffers()
     {
         return $this->belongsToMany(Offer::class, 'car_offer')
-                    ->where('is_active', true)
-                    ->where(function ($q) {
-                        $q->whereNull('ends_at')->orWhere('ends_at', '>=', now());
-                    })
-                    ->latest();
+            ->where('is_active', true)
+            ->where(function ($q) {
+                $q->whereNull('ends_at')->orWhere('ends_at', '>=', now());
+            })
+            ->latest();
     }
 
     public function getActiveOfferAttribute()
@@ -83,10 +85,10 @@ class Car extends Model
         if ($offer && $offer->special_price) {
             return $offer->special_price;
         }
+
         return $this->cash_price;
     }
 
-    /** حساب القسط الشهري */
     public function calculateInstallment(int $downPayment, int $months, float $interestRate): array
     {
         $principal = $this->cash_price - $downPayment;
@@ -100,61 +102,50 @@ class Car extends Model
         }
 
         return [
-            'monthly'   => round($monthly),
-            'total'     => round($monthly * $months) + $downPayment,
+            'monthly' => round($monthly),
+            'total' => round($monthly * $months) + $downPayment,
             'principal' => $principal,
         ];
     }
 
-    /**
-     * Generate unique slug for either English or Arabic.
-     */
     public static function generateUniqueSlug(string $name, int $year, string $locale, ?int $excludeCarId = null): string
     {
-        // 1. Convert to lowercase and slugify (keeping letters/numbers)
         $baseSlug = self::slugify($name);
-        
-        // 2. If the year is not already in the slug, append it
-        if (!str_contains($baseSlug, (string)$year)) {
-            $baseSlug .= '-' . $year;
+
+        if (! str_contains($baseSlug, (string) $year)) {
+            $baseSlug .= '-'.$year;
         }
 
         $slug = $baseSlug;
         $counter = 1;
 
-        // 3. Loop until we find a unique slug
         while (true) {
-            $query = self::where(function($q) use ($slug) {
+            $query = self::where(function ($q) use ($slug) {
                 $q->where('slug->en', $slug)
-                  ->orWhere('slug->ar', $slug);
+                    ->orWhere('slug->ar', $slug);
             });
 
             if ($excludeCarId) {
                 $query->where('id', '!=', $excludeCarId);
             }
 
-            if (!$query->exists()) {
+            if (! $query->exists()) {
                 break;
             }
 
-            $slug = $baseSlug . '-' . $counter;
+            $slug = $baseSlug.'-'.$counter;
             $counter++;
         }
 
         return $slug;
     }
 
-    /**
-     * Unicode-friendly slugify function supporting Arabic and English.
-     */
     private static function slugify(string $text): string
     {
         $text = mb_strtolower($text, 'UTF-8');
-        // Replace non-letter and non-numeric characters with hyphens
         $slug = preg_replace('/[^\p{L}\p{N}]+/u', '-', $text);
-        // Replace multiple consecutive hyphens with a single one
         $slug = preg_replace('/-+/', '-', $slug);
-        // Trim hyphens
+
         return trim($slug, '-');
     }
 }
