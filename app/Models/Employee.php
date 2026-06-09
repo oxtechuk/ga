@@ -2,14 +2,15 @@
 
 namespace App\Models;
 
-use Illuminate\Foundation\Auth\User as Authenticatable;
+use App\Casts\AsImageUrl;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
 class Employee extends Authenticatable
 {
-    use Notifiable, HasRoles;
+    use HasRoles, Notifiable;
 
     protected $guard_name = 'employee';
 
@@ -19,7 +20,8 @@ class Employee extends Authenticatable
 
     protected $casts = [
         'is_active' => 'boolean',
-        'password'  => 'hashed',
+        'password' => 'hashed',
+        'avatar' => AsImageUrl::class,
     ];
 
     public function bookings(): HasMany

@@ -2,17 +2,18 @@
 
 namespace App\Models;
 
+use App\Casts\AsImageUrl;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable, HasRoles;
+    use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
     protected $fillable = [
         'name', 'email', 'password',
@@ -26,33 +27,33 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password'          => 'hashed',
-            'is_super_admin'    => 'boolean',
+            'password' => 'hashed',
+            'is_super_admin' => 'boolean',
+            'avatar' => AsImageUrl::class,
         ];
     }
 
-    // العلاقة بالشركة النشطة حالياً
     public function activeCompany(): BelongsTo
     {
         return $this->belongsTo(Company::class, 'active_company_id');
     }
 
-    // جميع شركات المستخدم
     public function companies(): BelongsToMany
     {
         return $this->belongsToMany(Company::class, 'company_user')
-                    ->withPivot('role')
-                    ->withTimestamps();
+            ->withPivot('role')
+            ->withTimestamps();
     }
 
-    // تغيير الشركة النشطة
     public function switchCompany(int $companyId): bool
     {
         $owns = $this->companies()->where('companies.id', $companyId)->exists();
         if ($owns || $this->is_super_admin) {
             $this->update(['active_company_id' => $companyId]);
+
             return true;
         }
+
         return false;
     }
 
@@ -61,4 +62,3 @@ class User extends Authenticatable
         return $this->locale ?? config('app.locale', 'ar');
     }
 }
-
