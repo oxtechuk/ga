@@ -6,6 +6,7 @@ use App\Casts\AsImageUrl;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Translatable\HasTranslations;
 
 class Car extends Model
@@ -28,6 +29,21 @@ class Car extends Model
         'is_active' => 'boolean',
         'thumbnail' => AsImageUrl::class,
     ];
+
+    public function getColorsAttribute(?array $colors): ?array
+    {
+        if ($colors === null) {
+            return null;
+        }
+
+        return array_map(function (array $color): array {
+            if (isset($color['image']) && $color['image'] !== null) {
+                $color['image'] = Storage::disk('public')->url($color['image']);
+            }
+
+            return $color;
+        }, $colors);
+    }
 
     public function specifications()
     {

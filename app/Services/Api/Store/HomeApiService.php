@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Api\Store;
 
 use App\Services\Cache\HomeCacheService;
+use Illuminate\Support\Facades\Storage;
 
 final class HomeApiService
 {
@@ -17,11 +18,21 @@ final class HomeApiService
         $data = $this->cache->rememberHomeData();
 
         $heroSetting = $this->cache->rememberSetting('store_home_hero');
-        $hero = $heroSetting ?: [
-            'title' => __('store-api.home.hero.title'),
-            'subtitle' => __('store-api.home.hero.subtitle'),
+        $hero = $heroSetting ? [
+            'title' => $heroSetting['title'] ?? '',
+            'subtitle' => $heroSetting['subtitle'] ?? '',
+            'image' => $this->resolveImage($heroSetting['image'] ?? null),
+        ] : [
+            'title' => __('store-api.home.hero.title', [], 'ar'),
+            'subtitle' => __('store-api.home.hero.subtitle', [], 'ar'),
             'image' => null,
         ];
+
+        $heroSlides = array_map(function (array $slide): array {
+            $slide['image'] = $this->resolveImage($slide['image'] ?? null);
+
+            return $slide;
+        }, $data['heroSlides'] ?? []);
 
         return [
             'featured_cars' => ($data['featuredCars'] ?? collect())->values(),
@@ -40,7 +51,20 @@ final class HomeApiService
             'bento_cars' => ($data['bentoCars'] ?? collect())->values(),
             'featured_offers' => ($data['featuredOffers'] ?? collect())->values(),
             'highlighted_cars' => ($data['highlightedCars'] ?? collect())->values(),
-            'hero_slides' => $data['heroSlides'] ?? [],
+            'hero_slides' => $heroSlides,
         ];
+    }
+
+    private function resolveImage(?string $path): ?string
+    {
+        if ($path === null) {
+            return null;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
+        return Storage::disk('public')->url($path);
     }
 }
