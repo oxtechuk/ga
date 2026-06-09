@@ -24,19 +24,22 @@ class Car extends Model
 
     protected $casts = [
         'specs' => 'array',
-        'colors' => 'array',
         'is_featured' => 'boolean',
         'is_active' => 'boolean',
         'thumbnail' => AsImageUrl::class,
     ];
 
-    public function getColorsAttribute(?array $colors): ?array
+    public function getColorsAttribute(mixed $value): ?array
     {
-        if ($colors === null) {
+        $colors = is_string($value) ? json_decode($value, true) : $value;
+
+        if (! is_array($colors)) {
             return null;
         }
 
-        return array_map(function (array $color): array {
+        return array_map(function (mixed $color): array {
+            $color = is_array($color) ? $color : [];
+
             if (isset($color['image']) && $color['image'] !== null) {
                 $color['image'] = Storage::disk('public')->url($color['image']);
             }
