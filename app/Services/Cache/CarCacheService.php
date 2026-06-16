@@ -4,6 +4,7 @@ namespace App\Services\Cache;
 
 use App\Models\Brand;
 use App\Models\Car;
+use Illuminate\Support\Facades\Cache;
 
 class CarCacheService extends BaseCacheService
 {

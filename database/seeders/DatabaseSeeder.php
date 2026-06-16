@@ -23,5 +23,6 @@ class DatabaseSeeder extends Seeder
         $this->call(PermissionSeeder::class);
         $this->call(CalculatorDefaultsSeeder::class);
         $this->call(ContactSourcesSeeder::class);
+        $this->call(CarSeeder::class);
     }
 }
