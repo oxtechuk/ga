@@ -149,7 +149,7 @@
             @endforelse
         </div>
 
-        <div class="mt-5 d-flex justify-content-center">{{ $cars->links() }}</div>
+        <div class="mt-5 d-flex justify-content-center">{{ $cars->links('pagination::bootstrap-5') }}</div>
     </div>
 
     <style>
