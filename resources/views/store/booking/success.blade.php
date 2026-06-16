@@ -1,5 +1,5 @@
 @extends('store.layouts.app')
-@section('title', __('نجاح الحجز') . ' | ' . ($globalSettings['site_name'] ?? 'GR Motors'))
+@section('title', __('نجاح الحجز') . ' | ' . (is_array($globalSettings['site_name'] ?? null) ? ($globalSettings['site_name'][App::getLocale()] ?? ($globalSettings['site_name']['ar'] ?? 'GR Motors')) : ($globalSettings['site_name'] ?? 'GR Motors')))
 
 @section('content')
 <div class="success-page-wrapper">

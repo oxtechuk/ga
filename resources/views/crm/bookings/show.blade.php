@@ -45,8 +45,8 @@
                             __('رقم الطلب')       => '#' . $booking->id,
                             __('حوال العميل')     => $booking->client_phone,
                             __('تاريخ الطلب')     => $booking->created_at->format('d/m/Y • H:i') . ($booking->created_at->format('A') == 'AM' ? ' ص' : ' م'),
-                            __('نوع الطلب')       => __('تجربة سيارة'),
-                            __('الموقع الجغرافي') => __('المعادي ش 10'),
+                            __('نوع الطلب')       => $booking->booking_type ? (\App\Models\Booking::BOOKING_TYPES_LABELS[$booking->booking_type] ?? '—') : '—',
+                            __('الموقع الجغرافي') => $booking->location ?: '—',
                         ];
                     @endphp
                     @foreach($orderRows as $label => $value)

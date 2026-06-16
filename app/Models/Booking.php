@@ -12,18 +12,27 @@ class Booking extends Model
         'car_id', 'assigned_to', 'client_name', 'client_phone', 'client_email',
         'down_payment', 'duration_years', 'interest_rate', 'monthly_installment',
         'total_price', 'notes', 'status', 'source', 'last_contacted_at',
+        'booking_type', 'location',
     ];
 
     protected $casts = [
         'last_contacted_at' => 'datetime',
     ];
 
+    const BOOKING_TYPES = ['test_drive', 'purchase', 'inquiry'];
+
+    const BOOKING_TYPES_LABELS = [
+        'test_drive' => 'تجربة قيادة',
+        'purchase' => 'شراء',
+        'inquiry' => 'استفسار',
+    ];
+
     const STATUSES = [
-        'new'       => ['label' => 'جديد',          'color' => 'primary'],
+        'new' => ['label' => 'جديد',          'color' => 'primary'],
         'contacted' => ['label' => 'تم التواصل',     'color' => 'info'],
-        'interested'=> ['label' => 'مهتم',           'color' => 'warning'],
-        'rejected'  => ['label' => 'مرفوض',          'color' => 'danger'],
-        'sold'      => ['label' => 'تم البيع ✓',     'color' => 'success'],
+        'interested' => ['label' => 'مهتم',           'color' => 'warning'],
+        'rejected' => ['label' => 'مرفوض',          'color' => 'danger'],
+        'sold' => ['label' => 'تم البيع ✓',     'color' => 'success'],
     ];
 
     public function car(): BelongsTo

@@ -1,6 +1,6 @@
 @extends('store.layouts.app')
 
-@section('title', __('من نحن') . ' | ' . ($globalSettings['site_name'] ?? 'GR Motors'))
+@section('title', __('من نحن') . ' | ' . (is_array($globalSettings['site_name'] ?? null) ? ($globalSettings['site_name'][App::getLocale()] ?? ($globalSettings['site_name']['ar'] ?? 'GR Motors')) : ($globalSettings['site_name'] ?? 'GR Motors')))
 
 @section('breadcrumb-title', __('من نحن'))
 
