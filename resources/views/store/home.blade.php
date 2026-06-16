@@ -2076,28 +2076,28 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
           {{-- Column 1: Facebook --}}
           <div class="social-card-premium">
             @php $fbPost = $socialDesigns->where('platform', 'Facebook')->first() ?? $socialDesigns->first(); @endphp
-            <img loading="lazy" class="main-img" src="{{ asset('storage/' . ($fbPost->image ?? '')) }}" alt="Facebook">
+            <img loading="lazy" class="main-img" src="{{ asset('storage/' . ($fbPost?->image ?? '')) }}" alt="Facebook">
             <div class="overlay"></div>
             <div class="platform-badge fb">
                 <i class="bi bi-facebook"></i> Facebook
             </div>
             <div class="social-card-content">
-                <h4 class="social-card-title">{{ $fbPost->getTranslation('name', app()->getLocale()) ?? __('وصول جديد - BMW M8') }}</h4>
-                <a href="{{ $fbPost->link ?? '#' }}" class="social-card-btn fb">{{ __('عرض الإعلان') }}</a>
+                <h4 class="social-card-title">{{ $fbPost?->getTranslation('name', app()->getLocale()) ?? __('وصول جديد - BMW M8') }}</h4>
+                <a href="{{ $fbPost?->link ?? '#' }}" class="social-card-btn fb">{{ __('عرض الإعلان') }}</a>
             </div>
           </div>
 
           {{-- Column 2: Instagram --}}
           <div class="social-card-premium">
             @php $igPost = $socialDesigns->where('platform', 'Instagram')->first() ?? $socialDesigns->skip(1)->first(); @endphp
-            <img loading="lazy" class="main-img" src="{{ asset('storage/' . ($igPost->image ?? '')) }}" alt="Instagram">
+            <img loading="lazy" class="main-img" src="{{ asset('storage/' . ($igPost?->image ?? '')) }}" alt="Instagram">
             <div class="overlay"></div>
             <div class="platform-badge ig">
                 <i class="bi bi-instagram"></i> Instagram
             </div>
             <div class="social-card-content">
-                <h4 class="social-card-title">{{ $igPost->getTranslation('name', app()->getLocale()) ?? __('عرض الصيف الخاص') }}</h4>
-                <a href="{{ $igPost->link ?? '#' }}" class="social-card-btn ig">{{ __('عرض الإعلان') }}</a>
+                <h4 class="social-card-title">{{ $igPost?->getTranslation('name', app()->getLocale()) ?? __('عرض الصيف الخاص') }}</h4>
+                <a href="{{ $igPost?->link ?? '#' }}" class="social-card-btn ig">{{ __('عرض الإعلان') }}</a>
             </div>
           </div>
 
