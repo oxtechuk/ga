@@ -17,6 +17,8 @@ final class BookingData
         public readonly int $total_price,
         public readonly string $status = 'new',
         public readonly string $source = 'api',
+        public readonly ?string $booking_type = null,
+        public readonly ?string $location = null,
     ) {}
 
     public static function fromRequest(array $validated, float $cashPrice): self
@@ -40,6 +42,8 @@ final class BookingData
             interest_rate: $interestRate,
             monthly_installment: (int) round($monthly),
             total_price: (int) round($monthly * $totalMonths + (float) $validated['down_payment']),
+            booking_type: $validated['booking_type'] ?? null,
+            location: $validated['location'] ?? null,
         );
     }
 
@@ -56,6 +60,8 @@ final class BookingData
             'total_price' => $this->total_price,
             'status' => $this->status,
             'source' => $this->source,
+            'booking_type' => $this->booking_type,
+            'location' => $this->location,
         ];
     }
 }

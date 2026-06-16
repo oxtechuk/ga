@@ -19,6 +19,8 @@ final class BookingRequest extends ApiBaseRequest
             'duration_years' => ['required', 'integer', 'min:1', 'max:10'],
             'interest_rate' => ['nullable', 'numeric', 'min:0', 'max:50'],
             'notes' => ['nullable', 'string', 'max:1000'],
+            'booking_type' => ['nullable', 'string', 'in:test_drive,purchase,inquiry'],
+            'location' => ['nullable', 'string', 'max:500'],
         ];
     }
 }

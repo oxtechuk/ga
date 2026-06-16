@@ -1172,5 +1172,11 @@
     "5": "5",
     "اختر أيقونة": "Select Icon",
     "ابحث عن أيقونة...": "Search for an icon...",
-    "اختر": "Select"
+    "اختر": "Select",
+    "الموقع الجغرافي": "Geographic Location",
+    "نوع الطلب والموقع": "Order Type & Location",
+    "— اختر النوع —": "— Select Type —",
+    "شراء": "Purchase",
+    "استفسار": "Inquiry",
+    "مثال: الرياض، المملكة العربية السعودية": "e.g.: Riyadh, Saudi Arabia"
 }
