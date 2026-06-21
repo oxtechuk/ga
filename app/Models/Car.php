@@ -23,6 +23,7 @@ class Car extends Model
     ];
 
     protected $casts = [
+        'colors' => 'array',
         'specs' => 'array',
         'is_featured' => 'boolean',
         'is_active' => 'boolean',
