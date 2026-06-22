@@ -1,5 +1,9 @@
 <!DOCTYPE html>
 <html lang="{{ App::getLocale() }}" dir="{{ App::getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+@php
+    $settings = app(\App\Services\Cache\BaseCacheService::class)->rememberSettings();
+    $contactEmail = $settings['contact_email'] ?? null;
+@endphp
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -155,10 +159,12 @@
         <h1 class="error-title">{{ __('الموقع') }} <span>{{ __('تحت الصيانة') }}</span></h1>
         <p class="error-subtitle">{{ __('نقوم حالياً بإجراء بعض التحسينات على الموقع. سنعود قريباً بشكل أفضل. شكراً لتفهمك!') }}</p>
         <div class="err-btn-group">
-            <a href="mailto:info@crmotors.com" class="btn-err btn-err--primary">
+            @if($contactEmail)
+            <a href="mailto:{{ $contactEmail }}" class="btn-err btn-err--primary">
                 <i class="bi bi-envelope-fill"></i>
                 {{ __('تواصل معنا') }}
             </a>
+            @endif
             <a href="{{ route('store.home') }}" class="btn-err btn-err--ghost">
                 <i class="bi bi-arrow-clockwise"></i>
                 {{ __('حاول مجدداً') }}

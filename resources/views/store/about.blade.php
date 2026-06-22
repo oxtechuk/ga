@@ -157,28 +157,33 @@
     <div class="contact__container">
       <h2 class="section-title">{{ __('أين يمكن أن') }} <span class="section-title--highlight" style="color: var(--color-red);">{{ __('تجدنا') }}</span></h2>
       <div class="contact__cards">
+        @if($contactAddress = $globalSettings['contact_address'] ?? null)
         <div class="contact__card">
           <div class="contact__card-icon contact__card-icon--location">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
           </div>
           <h3 class="contact__card-title">{{ __('قم بزيارتنا') }}</h3>
-          <p class="contact__card-info">{{ __('4424 حي الجوهرة، مفارق السيارات - جدة') }}</p>
+          <p class="contact__card-info">{{ $contactAddress }}</p>
         </div>
+        @endif
+        @if($contactPhone = $globalSettings['contact_phone'] ?? null)
         <div class="contact__card">
           <div class="contact__card-icon contact__card-icon--phone">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.02 1.18C.02.6.44.02 1.02 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L5.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
           </div>
           <h3 class="contact__card-title">{{ __('تواصل معنا') }}</h3>
-          <p class="contact__card-info" dir="ltr">05588908099</p>
-          <p class="contact__card-info" dir="ltr">0556631229</p>
+          <a href="tel:{{ $contactPhone }}" class="contact__card-info" dir="ltr" style="text-decoration:none;color:inherit;display:block;">{{ $contactPhone }}</a>
         </div>
+        @endif
+        @if($contactEmail = $globalSettings['contact_email'] ?? null)
         <div class="contact__card">
           <div class="contact__card-icon contact__card-icon--email">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
           </div>
           <h3 class="contact__card-title">{{ __('البريد الإلكتروني') }}</h3>
-          <p class="contact__card-info">info@grmotors.com</p>
+          <a href="mailto:{{ $contactEmail }}" class="contact__card-info" style="text-decoration:none;color:inherit;display:block;">{{ $contactEmail }}</a>
         </div>
+        @endif
       </div>
       <div class="contact__map">
         <iframe

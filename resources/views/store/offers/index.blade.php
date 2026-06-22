@@ -144,7 +144,7 @@
             <p class="decision-subtitle-v2">{{ __('تواصل معنا الآن لحجز موعد تجربة القيادة') }}</p>
             
             <div class="decision-cta-group-v2">
-                <a href="https://wa.me/{{ config('app.whatsapp', '966500000000') }}" target="_blank" class="btn-decision-v2 btn-red-grad">
+                <a href="https://wa.me/{{ $globalSettings['contact_whatsapp'] ?? '966500000000' }}" target="_blank" class="btn-decision-v2 btn-red-grad">
                     {{ __('تواصل معنا لنساعدك') }}
                 </a>
                 <a href="{{ route('store.booking.create') }}" class="btn-decision-v2 btn-white-v2">

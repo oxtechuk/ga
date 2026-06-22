@@ -70,8 +70,12 @@
     <div class="top-bar">
         <div class="container top-bar-inner">
             <div class="top-bar-contact d-flex align-items-center gap-3">
-                <a href="tel:+966500000000"><i class="bi bi-telephone"></i> +966 50 000 0000</a>
-                <a href="mailto:info@cars.com"><i class="bi bi-envelope"></i> info@cars.com</a>
+                @if($contactPhone = $globalSettings['contact_phone'] ?? null)
+                <a href="tel:{{ $contactPhone }}"><i class="bi bi-telephone"></i> {{ $contactPhone }}</a>
+                @endif
+                @if($contactEmail = $globalSettings['contact_email'] ?? null)
+                <a href="mailto:{{ $contactEmail }}"><i class="bi bi-envelope"></i> {{ $contactEmail }}</a>
+                @endif
                 @php
                     $altLang = App::getLocale() === 'ar' ? 'en' : 'ar';
                     $altLangText = App::getLocale() === 'ar' ? 'English' : 'العربية';
@@ -80,9 +84,11 @@
                     <i class="bi bi-globe"></i> {{ $altLangText }}
                 </a>
             </div>
+            @if($contactAddress = $globalSettings['contact_address'] ?? null)
             <div class="top-bar-location">
-                <span><i class="bi bi-geo-alt"></i> {{ __('الرياض، المملكة العربية السعودية') }}</span>
+                <span><i class="bi bi-geo-alt"></i> {{ $contactAddress }}</span>
             </div>
+            @endif
         </div>
     </div>
 
@@ -91,11 +97,13 @@
         <div class="container header-inner">
 
             {{-- Call To Action --}}
+            @if($contactPhone = $globalSettings['contact_phone'] ?? null)
             <div>
-                <a href="tel:+966500000000" class="btn-call-now">
+                <a href="tel:{{ $contactPhone }}" class="btn-call-now">
                     {{ __('اتصل الآن') }} <i class="bi bi-telephone"></i>
                 </a>
             </div>
+            @endif
 
             {{-- Main Navigation --}}
             <nav class="site-nav" id="siteNav">
@@ -264,19 +272,15 @@
                     <p class="footer-desc mb-32">
                         {{ __('وجهتك الأولى للحصول على أفخم وأرقى السيارات في العالم. نقدم لك تجربة استثنائية مع خدمة متميزة.') }}
                     </p>
+                    @if(isset($socialMedia) && count($socialMedia) > 0)
                     <div class="social-premium-wrap">
-                        @if(isset($socialMedia) && count($socialMedia) > 0)
-                            @foreach($socialMedia as $social)
-                                <a href="{{ $social['link'] ?? '#' }}" target="_blank" class="social-premium-item">
-                                    <i class="{{ $social['icon'] }}"></i>
-                                </a>
-                            @endforeach
-                        @else
-                            <a href="#" class="social-premium-item"><i class="bi bi-instagram"></i></a>
-                            <a href="#" class="social-premium-item"><i class="bi bi-facebook"></i></a>
-                            <a href="#" class="social-premium-item"><i class="bi bi-tiktok"></i></a>
-                        @endif
+                        @foreach($socialMedia as $social)
+                            <a href="{{ $social['link'] ?? '#' }}" target="_blank" class="social-premium-item">
+                                <i class="{{ $social['icon'] }}"></i>
+                            </a>
+                        @endforeach
                     </div>
+                    @endif
                 </div>
 
                 {{-- Column 2: Quick Links --}}
@@ -307,27 +311,42 @@
                 <div class="footer-premium-col contact-col">
                     <h4 class="footer-title-premium">{{ __('تواصل معنا') }}</h4>
                     <div class="contact-premium-list">
-                        <div class="contact-premium-item">
+                        @if($contactPhone = $globalSettings['contact_phone'] ?? null)
+                        <a href="tel:{{ $contactPhone }}" class="contact-premium-item" style="text-decoration:none;color:inherit;">
                             <div class="cp-info">
                                 <span class="cp-label">{{ __('اتصل بنا') }}</span>
-                                <strong dir="ltr">+966 12 345 6789</strong>
+                                <strong dir="ltr">{{ $contactPhone }}</strong>
                             </div>
                             <div class="cp-icon"><i class="bi bi-telephone"></i></div>
-                        </div>
-                        <div class="contact-premium-item">
+                        </a>
+                        @endif
+                        @if($contactWhatsApp = $globalSettings['contact_whatsapp'] ?? null)
+                        <a href="https://wa.me/{{ $contactWhatsApp }}" target="_blank" class="contact-premium-item" style="text-decoration:none;color:inherit;">
+                            <div class="cp-info">
+                                <span class="cp-label">{{ __('واتساب') }}</span>
+                                <strong dir="ltr">{{ $contactWhatsApp }}</strong>
+                            </div>
+                            <div class="cp-icon" style="color:#25D366;"><i class="bi bi-whatsapp"></i></div>
+                        </a>
+                        @endif
+                        @if($contactEmail = $globalSettings['contact_email'] ?? null)
+                        <a href="mailto:{{ $contactEmail }}" class="contact-premium-item" style="text-decoration:none;color:inherit;">
                             <div class="cp-info">
                                 <span class="cp-label">{{ __('راسلنا') }}</span>
-                                <strong>info@elitemotors.com</strong>
+                                <strong>{{ $contactEmail }}</strong>
                             </div>
                             <div class="cp-icon"><i class="bi bi-envelope"></i></div>
-                        </div>
+                        </a>
+                        @endif
+                        @if($contactAddress = $globalSettings['contact_address'] ?? null)
                         <div class="contact-premium-item">
                             <div class="cp-info">
                                 <span class="cp-label">{{ __('العنوان') }}</span>
-                                <strong>{{ __('الرياض، المملكة العربية السعودية') }}</strong>
+                                <strong>{{ $contactAddress }}</strong>
                             </div>
                             <div class="cp-icon"><i class="bi bi-geo-alt"></i></div>
                         </div>
+                        @endif
                     </div>
                 </div>
 
@@ -345,10 +364,12 @@
         </div>
     </footer>
 
+    @if($whatsappNumber = $globalSettings['contact_whatsapp'] ?? null)
     {{-- WhatsApp Widget --}}
-    <a href="https://wa.me/966500000000" class="whatsapp-widget" target="_blank" rel="noopener noreferrer">
+    <a href="https://wa.me/{{ $whatsappNumber }}" class="whatsapp-widget" target="_blank" rel="noopener noreferrer">
         <i class="bi bi-whatsapp"></i>
     </a>
+    @endif
 
     <script>
         const menuBtn = document.getElementById('mobileMenuBtn');

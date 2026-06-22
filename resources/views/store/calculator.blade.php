@@ -365,7 +365,7 @@
                 <p style="opacity: 0.9; margin-bottom: 32px;">{{ __('تواصل معنا الآن لحجز موعد تجربة القيادة') }}</p>
 
                 <div class="decision-cta-btns">
-                    <a href="https://wa.me/{{ config('app.whatsapp', '966500000000') }}" target="_blank" class="btn btn-primary decision-btn">
+                    <a href="https://wa.me/{{ $globalSettings['contact_whatsapp'] ?? '966500000000' }}" target="_blank" class="btn btn-primary decision-btn">
                         {{ __('تواصل معنا لمساعدتك') }}
                     </a>
                     <a href="{{ route('store.booking.create') }}" class="btn decision-btn decision-btn--light">

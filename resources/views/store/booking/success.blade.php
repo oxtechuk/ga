@@ -69,7 +69,7 @@
                     <div class="actions-container animate-slide-up delay-4">
                         <div class="d-grid gap-3 d-sm-flex justify-content-center">
                             @if(session('whatsapp_text'))
-                            <a href="https://wa.me/{{ $globalSettings['contact_whatsapp'] ?? '201021481546' }}?text={{ session('whatsapp_text') }}" target="_blank" class="btn btn-whatsapp rounded-pill px-5 py-3 d-inline-flex align-items-center justify-content-center gap-2 shadow-sm">
+                            <a href="https://wa.me/{{ $globalSettings['contact_whatsapp'] ?? '966500000000' }}?text={{ session('whatsapp_text') }}" target="_blank" class="btn btn-whatsapp rounded-pill px-5 py-3 d-inline-flex align-items-center justify-content-center gap-2 shadow-sm">
                                 <i class="bi bi-whatsapp fs-5"></i>
                                 <span class="fw-bold">{{ __('تواصل عبر واتساب الآن') }}</span>
                             </a>
