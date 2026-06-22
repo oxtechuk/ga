@@ -311,6 +311,14 @@
                 colors: ['#12B76A', '#25D366', '#E30613', '#ffffff']
             });
         }, 1200);
+
+        trackEvent('Lead', {
+            phone: '{{ $booking->client_phone }}',
+            car_model: '{{ $booking->car->name ?? '' }}',
+            location: '{{ $booking->location ?? '' }}',
+            car_price: '{{ $booking->car->cash_price ?? 0 }}',
+            installment: '{{ $booking->monthly_installment ?? 0 }}'
+        });
     });
 </script>
 @endsection

@@ -590,15 +590,49 @@ document.addEventListener('DOMContentLoaded', () => {
   recalculate();
   updateQuickChips();
 
+  const bookingForm = document.getElementById('bookingForm');
+
+  // Form View tracking
+  trackEvent('FormView', { form_type: 'booking' });
+
+  // Form Started tracking (one-time)
+  let formStartedFired = false;
+  if (bookingForm) {
+    bookingForm.addEventListener('focusin', function() {
+      if (!formStartedFired) {
+        formStartedFired = true;
+        trackEvent('FormStarted', { form_type: 'booking' });
+      }
+    });
+  }
+
   // Form submit loading state + tracking
-  document.getElementById('bookingForm').addEventListener('submit', function() {
+  bookingForm.addEventListener('submit', function() {
     const btn = document.getElementById('submitBtn');
+    const carSelect = document.getElementById('car_id');
+    const carModel = carSelect
+      ? (carSelect.options[carSelect.selectedIndex]?.text?.replace(/—.*$/, '').trim() || '')
+      : '';
+    const phone = document.getElementById('client_phone')?.value || '';
+    const location = document.getElementById('location')?.value || '';
+
     btn.classList.add('bk-form__submit--loading');
     btn.querySelector('.bk-form__submit-text').innerHTML =
       '<span class="bk-spinner"></span> {{ __('جاري الإرسال...') }}';
-    trackEvent('BookingSubmitted', {
-      car_id: document.getElementById('car_id')?.value,
+
+    const baseParams = {
+      car_id: carSelect?.value,
       monthly_installment: document.getElementById('hiddenMonthly')?.value
+    };
+
+    trackEvent('BookingSubmitted', baseParams);
+
+    trackEvent('Lead', {
+      phone: phone,
+      car_model: carModel,
+      location: location,
+      car_price: currentCarPrice || 0,
+      installment: document.getElementById('hiddenMonthly')?.value || 0
     });
   });
 });

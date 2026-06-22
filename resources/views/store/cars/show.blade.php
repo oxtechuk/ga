@@ -557,6 +557,11 @@
             btn.style.borderColor = '#C0152A';
             btn.innerHTML = btn.innerHTML.replace('{{ __("أضف للمقارنة") }}', '{{ __("قارن مع هذه السيارة") }}');
         }
+
+        trackEvent('ViewContent', {
+            car_model: '{{ $car->name }} {{ $car->year }}',
+            car_price: '{{ $car->activeOffer ? $car->activeOffer->special_price : $car->cash_price }}'
+        });
     });
 </script>
 @endsection

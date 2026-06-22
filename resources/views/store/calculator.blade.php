@@ -1101,6 +1101,35 @@
         calculate();
         syncHiddenInputs();
 
+        // ===== Tracking Events =====
+
+        // Form View
+        trackEvent('FormView', { form_type: 'calculator_lead' });
+        trackEvent('FormView', { form_type: 'calculator_booking' });
+
+        // Form Started - Calculator Lead Form (one-time)
+        let leadFormStartedFired = false;
+        if (leadForm) {
+            leadForm.addEventListener('focusin', function() {
+                if (!leadFormStartedFired) {
+                    leadFormStartedFired = true;
+                    trackEvent('FormStarted', { form_type: 'calculator_lead' });
+                }
+            });
+        }
+
+        // Form Started - Booking Form on calculator page (one-time)
+        const calcBookingForm = document.querySelector('.booking-section form');
+        let calcBookingFormStartedFired = false;
+        if (calcBookingForm) {
+            calcBookingForm.addEventListener('focusin', function() {
+                if (!calcBookingFormStartedFired) {
+                    calcBookingFormStartedFired = true;
+                    trackEvent('FormStarted', { form_type: 'calculator_booking' });
+                }
+            });
+        }
+
         // ===== Calculator OTP Lock Logic =====
         const lockOverlay  = document.getElementById('calculatorLock');
         const step1        = document.getElementById('otpStep1');
@@ -1269,7 +1298,23 @@
 
                     if (data.success) {
                         unlockCalculator();
+
                         trackEvent('CalculatorLeadVerified', { phone: currentPhone });
+
+                        const carSelect = calcBookingForm?.querySelector('[name="car_id"]');
+                        const carModel = carSelect && carSelect.selectedIndex > 0
+                            ? carSelect.options[carSelect.selectedIndex].text?.trim()
+                            : '';
+                        const salaryEl = document.getElementById('calcSalary');
+
+                        trackEvent('Lead', {
+                            phone: currentPhone,
+                            car_model: carModel,
+                            location: document.querySelector('[name="city"]')?.value || '',
+                            salary: salaryEl?.options?.[salaryEl.selectedIndex]?.text || '',
+                            car_price: document.getElementById('carPrice')?.value || 0,
+                            installment: document.getElementById('resMonthly')?.textContent?.replace(/,/g, '') || 0
+                        });
                     } else {
                         showError(step2Error, data.message || '{{ __("الرمز غير صحيح") }}');
                         verifyOtpBtn.disabled = false;
