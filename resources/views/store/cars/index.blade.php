@@ -789,6 +789,8 @@
     justify-content: center;
     gap: 8px;
     margin-top: 40px;
+    padding: 0;
+    list-style: none;
 }
 
 .pagination .page-item {
@@ -803,7 +805,7 @@
     height: 40px;
     border-radius: 50%;
     border: 1.5px solid var(--color-border);
-    color: var(--color-black);
+    color: var(--color-text);
     text-decoration: none;
     font-weight: 700;
     transition: all var(--transition);
@@ -813,6 +815,13 @@
     background: var(--primary);
     color: var(--color-white);
     border-color: var(--primary);
+}
+
+.pagination .page-item.disabled .page-link {
+    opacity: 0.5;
+    pointer-events: none;
+    background: #f5f5f5;
+    color: #999;
 }
 
 .pagination .page-link:hover:not(.active) {
