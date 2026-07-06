@@ -34,7 +34,7 @@
 
   --transition:       0.22s ease;
 
-  --container-max:    1280px;
+  --container-max:    1480px;
   --container-pad:    clamp(16px, 4vw, 48px);
 }
 
