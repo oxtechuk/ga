@@ -1,6 +1,6 @@
 @extends('store.layouts.app')
 
-@section('title', __('معرض السيارات') . ' | ' . ($globalSettings['site_name'] ?? 'GR Motors'))
+@section('title', __('معرض السيارات') . ' | ' . (is_array($globalSettings['site_name'] ?? null) ? ($globalSettings['site_name'][App::getLocale()] ?? ($globalSettings['site_name']['ar'] ?? 'GR Motors')) : ($globalSettings['site_name'] ?? 'GR Motors')))
 
 @section('css')
 <style>
@@ -1087,7 +1087,7 @@
             <p class="decision-subtitle-v2">{{ __('تواصل معنا الآن لحجز موعد تجربة القيادة') }}</p>
             
             <div class="decision-cta-group-v2">
-                <a href="https://wa.me/{{ config('app.whatsapp', '966500000000') }}" target="_blank" class="btn-decision-v2 btn-red-grad">
+                <a href="https://wa.me/{{ $globalSettings['contact_whatsapp'] ?? '966500000000' }}" target="_blank" class="btn-decision-v2 btn-red-grad">
                     {{ __('تواصل معنا لنساعدك') }}
                 </a>
                 <a href="{{ route('store.booking.create') }}" class="btn-decision-v2 btn-white-v2">

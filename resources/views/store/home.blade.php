@@ -31,14 +31,14 @@
             width: 100%;
             overflow: hidden;
             border-radius: 0;
-            
+
         }
-        
+
         .heroMainSwiper {
             width: 100%;
             height: 100%;
         }
-        
+
         .hero-slide-bg {
             width: 100%;
             height: 100%;
@@ -47,7 +47,7 @@
             background-repeat: no-repeat;
             position: relative;
         }
-        
+
         .hero-gradient-overlay {
             position: absolute;
             inset: 0;
@@ -66,7 +66,7 @@
             padding: 0 5%;
             pointer-events: none;
         }
-        
+
         .hero-bottom-controls > div {
             pointer-events: auto;
         }
@@ -109,13 +109,13 @@
             border-radius: 50%;
             background:  linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%) ;
         }
-        
+
         .hero-nav-btn:hover {
             background: #ffffff !important;
             color: #EE1E26 !important;
             transform: scale(1.1);
         }
-        
+
         .swiper-pagination-hero {
             position: relative !important;
             bottom: auto !important;
@@ -124,7 +124,7 @@
             gap: 8px;
             align-items: center;
         }
-        
+
         .swiper-pagination-hero .swiper-pagination-bullet {
             width: 8px;
             height: 8px;
@@ -133,7 +133,7 @@
             transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
             margin: 0 !important;
         }
-        
+
         .swiper-pagination-hero .swiper-pagination-bullet-active {
             width: 28px !important;
             border-radius: 100px !important;
@@ -158,7 +158,7 @@
     border: 1px solid rgba(168, 85, 247, 0.2);
 }
         .hero-cta-btn {
-            background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%) ; 
+            background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%) ;
             color: #fff !important;
             padding: 16px 40px;
             border-radius: 16px !important;
@@ -171,7 +171,7 @@
             align-items: center;
             gap: 12px;
         }
-        
+
         .hero-cta-btn::after {
             content: '\F128';
             font-family: bootstrap-icons;
@@ -236,11 +236,11 @@
             padding: 60px 0 !important;
             background: transparent;
         }
-        
+
         .search-card-container {
-        
+
         }
-        
+
         .search-title {
             font-size: 28px !important;
             font-weight: 800 !important;
@@ -276,7 +276,7 @@
             position: relative;
             width: 100%;
         }
-        
+
         .search-input-wrap input {
             width: 100%;
             height: 56px;
@@ -296,7 +296,7 @@
         html[dir="ltr"] .search-input-wrap input {
             padding: 0 24px 0 54px;
         }
-        
+
         .search-icon-input {
             position: absolute;
             top: 50%;
@@ -305,20 +305,20 @@
             color: #9CA3AF;
             pointer-events: none;
         }
-        
+
         html[dir="rtl"] .search-icon-input {
             right: 22px;
         }
         html[dir="ltr"] .search-icon-input {
             left: 22px;
         }
-        
+
         .search-input-wrap input:focus {
             border-color: #EE1E26;
             background: #ffffff;
             box-shadow: 0 0 0 4px rgba(238, 30, 38, 0.1);
         }
-        
+
         .btn-search-main {
             width: 100%;
             height: 56px;
@@ -333,12 +333,12 @@
             transition: all 0.3s ease;
             box-shadow: 0 4px 15px rgba(238, 30, 38, 0.25);
         }
-        
+
         .btn-search-main:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 20px rgba(238, 30, 38, 0.35);
         }
-        
+
         .btn-reset-main {
             width: 100%;
             height: 56px;
@@ -355,18 +355,18 @@
             cursor: pointer;
             transition: all 0.3s ease;
         }
-        
+
         .btn-reset-main:hover {
             background: #FDF2F2;
         }
-        
+
         /* Filters Grid */
         .search-filters-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 20px;
         }
-        
+
         .filter-label {
             font-size: 14px;
             font-weight: 700;
@@ -374,7 +374,7 @@
             margin-bottom: 8px;
             display: block;
         }
-        
+
         .search-select-box {
             position: relative;
             background: #ffffff;
@@ -383,11 +383,11 @@
             height: 54px;
             transition: all 0.3s ease;
         }
-        
+
         .search-select-box:hover {
             border-color: #D1D5DB;
         }
-        
+
         .search-select-box select {
             width: 100%;
             height: 100%;
@@ -409,7 +409,7 @@
         html[dir="ltr"] .search-select-box select {
             padding: 0 40px 0 20px;
         }
-        
+
         .select-arrow {
             position: absolute;
             top: 50%;
@@ -418,14 +418,14 @@
             color: #9CA3AF;
             pointer-events: none;
         }
-        
+
         html[dir="rtl"] .select-arrow {
             left: 20px;
         }
         html[dir="ltr"] .select-arrow {
             right: 20px;
         }
-        
+
         @media (max-width: 991px) {
             .search-card-container {
                 padding: 24px;
@@ -478,7 +478,7 @@
             .btn-booking-mobile:hover {
                 background: #FDF2F2;
             }
-            
+
             /* Stats Row */
             .search-stats-container {
                 display: flex;
@@ -530,13 +530,13 @@
             position: relative !important;
             text-decoration: none !important;
         }
-        
+
         .brands-carousel-section .brand-premium-card:hover {
             border-color: #EE1E26 !important;
             transform: translateY(-5px) !important;
             box-shadow: 0 12px 30px rgba(238, 30, 38, 0.08) !important;
         }
-        
+
         .brands-carousel-section .brand-card-logo {
             height: 80px !important;
             display: flex !important;
@@ -545,25 +545,25 @@
             margin-bottom: 16px !important;
             width: 100% !important;
         }
-        
+
         .brands-carousel-section .brand-card-logo img {
             max-width: 120px !important;
             max-height: 60px !important;
             object-fit: contain !important;
             transition: transform 0.3s ease !important;
         }
-        
+
         .brands-carousel-section .brand-premium-card:hover .brand-card-logo img {
             transform: scale(1.08) !important;
         }
-        
+
         .brands-carousel-section .brand-name {
             font-size: 18px !important;
             font-weight: 800 !important;
             color: #111111 !important;
             margin-bottom: 8px !important;
         }
-        
+
         .brand-status-badge {
             display: inline-block !important;
             background: #F3F4F6 !important;
@@ -574,12 +574,12 @@
             border-radius: 16px !important;
             transition: all 0.3s ease !important;
         }
-        
+
         .brands-carousel-section .brand-premium-card:hover .brand-status-badge {
             background: #FDE2E4 !important;
             color: #EE1E26 !important;
         }
-        
+
         /* Navigation arrows */
         .swiper-nav-custom-brands {
             width: 48px !important;
@@ -599,29 +599,29 @@
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
             transition: all 0.3s ease !important;
         }
-        
+
         .swiper-nav-custom-brands:hover {
             background: #EE1E26 !important;
             color: #ffffff !important;
             border-color: #EE1E26 !important;
             box-shadow: 0 6px 15px rgba(238, 30, 38, 0.3) !important;
         }
-        
+
         .swiper-button-prev-brands {
             right: -24px !important;
         }
-        
+
         .swiper-button-next-brands {
             left: -24px !important;
         }
-        
+
         .swiper-nav-custom-brands i {
             font-size: 20px !important;
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
         }
-        
+
         /* Pagination */
         .swiper-pagination-brands {
             margin-top: 30px !important;
@@ -631,7 +631,7 @@
             position: relative !important;
             bottom: auto !important;
         }
-        
+
         .swiper-pagination-brands .swiper-pagination-bullet {
             width: 8px !important;
             height: 8px !important;
@@ -640,7 +640,7 @@
             transition: all 0.3s ease !important;
             margin: 0 !important;
         }
-        
+
         .swiper-pagination-brands .swiper-pagination-bullet-active {
             background: #EE1E26 !important;
             width: 24px !important;
@@ -650,10 +650,10 @@
         /* ====================================================
            5. CAR LIST & CARD GRID
         ==================================================== */
-        .grid-4 { 
-            display: grid; 
-            grid-template-columns: repeat(4, 1fr); 
-            gap: 24px; 
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
         }
 
         @media (max-width: 1024px) {
@@ -687,7 +687,7 @@
             margin-bottom: 40px !important;
             width: 100% !important;
         }
-        
+
         .tabs-scroll-wrapper {
             display: flex !important;
             gap: 12px !important;
@@ -695,7 +695,7 @@
             background: #F3F4F6 !important;
             border-radius: 100px !important;
         }
-        
+
         .tab-pill {
             background: transparent !important;
             border: none !important;
@@ -710,27 +710,27 @@
             align-items: center !important;
             gap: 8px !important;
         }
-        
+
         .tab-pill i {
             font-size: 16px !important;
             color: #9CA3AF !important;
             transition: all 0.3s ease !important;
         }
-        
+
         .tab-pill:hover {
             color: #1F2937 !important;
         }
-        
+
         .tab-pill.active {
             background: #EE1E26 !important;
             color: #ffffff !important;
             box-shadow: 0 4px 12px rgba(238, 30, 38, 0.25) !important;
         }
-        
+
         .tab-pill.active i {
             color: #ffffff !important;
         }
-        
+
         @media (max-width: 991px) {
             .tabs-container-premium {
                 justify-content: flex-start !important;
@@ -764,13 +764,13 @@
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03) !important;
             position: relative;
         }
-        
+
         .car-premium-card-v2:hover {
             transform: translateY(-8px) !important;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08) !important;
             border-color: #EE1E26 !important;
         }
-        
+
         .card-media {
             position: relative !important;
             height: 200px !important;
@@ -778,18 +778,18 @@
             margin: 12px !important;
             border-radius: 20px !important;
         }
-        
+
         .car-img-v2 {
             width: 100% !important;
             height: 100% !important;
             object-fit: cover !important;
             transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1) !important;
         }
-        
+
         .car-premium-card-v2:hover .car-img-v2 {
             transform: scale(1.08) !important;
         }
-        
+
         .card-overlay-top {
             position: absolute;
             inset: 0;
@@ -798,7 +798,7 @@
             justify-content: space-between;
             align-items: flex-start;
         }
-        
+
         .btn-compare-mini {
             background: rgba(255,255,255,0.9);
             border: none;
@@ -807,7 +807,7 @@
             font-size: 12px;
             font-weight: 800;
         }
-        
+
         .year-badge {
             background: #000;
             color: #fff;
@@ -816,11 +816,11 @@
             font-size: 11px;
             font-weight: 900;
         }
-        
+
         .card-content-v2 {
             padding: 24px !important;
         }
-        
+
         .car-name-v2 {
             font-size: 20px !important;
             font-weight: 800 !important;
@@ -828,14 +828,14 @@
             margin-bottom: 16px !important;
             line-height: 1.4 !important;
         }
-        
+
         .car-specs-mini-grid {
             display: grid !important;
             grid-template-columns: repeat(2, 1fr) !important;
             gap: 12px !important;
             margin-bottom: 20px !important;
         }
-        
+
         .spec-mini-item {
             display: flex !important;
             align-items: center !important;
@@ -844,37 +844,37 @@
             font-weight: 600 !important;
             color: #4B5563 !important;
         }
-        
+
         .spec-mini-item i {
             font-size: 16px !important;
             color: #EE1E26 !important;
         }
-        
+
         .car-pricing-v2 {
             margin-bottom: 20px !important;
             display: flex;
             flex-direction: column;
             gap: 4px;
         }
-        
+
         .car-pricing-v2 .old-price {
             font-size: 14px;
             color: #9CA3AF;
             text-decoration: line-through;
         }
-        
+
         .car-pricing-v2 .current-price {
             font-size: 22px !important;
             font-weight: 800 !important;
             color: #EE1E26 !important;
         }
-        
+
         .car-pricing-v2 .current-price small {
             font-size: 13px !important;
             font-weight: 700 !important;
             color: #6B7280 !important;
         }
-        
+
         /* Action Buttons */
         .car-premium-card-v2 .btn {
             height: 48px !important;
@@ -886,35 +886,35 @@
             justify-content: center !important;
             transition: all 0.3s ease !important;
         }
-        
+
         .btn-order-now {
             background: linear-gradient(90deg, #EE1E26 0%, #B1161C 100%) !important;
             color: #ffffff !important;
             border: none !important;
             box-shadow: 0 4px 12px rgba(238, 30, 38, 0.2) !important;
         }
-        
+
         .btn-order-now:hover {
             box-shadow: 0 6px 16px rgba(238, 30, 38, 0.3) !important;
             transform: translateY(-1px) !important;
         }
-        
+
         .btn-request-outline {
             background: #ffffff !important;
             color: #EE1E26 !important;
             border: 1.5px solid #EE1E26 !important;
         }
-        
+
         .btn-request-outline:hover {
             background: #FDF2F2 !important;
         }
-        
+
         .btn-select-premium {
             background: #EE1E26 !important;
             color: #ffffff !important;
             border: none !important;
         }
-        
+
         .btn-select-premium:hover {
             background: #D0141C !important;
         }
@@ -936,7 +936,7 @@
         }
 
         /* ====================================================
-       
+
 
         /* Generic Swiper custom bullets */
         .swiper-pagination-bullet-custom {
@@ -949,7 +949,7 @@
             opacity: 1 !important;
             margin: 0 !important;
         }
-        
+
         .swiper-pagination-bullet-custom-active {
             background: #EE1E26 !important;
             width: 24px !important;
@@ -1027,10 +1027,10 @@
       .stories-panel { grid-column: auto; }
     }
 
-    .grid-4 { 
-        display: grid; 
-        grid-template-columns: repeat(4, 1fr); 
-        gap: 24px; 
+    .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
     }
 
     @media (max-width: 1024px) {
@@ -1146,7 +1146,7 @@
     </section>
 <div class="containerpb-5 pt-3" style=" background: rgba(249, 247, 251, 1);
  ">
-    
+
 
  <div class="container pt-5">
 
@@ -1166,7 +1166,7 @@
                             <i class="bi bi-search search-icon-input"></i>
                             <input type="text" name="q" placeholder="{{ __('ابحث عن سيارة بالاسم، العلامة التجارية، الموديل، أو المواصفات...') }}">
                         </div>
-                        
+
                         {{-- Search Button --}}
                         <div class="search-btn-wrap">
                             <button type="submit" class="btn-search-main">
@@ -1294,7 +1294,7 @@
         </div>
 
         <div class="cars__layout">
-          @php 
+          @php
             $offers = collect();
             if ($featuredOffers->isNotEmpty()) {
                 $offers = $featuredOffers;
@@ -1427,7 +1427,7 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
             <div class="position-relative px-lg-60">
                 {{-- Swiper Container --}}
                 <div class="swiper brandsSwiper">
-                    <div class="swiper-wrapper" style="margin-top: 20px;"> 
+                    <div class="swiper-wrapper" style="margin-top: 20px;">
                         @foreach($brands as $brand)
                         <div class="swiper-slide h-auto">
                             <a href="{{ route('store.cars.index', ['brand_id' => $brand->id]) }}" class="brand-premium-card">
@@ -1448,7 +1448,7 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
                     </div>
                 </div>
 
-            
+
 
                 {{-- Pagination --}}
                 <div class="swiper-pagination-brands"></div>
@@ -1457,7 +1457,7 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
     </section>
     @endif
 
- 
+
 
 
 
@@ -1556,7 +1556,7 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
         align-items: center;
         gap: 18px;
     }
-  
+
 
     .cls-title {
         font-size: 34px;
@@ -1901,7 +1901,7 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
     .car-card__body .car-card__cta {
         margin-top: auto;
     }
-    
+
     .text-center.mt-60 {
         padding-bottom: 40px !important;
     }
@@ -1992,7 +1992,7 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
                     <div class="car-card__body">
                         <h3 class="car-card__title">{{ $car->name }}</h3>
 
-                       
+
 
                         <ul class="car-card__specs">
                             @if(isset($car->specs['seats']))
@@ -2059,8 +2059,8 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
     </section>
     @endif
 
-   
-<!-- 
+
+<!--
     {{-- Social Media Section Redesigned --}}
     <section class="section social">
       <div class="container">
@@ -2154,7 +2154,7 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
                       <img loading="lazy" src="{{ asset('storage/' . $testimonial->review_image) }}" alt="Review Screenshot" class="testimonial-review-img">
                     </div>
                   @endif
-                  
+
                   <div class="testimonial-footer-v2">
                     <div class="author-avatar-v2">
                       @if($testimonial->image)
@@ -2182,7 +2182,7 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
             @endforeach
           </div>
         </div>
-        
+
         {{-- Custom Navigation --}}
         <div class="swiper-button-next-testimonials swiper-nav-custom d-none d-lg-flex">
           <i class="bi bi-chevron-{{ App::getLocale() == 'ar' ? 'left' : 'right' }}"></i>
@@ -2190,7 +2190,7 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
         <div class="swiper-button-prev-testimonials swiper-nav-custom d-none d-lg-flex">
           <i class="bi bi-chevron-{{ App::getLocale() == 'ar' ? 'right' : 'left' }}"></i>
         </div>
-        
+
         {{-- Pagination --}}
         <div class="swiper-pagination-testimonials mt-40 d-flex justify-content-center gap-2"></div>
       </div>
@@ -2201,7 +2201,7 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
 
 
 
-  
+
 </div>
 @endsection
 

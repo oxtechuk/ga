@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\AsImageUrl;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\Translatable\HasTranslations;
@@ -19,9 +20,10 @@ class BlogPost extends Model
     ];
 
     protected $casts = [
-        'is_published'  => 'boolean',
-        'is_featured'   => 'boolean',
-        'published_at'  => 'datetime',
+        'is_published' => 'boolean',
+        'is_featured' => 'boolean',
+        'published_at' => 'datetime',
+        'thumbnail' => AsImageUrl::class,
     ];
 
     public function employee(): BelongsTo

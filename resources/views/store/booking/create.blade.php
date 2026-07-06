@@ -1,5 +1,5 @@
 @extends('store.layouts.app')
-@section('title', __('حجز سيارة') . ($car ? ' — ' . $car->name : '') . ' | ' . ($globalSettings['site_name'] ?? 'GR Motors'))
+@section('title', __('حجز سيارة') . ($car ? ' — ' . $car->name : '') . ' | ' . (is_array($globalSettings['site_name'] ?? null) ? ($globalSettings['site_name'][App::getLocale()] ?? ($globalSettings['site_name']['ar'] ?? 'GR Motors')) : ($globalSettings['site_name'] ?? 'GR Motors')))
 @section('meta_description', __('احجز سيارتك المفضلة الآن مع GR Motors. نموذج حجز سريع وآمن مع حاسبة تقسيط فورية.'))
 
 @section('content')
@@ -227,6 +227,62 @@
                   <i class="bi bi-chevron-down bk-select-wrap__arrow"></i>
                 </div>
                 @error('car_id')
+                  <span class="bk-form__error">{{ $message }}</span>
+                @enderror
+              </div>
+            </div>
+          </div>
+
+          {{-- ═══════════ SECTION 1.5: تفاصيل الطلب ═══════════ --}}
+          <div class="bk-form__section">
+            <div class="bk-form__section-header">
+              <div class="bk-form__section-icon"><i class="bi bi-clipboard-check-fill"></i></div>
+              <div>
+                <h3 class="bk-form__section-title">{{ __('تفاصيل الطلب') }}</h3>
+                <p class="bk-form__section-subtitle">{{ __('نوع الطلب والموقع') }}</p>
+              </div>
+            </div>
+            <div class="bk-form__fields">
+              <div class="bk-form__group">
+                <label class="bk-form__label" for="booking_type">
+                  {{ __('نوع الطلب') }} <span class="bk-form__required">*</span>
+                </label>
+                <div class="bk-select-wrap">
+                  <select
+                    name="booking_type"
+                    id="booking_type"
+                    class="bk-form__select {{ $errors->has('booking_type') ? 'bk-form__select--error' : '' }}"
+                    required
+                  >
+                    <option value="">{{ __('— اختر النوع —') }}</option>
+                    <option value="test_drive" {{ old('booking_type') == 'test_drive' ? 'selected' : '' }}>{{ __('تجربة قيادة') }}</option>
+                    <option value="purchase" {{ old('booking_type') == 'purchase' ? 'selected' : '' }}>{{ __('شراء') }}</option>
+                    <option value="inquiry" {{ old('booking_type') == 'inquiry' ? 'selected' : '' }}>{{ __('استفسار') }}</option>
+                  </select>
+                  <i class="bi bi-chevron-down bk-select-wrap__arrow"></i>
+                </div>
+                @error('booking_type')
+                  <span class="bk-form__error">{{ $message }}</span>
+                @enderror
+              </div>
+
+              <div class="bk-form__group">
+                <label class="bk-form__label" for="location">
+                  {{ __('الموقع الجغرافي') }}
+                  <span class="bk-form__optional">({{ __('اختياري') }})</span>
+                </label>
+                <div class="bk-input-wrap">
+                  <i class="bi bi-geo-alt bk-input-wrap__icon"></i>
+                  <input
+                    type="text"
+                    name="location"
+                    id="location"
+                    class="bk-form__input {{ $errors->has('location') ? 'bk-form__input--error' : '' }}"
+                    placeholder="{{ __('مثال: الرياض، المملكة العربية السعودية') }}"
+                    value="{{ old('location') }}"
+                  >
+                </div>
+                @error('location')
                   <span class="bk-form__error">{{ $message }}</span>
                 @enderror
               </div>
@@ -534,15 +590,49 @@ document.addEventListener('DOMContentLoaded', () => {
   recalculate();
   updateQuickChips();
 
+  const bookingForm = document.getElementById('bookingForm');
+
+  // Form View tracking
+  trackEvent('FormView', { form_type: 'booking' });
+
+  // Form Started tracking (one-time)
+  let formStartedFired = false;
+  if (bookingForm) {
+    bookingForm.addEventListener('focusin', function() {
+      if (!formStartedFired) {
+        formStartedFired = true;
+        trackEvent('FormStarted', { form_type: 'booking' });
+      }
+    });
+  }
+
   // Form submit loading state + tracking
-  document.getElementById('bookingForm').addEventListener('submit', function() {
+  bookingForm.addEventListener('submit', function() {
     const btn = document.getElementById('submitBtn');
+    const carSelect = document.getElementById('car_id');
+    const carModel = carSelect
+      ? (carSelect.options[carSelect.selectedIndex]?.text?.replace(/—.*$/, '').trim() || '')
+      : '';
+    const phone = document.getElementById('client_phone')?.value || '';
+    const location = document.getElementById('location')?.value || '';
+
     btn.classList.add('bk-form__submit--loading');
     btn.querySelector('.bk-form__submit-text').innerHTML =
       '<span class="bk-spinner"></span> {{ __('جاري الإرسال...') }}';
-    trackEvent('BookingSubmitted', {
-      car_id: document.getElementById('car_id')?.value,
+
+    const baseParams = {
+      car_id: carSelect?.value,
       monthly_installment: document.getElementById('hiddenMonthly')?.value
+    };
+
+    trackEvent('BookingSubmitted', baseParams);
+
+    trackEvent('Lead', {
+      phone: phone,
+      car_model: carModel,
+      location: location,
+      car_price: currentCarPrice || 0,
+      installment: document.getElementById('hiddenMonthly')?.value || 0
     });
   });
 });

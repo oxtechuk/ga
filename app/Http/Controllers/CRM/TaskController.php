@@ -13,19 +13,23 @@ class TaskController extends Controller
     public function index(Request $request)
     {
         $status = $request->get('status');
-        $tasks = Task::with(['assignedTo', 'createdBy'])
-            ->when($status, fn($q) => $q->where('status', $status))
+        $taskQuery=Task::query()->when(!\auth()->user()->hasRole('admin'),function ($q){
+            $q->where('assigned_to',\auth()->id());
+        });
+        $tasks = $taskQuery->with(['assignedTo', 'createdBy'])
+            ->when($status, fn ($q) => $q->where('status', $status))
             ->orderByRaw("FIELD(priority, 'high', 'medium', 'low')")
             ->latest()
             ->paginate(20);
 
         $employees = Employee::where('is_active', true)->get();
 
+
         $counts = [
-            'new'         => Task::where('status', 'new')->count(),
-            'in_progress' => Task::where('status', 'in_progress')->count(),
-            'done'        => Task::where('status', 'done')->count(),
-            'total'       => Task::count(),
+            'new' => $taskQuery->where('status', 'new')->count(),
+            'in_progress' => $taskQuery->where('status', 'in_progress')->count(),
+            'done' => $taskQuery->where('status', 'done')->count(),
+            'total' => $taskQuery->count(),
         ];
 
         return view('crm.tasks.index', compact('tasks', 'employees', 'counts', 'status'));

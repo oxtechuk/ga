@@ -1,5 +1,5 @@
 @extends('store.layouts.app')
-@section('title', __('نجاح الحجز') . ' | ' . ($globalSettings['site_name'] ?? 'GR Motors'))
+@section('title', __('نجاح الحجز') . ' | ' . (is_array($globalSettings['site_name'] ?? null) ? ($globalSettings['site_name'][App::getLocale()] ?? ($globalSettings['site_name']['ar'] ?? 'GR Motors')) : ($globalSettings['site_name'] ?? 'GR Motors')))
 
 @section('content')
 <div class="success-page-wrapper">
@@ -69,7 +69,7 @@
                     <div class="actions-container animate-slide-up delay-4">
                         <div class="d-grid gap-3 d-sm-flex justify-content-center">
                             @if(session('whatsapp_text'))
-                            <a href="https://wa.me/{{ $globalSettings['contact_whatsapp'] ?? '201021481546' }}?text={{ session('whatsapp_text') }}" target="_blank" class="btn btn-whatsapp rounded-pill px-5 py-3 d-inline-flex align-items-center justify-content-center gap-2 shadow-sm">
+                            <a href="https://wa.me/{{ $globalSettings['contact_whatsapp'] ?? '966500000000' }}?text={{ session('whatsapp_text') }}" target="_blank" class="btn btn-whatsapp rounded-pill px-5 py-3 d-inline-flex align-items-center justify-content-center gap-2 shadow-sm">
                                 <i class="bi bi-whatsapp fs-5"></i>
                                 <span class="fw-bold">{{ __('تواصل عبر واتساب الآن') }}</span>
                             </a>
@@ -311,6 +311,14 @@
                 colors: ['#12B76A', '#25D366', '#E30613', '#ffffff']
             });
         }, 1200);
+
+        trackEvent('Lead', {
+            phone: '{{ $booking->client_phone }}',
+            car_model: '{{ $booking->car->name ?? '' }}',
+            location: '{{ $booking->location ?? '' }}',
+            car_price: '{{ $booking->car->cash_price ?? 0 }}',
+            installment: '{{ $booking->monthly_installment ?? 0 }}'
+        });
     });
 </script>
 @endsection

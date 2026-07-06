@@ -1,5 +1,5 @@
 @extends('store.layouts.app')
-@section('title', __('مقارنة السيارات') . ' | ' . ($globalSettings['site_name'] ?? 'GR Motors'))
+@section('title', __('مقارنة السيارات') . ' | ' . (is_array($globalSettings['site_name'] ?? null) ? ($globalSettings['site_name'][App::getLocale()] ?? ($globalSettings['site_name']['ar'] ?? 'GR Motors')) : ($globalSettings['site_name'] ?? 'GR Motors')))
 
 @section('css')
 <style>
@@ -235,7 +235,7 @@
         <p>{{ __('تواصل معنا الآن لتحجز موعد تجربة القيادة') }}</p>
         <div class="compare-cta__btns">
             <a href="{{ route('store.booking.create') }}" class="btn-p btn-p--primary btn-p--lg" style="text-decoration:none;">{{ __('طلب تجربة قيادة') }}</a>
-            <a href="https://wa.me/{{ config('app.whatsapp', '966500000000') }}" target="_blank" class="btn-p btn-p--outline btn-p--lg" style="text-decoration:none;color:black;border-color:rgba(0, 0, 0, 0.3)); ">{{ __('تواصل معنا') }}</a>
+            <a href="https://wa.me/{{ $globalSettings['contact_whatsapp'] ?? '966500000000' }}" target="_blank" class="btn-p btn-p--outline btn-p--lg" style="text-decoration:none;color:black;border-color:rgba(0, 0, 0, 0.3); ">{{ __('تواصل معنا') }}</a>
         </div>
     </div>
     @endif

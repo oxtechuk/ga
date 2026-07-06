@@ -1,6 +1,6 @@
 @extends('store.layouts.app')
 
-@section('title', $car->name . ' | ' . ($globalSettings['site_name'] ?? 'GR Motors'))
+@section('title', $car->name . ' | ' . (is_array($globalSettings['site_name'] ?? null) ? ($globalSettings['site_name'][App::getLocale()] ?? ($globalSettings['site_name']['ar'] ?? 'GR Motors')) : ($globalSettings['site_name'] ?? 'GR Motors')))
 
 @section('css'){{-- product page styles are in store.css --}}@endsection
   @section('content')
@@ -557,6 +557,11 @@
             btn.style.borderColor = '#C0152A';
             btn.innerHTML = btn.innerHTML.replace('{{ __("أضف للمقارنة") }}', '{{ __("قارن مع هذه السيارة") }}');
         }
+
+        trackEvent('ViewContent', {
+            car_model: '{{ $car->name }} {{ $car->year }}',
+            car_price: '{{ $car->activeOffer ? $car->activeOffer->special_price : $car->cash_price }}'
+        });
     });
 </script>
 @endsection

@@ -4,12 +4,15 @@ namespace App\Services\Cache;
 
 use App\Models\BlogPost;
 use App\Models\Setting;
+use Illuminate\Support\Facades\Cache;
 
 class BlogCacheService extends BaseCacheService
 {
     public function rememberBlogIndex(int $page): array
     {
-        return $this->remember("blog.index.page.{$page}", function () use ($page) {
+        $version = $this->getBlogVersion();
+
+        return $this->remember("blog.index.v{$version}.page.{$page}", function () use ($page) {
             $featuredPosts = BlogPost::published()
                 ->where('is_featured', true)
                 ->latest('published_at')
@@ -43,5 +46,11 @@ class BlogCacheService extends BaseCacheService
     public function forgetBlog(): void
     {
         Cache::forget('blog.hero');
+        Cache::increment('blog.cache_version');
+    }
+
+    private function getBlogVersion(): int
+    {
+        return Cache::remember('blog.cache_version', self::TTL_LONG, fn () => 1);
     }
 }

@@ -10,6 +10,7 @@ use App\Models\Offer;
 use App\Models\Partner;
 use App\Models\ProjectDesign;
 use App\Models\Testimonial;
+use Illuminate\Support\Facades\Cache;
 
 class HomeCacheService extends BaseCacheService
 {
