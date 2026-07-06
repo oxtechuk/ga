@@ -575,6 +575,19 @@
                             @endcan
                         </div>
                     </div>
+
+                    {{-- Clear Cache Action --}}
+                    @can('manage-settings')
+                    <div class="card border-0 shadow-sm rounded-4 mt-3 overflow-hidden shadow-sm">
+                        <div class="card-body p-4 text-center">
+                            <h6 class="fw-bold text-dark mb-2"><i class="bi bi-trash3 me-2 text-danger"></i>{{ __('ذاكرة التخزين المؤقت') }}</h6>
+                            <p class="small text-muted mb-3">{{ __('مسح الكاش لتحديث البيانات وإجبار النظام على قراءة الإعدادات الجديدة فوراً.') }}</p>
+                            <button type="button" onclick="clearSystemCache(this)" class="btn btn-outline-danger w-100 py-2.5 rounded-3 fw-bold small" style="cursor: pointer;">
+                                <i class="bi bi-arrow-clockwise me-1"></i> {{ __('مسح الكاش (Clear Cache)') }}
+                            </button>
+                        </div>
+                    </div>
+                    @endcan
                 </div>
             </div>
         </form>
@@ -788,6 +801,39 @@ function removeSocialRow(idx) {
     if (document.querySelectorAll('.social-row').length === 0) {
         document.getElementById('no-social-msg').classList.remove('d-none');
     }
+}
+
+function clearSystemCache(btn) {
+    if(!confirm("{{ __('هل أنت متأكد من رغبتك في مسح الكاش؟') }}")) return;
+    
+    const originalText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>{{ __('جاري المسح...') }}';
+    
+    fetch('{{ route("crm.settings.clear-cache") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+        if(data.success) {
+            alert(data.message);
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+        alert('{{ __('حدث خطأ أثناء مسح الكاش، يرجى المحاولة لاحقاً.') }}');
+        console.error(error);
+    });
 }
 </script>
 @endsection

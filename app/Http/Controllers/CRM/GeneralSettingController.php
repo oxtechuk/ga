@@ -202,4 +202,28 @@ class GeneralSettingController extends Controller
 
         return back()->with('success', __('تم تحديث الإعدادات بنجاح'));
     }
+
+    public function clearCache()
+    {
+        try {
+            // Clear Laravel cache
+            \Illuminate\Support\Facades\Artisan::call('cache:clear');
+            \Illuminate\Support\Facades\Artisan::call('view:clear');
+            \Illuminate\Support\Facades\Artisan::call('config:clear');
+
+            // Clear application services cache
+            app(\App\Services\Cache\BaseCacheService::class)->forgetSettings();
+            app(\App\Services\Cache\HomeCacheService::class)->forgetHome();
+
+            return response()->json([
+                'success' => true,
+                'message' => __('تم مسح الذاكرة المؤقتة (Cache) بنجاح!')
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
 }
