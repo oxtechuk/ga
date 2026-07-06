@@ -10,7 +10,7 @@
 <script type="module" src="{{ asset('assets/js/layout-setup.js') }}"></script>
 
 <!-- App favicon -->
-<link rel="shortcut icon" href="{{ asset('assets/images/k_favicon_32x.png') }}">
+<link rel="shortcut icon" href="{{ isset($globalSettings['site_favicon']) && $globalSettings['site_favicon'] ? asset('storage/' . $globalSettings['site_favicon']) : asset('assets/images/k_favicon_32x.png') }}">
 
 @yield('css')
 @include('partials.head-css')

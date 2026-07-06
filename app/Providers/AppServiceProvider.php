@@ -48,9 +48,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        View::share([
-            'globalSettings' => app(\App\Services\Cache\BaseCacheService::class)->rememberSettings(),
-        ]);
+        View::composer('*', function ($view) {
+            $view->with('globalSettings', app(\App\Services\Cache\BaseCacheService::class)->rememberSettings());
+        });
 
         $this->registerObservers();
 

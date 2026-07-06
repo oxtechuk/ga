@@ -19,9 +19,58 @@
         if (is_array($siteName)) {
             $siteName = $siteName[App::getLocale()] ?? ($siteName['ar'] ?? 'GR Motors');
         }
+        $metaTitle = $globalSettings['meta_title'] ?? $siteName;
+        $metaDescription = $globalSettings['meta_description'] ?? __('GR Motors - معرض سيارات فاخر');
+        $metaKeywords = $globalSettings['meta_keywords'] ?? '';
     @endphp
-    <title>@yield('title', $siteName)</title>
-    <meta name="description" content="@yield('meta_description', __('GR Motors - معرض سيارات فاخر'))">
+    <title>@yield('title', $metaTitle)</title>
+    <meta name="description" content="@yield('meta_description', $metaDescription)">
+    @if($metaKeywords)
+    <meta name="keywords" content="{{ $metaKeywords }}">
+    @endif
+
+    {{-- Open Graph / Facebook --}}
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:title" content="@yield('title', $metaTitle)">
+    <meta property="og:description" content="@yield('meta_description', $metaDescription)">
+    <meta property="og:image" content="@yield('og_image', isset($globalSettings['site_logo']) ? asset('storage/' . $globalSettings['site_logo']) : asset('assets/images/logo.png'))">
+
+    {{-- Twitter --}}
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="{{ url()->current() }}">
+    <meta property="twitter:title" content="@yield('title', $metaTitle)">
+    <meta property="twitter:description" content="@yield('meta_description', $metaDescription)">
+    <meta property="twitter:image" content="@yield('og_image', isset($globalSettings['site_logo']) ? asset('storage/' . $globalSettings['site_logo']) : asset('assets/images/logo.png'))">
+
+    {{-- Schema.org Structured Data --}}
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "AutoDealer",
+      "name": "{{ $siteName }}",
+      "url": "{{ url('/') }}",
+      "logo": "{{ isset($globalSettings['site_logo']) ? asset('storage/' . $globalSettings['site_logo']) : asset('assets/images/logo.png') }}",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "{{ $globalSettings['contact_phone'] ?? '+966558890899' }}",
+        "contactType": "sales",
+        "areaServed": "SA",
+        "availableLanguage": ["ar", "en"]
+      },
+      "sameAs": [
+        "https://wa.me/966558890899",
+        "https://www.instagram.com/gr_motors50/",
+        "https://www.tiktok.com/@gr_motors50",
+        "https://www.facebook.com/profile.php?id=61579469071719",
+        "https://x.com/gr_motors50",
+        "https://www.snapchat.com/add/gr_motors50?share_id=SX2dcF4Hi94&locale=en-US"
+      ]
+    }
+    </script>
+
+    <!-- App favicon -->
+    <link rel="shortcut icon" href="{{ isset($globalSettings['site_favicon']) && $globalSettings['site_favicon'] ? asset('storage/' . $globalSettings['site_favicon']) : asset('assets/images/k_favicon_32x.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -411,6 +460,36 @@
             @if($googleAnalyticsId)trackGA(action, params);@endif
             @if($metaPixelId)trackPixel(action, params);@endif
         }
+    </script>
+
+    {{-- Lazy loaded images smooth fade-in script --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const handleImageLoad = (img) => {
+                img.classList.add('img-loaded');
+            };
+
+            const initLazyImages = () => {
+                const lazyImages = document.querySelectorAll('img[loading="lazy"]');
+                lazyImages.forEach(img => {
+                    if (img.complete) {
+                        handleImageLoad(img);
+                    } else {
+                        img.addEventListener('load', () => handleImageLoad(img));
+                        img.addEventListener('error', () => handleImageLoad(img));
+                    }
+                });
+            };
+
+            initLazyImages();
+
+            // Observe dynamic additions (e.g. car sliders, filters)
+            const observer = new MutationObserver(() => {
+                initLazyImages();
+            });
+
+            observer.observe(document.body, { childList: true, subtree: true });
+        });
     </script>
 
     @yield('js')

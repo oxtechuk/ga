@@ -228,7 +228,23 @@
                 width: auto;
             }
         }
-
+@media (max-width: 768px) {
+    .swiper-pagination-hero {
+    display: none;
+}
+ .hero-bottom-controls {
+            position: absolute;
+            top: 55%;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 0 5%;
+            pointer-events: none;
+        }
+}
         /* ====================================================
            3. ADVANCED SEARCH FILTER SECTION
         ==================================================== */
@@ -910,7 +926,7 @@
         }
 
         .btn-select-premium {
-            background: #EE1E26 !important;
+            background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%) !important;
             color: #ffffff !important;
             border: none !important;
         }
