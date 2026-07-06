@@ -155,6 +155,31 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="col-12 mt-4">
+                                    <div class="card border-0 shadow-sm rounded-4">
+                                        <div class="card-header bg-transparent border-0 pt-4 px-4">
+                                            <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-fonts me-2 text-danger"></i>{{ __('إعدادات خط الموقع (Site Font Settings)') }}</h6>
+                                        </div>
+                                        <div class="card-body p-4 pt-2">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-bold small text-muted">{{ __('نوع الخط النشط') }}</label>
+                                                    <select name="site_font" class="form-select bg-light border-0 shadow-none py-2" style="cursor: pointer;">
+                                                        <option value="default" {{ ($settings['site_font'] ?? 'default') == 'default' ? 'selected' : '' }}>{{ __('الخط الحالي (Cairo / Inter)') }}</option>
+                                                        <option value="bahij_semibold" {{ ($settings['site_font'] ?? 'default') == 'bahij_semibold' ? 'selected' : '' }}>Bahij_TheSansArabic-SemiBold.ttf</option>
+                                                        <option value="bahij_plain" {{ ($settings['site_font'] ?? 'default') == 'bahij_plain' ? 'selected' : '' }}>Bahij_TheSansArabic-Plain.ttf</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-6 d-flex align-items-end">
+                                                    <div class="p-3 bg-light rounded-3 small text-muted w-100 border">
+                                                        <i class="bi bi-info-circle-fill me-1 text-primary"></i>
+                                                        {{ __('ملاحظة: يجب التأكد من وجود ملفات الخطوط المطلوبة في مسار public/assets/fonts/ بالموقع ليعمل الخط بشكل صحيح.') }}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 

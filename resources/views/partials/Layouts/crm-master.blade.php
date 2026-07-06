@@ -27,6 +27,38 @@
 
     @yield('css')
 
+    @php
+        $siteFont = $globalSettings['site_font'] ?? 'default';
+    @endphp
+    @if($siteFont !== 'default')
+    <style>
+        @font-face {
+            font-family: 'Bahij-SemiBold';
+            src: url('{{ asset("assets/fonts/Bahij_TheSansArabic-SemiBold.ttf") }}') format('truetype'),
+                 url('{{ asset("fonts/Bahij_TheSansArabic-SemiBold.ttf") }}') format('truetype');
+            font-weight: 600;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Bahij-Plain';
+            src: url('{{ asset("assets/fonts/Bahij_TheSansArabic-Plain.ttf") }}') format('truetype'),
+                 url('{{ asset("fonts/Bahij_TheSansArabic-Plain.ttf") }}') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        body.crm-shell, body.crm-shell * {
+            @if($siteFont === 'bahij_semibold')
+                font-family: 'Bahij-SemiBold', 'Cairo', sans-serif !important;
+            @elseif($siteFont === 'bahij_plain')
+                font-family: 'Bahij-Plain', 'Cairo', sans-serif !important;
+            @endif
+        }
+    </style>
+    @endif
+
     <style>
         :root {
             --crm-red: #E30613;

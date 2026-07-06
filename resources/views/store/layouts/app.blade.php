@@ -78,6 +78,50 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ asset('store.css') }}">
 
+    @php
+        $siteFont = $globalSettings['site_font'] ?? 'default';
+    @endphp
+    @if($siteFont !== 'default')
+    <style>
+        @font-face {
+            font-family: 'Bahij-SemiBold';
+            src: url('{{ asset("assets/fonts/Bahij_TheSansArabic-SemiBold.ttf") }}') format('truetype'),
+                 url('{{ asset("fonts/Bahij_TheSansArabic-SemiBold.ttf") }}') format('truetype');
+            font-weight: 600;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Bahij-Plain';
+            src: url('{{ asset("assets/fonts/Bahij_TheSansArabic-Plain.ttf") }}') format('truetype'),
+                 url('{{ asset("fonts/Bahij_TheSansArabic-Plain.ttf") }}') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        :root {
+            @if($siteFont === 'bahij_semibold')
+                --font: 'Bahij-SemiBold', 'Cairo', sans-serif !important;
+                --font-primary: 'Bahij-SemiBold', 'Cairo', sans-serif !important;
+                --font-main: 'Bahij-SemiBold', 'Cairo', sans-serif !important;
+            @elseif($siteFont === 'bahij_plain')
+                --font: 'Bahij-Plain', 'Cairo', sans-serif !important;
+                --font-primary: 'Bahij-Plain', 'Cairo', sans-serif !important;
+                --font-main: 'Bahij-Plain', 'Cairo', sans-serif !important;
+            @endif
+        }
+
+        body, html, button, input, select, textarea, p, h1, h2, h3, h4, h5, h6, span, a, div {
+            @if($siteFont === 'bahij_semibold')
+                font-family: 'Bahij-SemiBold', 'Cairo', sans-serif !important;
+            @elseif($siteFont === 'bahij_plain')
+                font-family: 'Bahij-Plain', 'Cairo', sans-serif !important;
+            @endif
+        }
+    </style>
+    @endif
+
     @if($googleAnalyticsId)
     {{-- Google Analytics (GA4) --}}
     <script async src="https://www.googletagmanager.com/gtag/js?id={{ $googleAnalyticsId }}"></script>
