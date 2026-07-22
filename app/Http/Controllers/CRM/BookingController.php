@@ -25,8 +25,8 @@ class BookingController extends Controller
         if ($request->filled('employee_id')) {
             $query->where('assigned_to', $request->employee_id);
         }
-        if (! auth()->user()->hasRole('admin')) {
-            $query->where('assigned_to', \auth()->id());
+        if (! auth()->user()->isAdmin()) {
+            $query->where('assigned_to', auth()->id());
         }
         // بحث
         if ($request->filled('search')) {
@@ -84,6 +84,10 @@ class BookingController extends Controller
 
     public function show(Booking $booking)
     {
+        if (! auth()->user()->isAdmin() && $booking->assigned_to !== auth()->id()) {
+            abort(403, 'غير مصرح لك بعرض هذا الطلب');
+        }
+
         $booking->load(['car.brand', 'employee', 'notes_list.employee', 'documents.employee']);
         $employees = Employee::where('is_active', true)->get();
         $statuses = Booking::STATUSES;
@@ -93,6 +97,10 @@ class BookingController extends Controller
 
     public function updateStatus(Request $request, Booking $booking)
     {
+        if (! auth()->user()->isAdmin() && $booking->assigned_to !== auth()->id()) {
+            abort(403, 'غير مصرح لك بتعديل هذا الطلب');
+        }
+
         $request->validate(['status' => 'required|in:'.implode(',', array_keys(Booking::STATUSES))]);
 
         $oldStatus = $booking->status;
@@ -134,6 +142,10 @@ class BookingController extends Controller
 
     public function assign(Request $request, Booking $booking)
     {
+        if (! auth()->user()->isAdmin()) {
+            abort(403, 'غير مصرح لك بتعيين الطلبات');
+        }
+
         $request->validate(['employee_id' => 'required|exists:employees,id']);
         $booking->update(['assigned_to' => $request->employee_id]);
 
@@ -148,6 +160,10 @@ class BookingController extends Controller
 
     public function addNote(Request $request, Booking $booking)
     {
+        if (! auth()->user()->isAdmin() && $booking->assigned_to !== auth()->id()) {
+            abort(403, 'غير مصرح لك بإضافة ملاحظات لهذا الطلب');
+        }
+
         $request->validate(['note' => 'required|string|max:2000', 'type' => 'in:note,call']);
         BookingNote::create([
             'booking_id' => $booking->id,
@@ -161,6 +177,10 @@ class BookingController extends Controller
 
     public function uploadDocument(Request $request, Booking $booking)
     {
+        if (! auth()->user()->isAdmin() && $booking->assigned_to !== auth()->id()) {
+            abort(403, 'غير مصرح لك برفع مستندات لهذا الطلب');
+        }
+
         $request->validate([
             'title' => 'nullable|string|max:255',
             'file' => 'required|file|max:10240', // 10MB max
@@ -191,6 +211,10 @@ class BookingController extends Controller
 
     public function destroy(Booking $booking)
     {
+        if (! auth()->user()->isAdmin()) {
+            abort(403, 'غير مصرح لك بحذف الطلبات');
+        }
+
         $booking->delete();
 
         return redirect()->route('crm.bookings.index')->with('success', 'تم حذف الطلب');

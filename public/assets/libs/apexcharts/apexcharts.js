@@ -20594,7 +20594,7 @@
         var palette = this.w.config.theme.palette;
         var palettes = {
           palette1: ['#008FFB', '#00E396', '#FEB019', '#FF4560', '#775DD0'],
-          palette2: ['#3f51b5', '#03a9f4', '#4caf50', '#f9ce1d', '#FF9800'],
+          palette2: ['#3f51b5', '#03a9f4', '#4caf50', '#f9ce1d', '#8A1217'],
           palette3: ['#33b2df', '#546E7A', '#d4526e', '#13d8aa', '#A5978B'],
           palette4: ['#4ecdc4', '#c7f464', '#81D4FA', '#fd6a6a', '#546E7A'],
           palette5: ['#2b908f', '#f9a3a4', '#90ee7e', '#fa4443', '#69d2e7'],

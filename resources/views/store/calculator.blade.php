@@ -137,9 +137,17 @@
                                             placeholder="{{ __('رقم الجوال — مثال: 0512345678') }}" required autocomplete="tel">
                                     </div>
                                     <div id="step1Error" class="otp-error-msg" style="display:none;"></div>
+                                    @php
+                                        $otpEnabled = ($globalSettings['otp_enabled'] ?? '1') == '1';
+                                    @endphp
                                     <button type="submit" class="btn-submit-booking" id="sendOtpBtn">
-                                        {{ __('إرسال رمز التحقق') }}
+                                        {{ $otpEnabled ? __('إرسال رمز التحقق') : __('فتح الحاسبة') }}
                                     </button>
+                                    @if(!$otpEnabled)
+                                    <p style="color:rgba(255,255,255,0.45);font-size:12px;margin-top:10px;">
+                                        <i class="bi bi-shield-check me-1"></i>{{ __('لا يلزم التحقق برمز — سيتم تسجيلك مباشرةً') }}
+                                    </p>
+                                    @endif
                                 </form>
                             </div>
 
@@ -925,6 +933,7 @@
 @section('js')
     <script>
         window.CALCULATOR_CONFIG = @json($calculatorConfig);
+        window.OTP_ENABLED = {{ $otpEnabled ? 'true' : 'false' }};
 
         let baseBankRate = 0;
 
@@ -1101,6 +1110,29 @@
         calculate();
         syncHiddenInputs();
 
+        // ===== Calculator OTP Lock Logic — declare vars first =====
+        const lockOverlay  = document.getElementById('calculatorLock');
+        const step1        = document.getElementById('otpStep1');
+        const step2        = document.getElementById('otpStep2');
+        const leadForm     = document.getElementById('calculatorLeadForm');
+        const otpVerifyForm= document.getElementById('otpVerifyForm');
+        const sendOtpBtn   = document.getElementById('sendOtpBtn');
+        const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+        const resendBtn    = document.getElementById('resendOtpBtn');
+        const backBtn      = document.getElementById('backToStep1Btn');
+        const step1Error   = document.getElementById('step1Error');
+        const step2Error   = document.getElementById('step2Error');
+        const otpCountdown = document.getElementById('otpCountdown');
+        const resendCountdown = document.getElementById('resendCountdown');
+
+        const OTP_TTL_SECONDS = 300;
+        const RESEND_COOLDOWN = 60;
+
+        let countdownInterval = null;
+        let resendInterval    = null;
+        let currentPhone      = '';
+        let currentName       = '';
+
         // ===== Tracking Events =====
 
         // Form View
@@ -1130,28 +1162,8 @@
             });
         }
 
-        // ===== Calculator OTP Lock Logic =====
-        const lockOverlay  = document.getElementById('calculatorLock');
-        const step1        = document.getElementById('otpStep1');
-        const step2        = document.getElementById('otpStep2');
-        const leadForm     = document.getElementById('calculatorLeadForm');
-        const otpVerifyForm= document.getElementById('otpVerifyForm');
-        const sendOtpBtn   = document.getElementById('sendOtpBtn');
-        const verifyOtpBtn = document.getElementById('verifyOtpBtn');
-        const resendBtn    = document.getElementById('resendOtpBtn');
-        const backBtn      = document.getElementById('backToStep1Btn');
-        const step1Error   = document.getElementById('step1Error');
-        const step2Error   = document.getElementById('step2Error');
-        const otpCountdown = document.getElementById('otpCountdown');
-        const resendCountdown = document.getElementById('resendCountdown');
+        // ===== (Variables already declared above) =====
 
-        const OTP_TTL_SECONDS = 300; // 5 دقائق
-        const RESEND_COOLDOWN = 60;  // 60 ثانية قبل إعادة الإرسال
-
-        let countdownInterval = null;
-        let resendInterval    = null;
-        let currentPhone      = '';
-        let currentName       = '';
 
         // ---------- Helpers ----------
         function showError(el, msg) {
@@ -1234,7 +1246,7 @@
                 e.preventDefault();
                 hideError(step1Error);
                 sendOtpBtn.disabled = true;
-                sendOtpBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>{{ __("جاري الإرسال...") }}';
+                sendOtpBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>{{ __("جاري...") }}';
 
                 currentName  = document.getElementById('leadName').value.trim();
                 currentPhone = document.getElementById('leadPhone').value.trim();
@@ -1251,26 +1263,32 @@
                     const data = await resp.json();
 
                     if (data.success) {
-                        // الانتقال للمرحلة الثانية
-                        step1.style.display = 'none';
-                        step2.style.display = 'block';
-                        document.getElementById('otpSentMsg').textContent =
-                            '{{ __("تم إرسال الرمز إلى") }} ' + currentPhone;
-                        document.getElementById('otpCode').value = '';
-                        verifyOtpBtn.disabled = false;
-                        hideError(step2Error);
-                        startOtpCountdown();
-                        startResendCooldown();
+                        if (data.otp_skipped) {
+                            // OTP disabled — unlock directly
+                            unlockCalculator();
+                            trackEvent('CalculatorLeadVerified', { phone: currentPhone, otp_skipped: true });
+                        } else {
+                            // الانتقال للمرحلة الثانية
+                            step1.style.display = 'none';
+                            step2.style.display = 'block';
+                            document.getElementById('otpSentMsg').textContent =
+                                '{{ __("تم إرسال الرمز إلى") }} ' + currentPhone;
+                            document.getElementById('otpCode').value = '';
+                            verifyOtpBtn.disabled = false;
+                            hideError(step2Error);
+                            startOtpCountdown();
+                            startResendCooldown();
+                        }
                     } else {
                         showError(step1Error, data.message || '{{ __("حدث خطأ، حاول مرة أخرى") }}');
                         sendOtpBtn.disabled = false;
-                        sendOtpBtn.textContent = '{{ __("إرسال رمز التحقق") }}';
+                        sendOtpBtn.textContent = window.OTP_ENABLED ? '{{ __("إرسال رمز التحقق") }}' : '{{ __("فتح الحاسبة") }}';
                     }
                 } catch (err) {
                     console.error('OTP send error:', err);
                     showError(step1Error, '{{ __("حدث خطأ في الاتصال") }}');
                     sendOtpBtn.disabled = false;
-                    sendOtpBtn.textContent = '{{ __("إرسال رمز التحقق") }}';
+                    sendOtpBtn.textContent = window.OTP_ENABLED ? '{{ __("إرسال رمز التحقق") }}' : '{{ __("فتح الحاسبة") }}';
                 }
             });
         }

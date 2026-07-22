@@ -52,6 +52,14 @@ class GeneralSettingController extends Controller
             'whatsapp_template_new_lead', 'whatsapp_template_status_update',
             'google_analytics_id', 'meta_pixel_id',
             'meta_title', 'meta_description', 'meta_keywords',
+            // Coming Soon
+            'coming_soon_enabled', 'coming_soon_date', 'coming_soon_title_ar',
+            'coming_soon_title_en', 'coming_soon_subtitle_ar', 'coming_soon_subtitle_en',
+            // Cookie Consent
+            'cookie_consent_enabled', 'cookie_consent_text_ar', 'cookie_consent_text_en',
+            'cookie_consent_link',
+            // OTP
+            'otp_enabled',
         ];
 
         // Update text/array settings
@@ -64,9 +72,18 @@ class GeneralSettingController extends Controller
             }
         }
 
-        // Checkbox unchecked case for page_loader_enabled and auto_assign_bookings
+        // Checkbox unchecked case for page_loader_enabled, coming_soon_enabled, cookie_consent_enabled
         if (! $request->has('page_loader_enabled')) {
             Setting::updateOrCreate(['key' => 'page_loader_enabled'], ['value' => '0']);
+        }
+        if (! $request->has('coming_soon_enabled')) {
+            Setting::updateOrCreate(['key' => 'coming_soon_enabled'], ['value' => '0']);
+        }
+        if (! $request->has('cookie_consent_enabled')) {
+            Setting::updateOrCreate(['key' => 'cookie_consent_enabled'], ['value' => '0']);
+        }
+        if (! $request->has('otp_enabled')) {
+            Setting::updateOrCreate(['key' => 'otp_enabled'], ['value' => '0']);
         }
 
         // Handle Social Media Array
@@ -86,7 +103,7 @@ class GeneralSettingController extends Controller
         Setting::updateOrCreate(['key' => 'social_media'], ['value' => $socialMedia]);
 
         // Handle File Uploads (Only if new files are uploaded)
-        $files = ['site_logo', 'site_favicon', 'breadcrumb_bg', 'hero_video', 'hero_ad_1_image', 'hero_ad_2_image', 'page_loader_image'];
+        $files = ['site_logo', 'site_favicon', 'breadcrumb_bg', 'hero_video', 'hero_ad_1_image', 'hero_ad_2_image', 'page_loader_image', 'coming_soon_bg_image'];
         foreach ($files as $fileKey) {
             if ($request->hasFile($fileKey)) {
                 $path = $request->file($fileKey)->store('settings', 'public');

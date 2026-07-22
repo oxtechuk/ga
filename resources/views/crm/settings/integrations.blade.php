@@ -16,6 +16,36 @@
             @csrf
             <div class="row g-4">
                 <div class="col-lg-8">
+                    {{-- OTP Enabled Toggle --}}
+                    <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+                        <div class="card-header bg-white border-bottom pt-4 px-4 pb-3">
+                            <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-shield-lock text-danger me-2"></i>{{ __('التحقق بالجوال (OTP) في الحاسبة') }}</h6>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center justify-content-between p-3 bg-light rounded-4 border border-light-subtle">
+                                <div>
+                                    <h6 class="fw-bold mb-1"><i class="bi bi-toggle-on me-2 text-danger"></i>{{ __('تفعيل التحقق بالجوال (OTP)') }}</h6>
+                                    <p class="text-muted small mb-0">{{ __('عند التفعيل، يجب على المستخدم التحقق برقم جواله قبل استخدام الحاسبة. عند الإيقاف، يكفي إدخال الاسم والرقم مباشرةً ويتم التسجيل فوراً.') }}</p>
+                                </div>
+                                <div class="form-check form-switch fs-4">
+                                    <input type="hidden" name="otp_enabled" value="0">
+                                    <input class="form-check-input" type="checkbox" name="otp_enabled" id="otpEnabled" value="1"
+                                        {{ ($settings['otp_enabled'] ?? '1') == '1' ? 'checked' : '' }}
+                                        style="cursor:pointer;">
+                                </div>
+                            </div>
+                            <div class="mt-3 p-3 bg-info-subtle text-info rounded-3 small" id="otpOffNote" style="{{ ($settings['otp_enabled'] ?? '1') != '1' ? '' : 'display:none;' }}">
+                                <i class="bi bi-info-circle-fill me-1"></i>
+                                {{ __('تنبيه: تم إيقاف OTP. سيتم تسجيل المستخدم في عملاء الحاسبة مباشرةً بمجرد إدخال الاسم والرقم.') }}
+                            </div>
+                            <script>
+                            document.getElementById('otpEnabled').addEventListener('change', function() {
+                                document.getElementById('otpOffNote').style.display = this.checked ? 'none' : '';
+                            });
+                            </script>
+                        </div>
+                    </div>
+
                     {{-- Twilio API Settings --}}
                     <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
                         <div class="card-header bg-white border-bottom pt-4 px-4 pb-3">

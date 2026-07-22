@@ -18,56 +18,68 @@ use App\Http\Controllers\Store\CalculatorController as StoreCalculatorController
 use App\Http\Controllers\Store\CarController as StoreCarController;
 use App\Http\Controllers\Store\HomeController;
 use App\Http\Controllers\Store\OfferController as StoreOfferController;
-
-// الصفحة الرئيسية
-Route::get('/', [HomeController::class, 'index'])->name('store.home');
-
-// السيارات
-Route::get('/cars', [StoreCarController::class, 'index'])->name('store.cars.index');
-Route::get('/cars/{slug}', [StoreCarController::class, 'show'])->name('store.cars.show');
-
-// الحجز
-Route::get('/booking', [StoreBookingController::class, 'create'])->name('store.booking.create');
-Route::post('/booking', [StoreBookingController::class, 'store'])->name('store.booking.store');
-Route::get('/booking/{booking}/success', [StoreBookingController::class, 'success'])->name('store.booking.success');
-
-// المدونة
-Route::get('/blog', [StoreBlogController::class, 'index'])->name('store.blog.index');
-Route::get('/blog/{slug}', [StoreBlogController::class, 'show'])->name('store.blog.show');
-
-// العروض
-Route::get('/offers', [StoreOfferController::class, 'index'])->name('store.offers.index');
-
-// حاسبة التقسيط
-Route::get('/calculator', [StoreCalculatorController::class, '__invoke'])->name('store.calculator');
-Route::post('/calculator/lead', [StoreCalculatorController::class, 'saveLead'])->name('store.calculator.lead');
-Route::post('/calculator/otp/send', [StoreCalculatorController::class, 'sendOtp'])->name('store.calculator.otp.send');
-Route::post('/calculator/otp/verify', [StoreCalculatorController::class, 'verifyOtp'])->name('store.calculator.otp.verify');
-
-// مقارنة السيارات
 use App\Http\Controllers\Store\CompareController as StoreCompareController;
-
-Route::get('/compare', [StoreCompareController::class, 'index'])->name('store.compare');
-Route::get('/compare/search', [StoreCompareController::class, 'search'])->name('store.compare.search');
-
-// النشرة الإخبارية
 use App\Http\Controllers\Store\NewsletterController as StoreNewsletterController;
 
-Route::post('/newsletter/subscribe', [StoreNewsletterController::class, 'store'])->name('store.newsletter.subscribe');
+// الصفحة الرئيسية - قريباً (Coming Soon - always accessible)
+Route::get('/coming-soon', function () {
+    return view('store.coming-soon');
+})->name('store.coming-soon');
 
-// من نحن
-Route::get('/about', StoreAboutController::class)->name('store.about');
+// Store Routes (wrapped with Coming Soon middleware)
+Route::middleware(\App\Http\Middleware\ComingSoonMiddleware::class)->group(function () {
 
-// تسجيل الدخول
-Route::get('/login', function () {
-    return view('store.auth.login');
-})->name('store.auth.login');
-Route::post('/login', function () {
-    return back();
-})->name('store.auth.login.post');
-Route::get('/register', function () {
-    return view('store.auth.login');
-})->name('store.auth.register');
+    Route::get('/', [HomeController::class, 'index'])->name('store.home');
+
+    // السيارات
+    Route::get('/cars', [StoreCarController::class, 'index'])->name('store.cars.index');
+    Route::get('/coming-soon-cars', [StoreCarController::class, 'comingSoonShowroom'])->name('store.cars.coming-soon');
+    Route::get('/cars/{slug}', [StoreCarController::class, 'show'])->name('store.cars.show');
+
+    // الحجز
+    Route::get('/booking', [StoreBookingController::class, 'create'])->name('store.booking.create');
+    Route::post('/booking', [StoreBookingController::class, 'store'])->name('store.booking.store');
+    Route::get('/booking/{booking}/success', [StoreBookingController::class, 'success'])->name('store.booking.success');
+
+    // المدونة
+    Route::get('/blog', [StoreBlogController::class, 'index'])->name('store.blog.index');
+    Route::get('/blog/{slug}', [StoreBlogController::class, 'show'])->name('store.blog.show');
+
+    // العروض
+    Route::get('/offers', [StoreOfferController::class, 'index'])->name('store.offers.index');
+
+    // حاسبة التقسيط
+    Route::get('/calculator', [StoreCalculatorController::class, '__invoke'])->name('store.calculator');
+    Route::post('/calculator/lead', [StoreCalculatorController::class, 'saveLead'])->name('store.calculator.lead');
+    Route::post('/calculator/otp/send', [StoreCalculatorController::class, 'sendOtp'])->name('store.calculator.otp.send');
+    Route::post('/calculator/otp/verify', [StoreCalculatorController::class, 'verifyOtp'])->name('store.calculator.otp.verify');
+
+    // مقارنة السيارات
+    Route::get('/compare', [StoreCompareController::class, 'index'])->name('store.compare');
+    Route::get('/compare/search', [StoreCompareController::class, 'search'])->name('store.compare.search');
+
+    // النشرة الإخبارية
+    Route::post('/newsletter/subscribe', [StoreNewsletterController::class, 'store'])->name('store.newsletter.subscribe');
+
+    // من نحن
+    Route::get('/about', StoreAboutController::class)->name('store.about');
+
+    // التوظيف (Careers)
+    Route::get('/careers', [\App\Http\Controllers\Store\CareerController::class, 'create'])->name('store.careers.create');
+    Route::post('/careers', [\App\Http\Controllers\Store\CareerController::class, 'store'])->name('store.careers.store');
+
+    // تسجيل الدخول
+    Route::get('/login', function () {
+        return redirect()->route('store.home');
+    })->name('store.auth.login');
+    Route::post('/login', function () {
+        return redirect()->route('store.home');
+    })->name('store.auth.login.post');
+    Route::get('/register', function () {
+        return redirect()->route('store.home');
+    })->name('store.auth.register');
+
+}); // End Coming Soon middleware group
 
 // =============================================
 //  CRM (Admin Dashboard)
@@ -282,6 +294,14 @@ Route::prefix('crm')->name('crm.')->middleware(['auth:employee', 'guard.employee
         Route::delete('newsletter-subscribers/{subscriber}', [NewsletterSubscriberController::class, 'destroy'])->name('newsletter.destroy');
         Route::patch('newsletter-subscribers/{subscriber}/toggle', [NewsletterSubscriberController::class, 'toggle'])->name('newsletter.toggle');
         Route::get('newsletter-subscribers/export', [NewsletterSubscriberController::class, 'export'])->name('newsletter.export');
+    });
+
+    // === طلبات التوظيف ===
+    Route::middleware('permission:manage-job-applications')->group(function () {
+        Route::get('job-applications', [\App\Http\Controllers\CRM\JobApplicationController::class, 'index'])->name('job-applications.index');
+        Route::get('job-applications/{jobApplication}', [\App\Http\Controllers\CRM\JobApplicationController::class, 'show'])->name('job-applications.show');
+        Route::patch('job-applications/{jobApplication}/status', [\App\Http\Controllers\CRM\JobApplicationController::class, 'updateStatus'])->name('job-applications.status');
+        Route::delete('job-applications/{jobApplication}', [\App\Http\Controllers\CRM\JobApplicationController::class, 'destroy'])->name('job-applications.destroy');
     });
 });
 

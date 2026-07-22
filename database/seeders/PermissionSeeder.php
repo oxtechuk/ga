@@ -39,6 +39,7 @@ class PermissionSeeder extends Seeder
                 'manage-translations',
                 'manage-settings',
                 'manage-settings-integrations',
+                'manage-job-applications',
             ])->delete();
 
         $permissions = [
@@ -67,6 +68,7 @@ class PermissionSeeder extends Seeder
             'manage-translations',
             'manage-settings',
             'manage-settings-integrations',
+            'manage-job-applications',
         ];
 
         foreach ($permissions as $permission) {
@@ -84,6 +86,12 @@ class PermissionSeeder extends Seeder
             'manage-bookings',
             'manage-tracking',
             'manage-tasks',
+        ]);
+
+        $hrRole = Role::firstOrCreate(['name' => 'hr', 'guard_name' => 'employee']);
+        $hrRole->syncPermissions([
+            'manage-dashboard',
+            'manage-job-applications',
         ]);
 
         foreach (\App\Models\Employee::all() as $emp) {

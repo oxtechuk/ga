@@ -71,27 +71,66 @@ class CalculatorController extends Controller
     public function sendOtp(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
+            'name'  => 'required|string|max:255',
             'phone' => 'required|string|max:20',
         ]);
 
+        // Check if OTP is enabled in settings
+        $otpEnabled = $this->isOtpEnabled();
+
+        if (! $otpEnabled) {
+            // OTP off → register lead immediately and unlock calculator
+            $lead = CalculatorLead::create([
+                'name'    => $validated['name'],
+                'phone'   => $validated['phone'],
+                'details' => [
+                    'page'          => 'calculator_page',
+                    'otp_bypassed'  => true,
+                    'registered_at' => now()->toISOString(),
+                ],
+            ]);
+
+            return response()->json([
+                'success'     => true,
+                'otp_skipped' => true,
+                'message'     => __('تم التسجيل بنجاح. يمكنك الآن استخدام الحاسبة.'),
+                'lead_id'     => $lead->id,
+            ]);
+        }
+
+        // OTP is enabled — store name in session and send SMS
         session(['otp_pending_name' => $validated['name']]);
 
-        $service = app(TwilioOtpService::class);
-        $result = $service->sendOtp($validated['phone']);
-
-        return response()->json($result, $result['success'] ? 200 : 422);
+        try {
+            $service = app(TwilioOtpService::class);
+            $result  = $service->sendOtp($validated['phone']);
+            return response()->json($result, $result['success'] ? 200 : 422);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('OTP send failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => __('فشل إرسال رمز التحقق، يرجى المحاولة لاحقاً.'),
+            ], 422);
+        }
     }
 
     public function verifyOtp(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'phone' => 'required|string|max:20',
-            'code' => 'required|string|size:6',
+            'code'  => 'required|string|size:6',
         ]);
 
-        $service = app(TwilioOtpService::class);
-        $result = $service->verifyOtp($validated['phone'], $validated['code']);
+        try {
+            $service = app(TwilioOtpService::class);
+            $result  = $service->verifyOtp($validated['phone'], $validated['code']);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('OTP verify failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => __('حدث خطأ في التحقق، يرجى المحاولة لاحقاً.'),
+            ], 422);
+        }
 
         if (! $result['success']) {
             return response()->json($result, 422);
@@ -101,10 +140,10 @@ class CalculatorController extends Controller
         session()->forget('otp_pending_name');
 
         $lead = CalculatorLead::create([
-            'name' => $name,
-            'phone' => $validated['phone'],
+            'name'    => $name,
+            'phone'   => $validated['phone'],
             'details' => [
-                'page' => 'calculator_page',
+                'page'            => 'calculator_page',
                 'otp_verified_at' => now()->toISOString(),
             ],
         ]);
@@ -115,6 +154,20 @@ class CalculatorController extends Controller
             'lead_id' => $lead->id,
         ]);
     }
+
+    /**
+     * Check if OTP is enabled in settings.
+     */
+    private function isOtpEnabled(): bool
+    {
+        $setting = \App\Models\Setting::where('key', 'otp_enabled')->first();
+        if ($setting === null) {
+            return true; // default ON if not set
+        }
+        $v = $setting->value;
+        return $v === true || $v === 1 || $v === '1' || $v === 'true';
+    }
+
 
     public function saveLead(Request $request): JsonResponse
     {

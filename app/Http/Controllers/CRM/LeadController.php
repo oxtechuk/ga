@@ -34,6 +34,10 @@ class LeadController extends Controller
             $query->where('assigned_to', $request->employee_id);
         }
 
+        if (! auth()->user()->isAdmin()) {
+            $query->where('assigned_to', auth()->id());
+        }
+
         $leads = $query->paginate(20)->withQueryString();
         $statuses = Lead::STATUSES;
         $sources = ContactSource::activeOrdered()->get();
@@ -62,6 +66,10 @@ class LeadController extends Controller
 
     public function show(Lead $lead)
     {
+        if (! auth()->user()->isAdmin() && $lead->assigned_to !== auth()->id()) {
+            abort(403, 'غير مصرح لك بعرض بيانات هذا العميل');
+        }
+
         $lead->load(['contactSource', 'car.brand', 'employee']);
 
         return view('crm.leads.show', compact('lead'));
@@ -69,6 +77,10 @@ class LeadController extends Controller
 
     public function edit(Lead $lead)
     {
+        if (! auth()->user()->isAdmin() && $lead->assigned_to !== auth()->id()) {
+            abort(403, 'غير مصرح لك بتعديل بيانات هذا العميل');
+        }
+
         $statuses = Lead::STATUSES;
         $sources = ContactSource::activeOrdered()->get();
         $cars = Car::with('brand')->where('is_active', true)->orderByDesc('id')->get();
@@ -79,6 +91,10 @@ class LeadController extends Controller
 
     public function update(Request $request, Lead $lead)
     {
+        if (! auth()->user()->isAdmin() && $lead->assigned_to !== auth()->id()) {
+            abort(403, 'غير مصرح لك بتحديث بيانات هذا العميل');
+        }
+
         $data = $this->validated($request);
         $lead->update($data);
 
@@ -87,6 +103,10 @@ class LeadController extends Controller
 
     public function destroy(Lead $lead)
     {
+        if (! auth()->user()->isAdmin()) {
+            abort(403, 'غير مصرح لك بحذف سجلات العملاء');
+        }
+
         $lead->delete();
 
         return redirect()->route('crm.leads.index')->with('success', __('تم حذف السجل'));

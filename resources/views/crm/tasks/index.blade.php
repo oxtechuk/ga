@@ -30,9 +30,9 @@
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="crm-stat-card" style="--crm-text:#FF9800">
+        <div class="crm-stat-card" style="--crm-text:#8A1217">
             <span class="crm-stat-label">{{ __('قيد التنفيذ') }}</span>
-            <span class="crm-stat-value" style="color:#FF9800">{{ $counts['in_progress'] }}</span>
+            <span class="crm-stat-value" style="color:#8A1217">{{ $counts['in_progress'] }}</span>
         </div>
     </div>
     <div class="col-6 col-md-3">
@@ -55,7 +55,7 @@
 <div class="row g-3">
     @forelse($tasks as $task)
     <div class="col-12 col-md-6 col-xl-4">
-        <div class="crm-card h-100" style="position:relative; border-right: 4px solid {{ $task->priority == 'high' ? 'var(--crm-red)' : ($task->priority == 'medium' ? '#FF9800' : '#4CAF50') }}">
+        <div class="crm-card h-100" style="position:relative; border-right: 4px solid {{ $task->priority == 'high' ? 'var(--crm-red)' : ($task->priority == 'medium' ? '#8A1217' : '#4CAF50') }}">
             {{-- Priority Badge --}}
             <div class="d-flex align-items-start justify-content-between mb-12">
                 <span class="badge-{{ $task->priority == 'high' ? 'rejected' : ($task->priority == 'medium' ? 'pending' : 'active') }}">

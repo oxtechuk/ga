@@ -82,6 +82,7 @@ class CarController extends Controller
             'color_hexes'      => 'nullable|array',
             'color_images'     => 'nullable|array',
             'color_images.*'   => 'nullable|image|max:5120',
+            'spec_file'        => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx|max:10240',
         ]);
 
         // Build structured colors array
@@ -109,6 +110,10 @@ class CarController extends Controller
 
         if ($request->hasFile('thumbnail')) {
             $data['thumbnail'] = $request->file('thumbnail')->store('cars/thumbnails', 'public');
+        }
+
+        if ($request->hasFile('spec_file')) {
+            $data['spec_file'] = $request->file('spec_file')->store('cars/specs', 'public');
         }
 
         $car = Car::create($data);
@@ -139,6 +144,12 @@ class CarController extends Controller
                     'type' => 'exterior',
                 ]);
             }
+        }
+
+        // Auto-generate spec PDF if not manually uploaded
+        if (!$request->hasFile('spec_file')) {
+            $pdfPath = app(\App\Services\CarPdfService::class)->generateAndSave($car);
+            $car->update(['spec_file' => $pdfPath]);
         }
 
         return redirect()->route('crm.cars.index')->with('success', 'تم تسجيل السيارة بنجاح');
@@ -191,6 +202,8 @@ class CarController extends Controller
             'color_images'     => 'nullable|array',
             'color_images.*'   => 'nullable|image|max:5120',
             'color_keep_images'=> 'nullable|array',
+            'spec_file'        => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx|max:10240',
+            'remove_spec_file' => 'nullable|boolean',
         ]);
 
         // Build structured colors array (keep existing images if no new upload)
@@ -220,6 +233,15 @@ class CarController extends Controller
         if ($request->hasFile('thumbnail')) {
             if ($car->thumbnail) Storage::disk('public')->delete($car->thumbnail);
             $data['thumbnail'] = $request->file('thumbnail')->store('cars/thumbnails', 'public');
+        }
+
+        // Handle spec file
+        if ($request->boolean('remove_spec_file') && $car->spec_file) {
+            Storage::disk('public')->delete($car->spec_file);
+            $data['spec_file'] = null;
+        } elseif ($request->hasFile('spec_file')) {
+            if ($car->spec_file) Storage::disk('public')->delete($car->spec_file);
+            $data['spec_file'] = $request->file('spec_file')->store('cars/specs', 'public');
         }
 
         $data['slug'] = [
@@ -259,6 +281,14 @@ class CarController extends Controller
                     'image_path' => $image->store('cars/gallery', 'public'),
                     'type' => 'exterior',
                 ]);
+            }
+        }
+
+        // Auto-generate or regenerate spec PDF if not manually uploaded/removed
+        if (!$request->hasFile('spec_file') && !$request->boolean('remove_spec_file')) {
+            if (!$car->spec_file || str_contains($car->spec_file, "car-{$car->id}-spec.pdf")) {
+                $pdfPath = app(\App\Services\CarPdfService::class)->generateAndSave($car);
+                $car->update(['spec_file' => $pdfPath]);
             }
         }
 

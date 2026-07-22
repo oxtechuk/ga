@@ -12,7 +12,11 @@
           <div class="product__rating">
             <span class="product__rating-stars">★★★★★</span>
             <span class="product__rating-count">4.9 ({{ $car->views }})</span>
-            <span class="product__badge">{{ __('للبيع') }}</span>
+            @if($car->is_highlighted === 'coming_soon')
+              <span class="product__badge" style="background:#ffb300; color:#000; font-weight:800;">{{ __('قريباً') }}</span>
+            @else
+              <span class="product__badge">{{ __('للبيع') }}</span>
+            @endif
           </div>
           <h1 class="product__title">{{ $car->name }} {{ $car->year }}</h1>
         </div>
@@ -23,6 +27,21 @@
      
 
         {{-- NEW PRICE BAR (RED BLOCK) --}}
+        @if($car->is_highlighted === 'coming_soon')
+        <div class="product__price-bar-mobile" style="background: linear-gradient(90deg, #8A1217 0%, #f57c00 100%) !important; box-shadow: 0 4px 15px rgba(255, 152, 0, 0.2) !important;">
+          <div class="price-bar-top">
+            <span class="price-bar-label">{{ __('حالة السيارة') }}</span>
+            <div class="price-bar-value">
+               <span class="price-bar-main" style="font-size: 20px;">{{ __('قريباً في السوق') }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="product__price-box-desktop" style="background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);">
+          <span class="product__price-label" style="color: #ffffff !important;">{{ __('حالة السيارة') }}</span>
+          <div class="product__price" style="font-size: 26px !important; color: #ffffff !important;">{{ __('قريباً في السوق') }}</div>
+        </div>
+        @else
         <div class="product__price-bar-mobile">
           <div class="price-bar-top">
             <span class="price-bar-label">{{ __('السعر الكلي') }}</span>
@@ -58,6 +77,7 @@
             <div class="product__installment">{{ __('أو') }} {{ number_format($car->min_installment) }} {!! __('ريال') !!} {{ __('شهرياً') }} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
           @endif
         </div>
+        @endif
 
         @if($car->colors && count($car->colors) > 0)
         <div class="product__colors">
@@ -87,11 +107,32 @@
         @endif
 
         <div class="product__actions">
-          <a href="{{ route('store.booking.create', ['car_id' => $car->id]) }}" class="btn-p btn-p--primary btn-p--lg" style="text-decoration:none;">{{ __('اطلب الآن') }}</a>
+          @if($car->is_highlighted === 'coming_soon')
+            <div style="display:flex; flex-direction:column; gap:10px; width:100%;">
+              <a href="{{ route('store.booking.create', ['car_id' => $car->id]) }}" class="btn-p btn-p--primary btn-p--lg" style="text-decoration:none; background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%); border-color:#8A1217;">
+                 <i class="bi bi-calendar-check me-2"></i> {{ __('حجز سيارة') }}
+              </a>
+              <span style="font-size: 13.5px; text-align: center; font-weight: 700; color: #ffb300 !important;">{{ __('سوف نتواصل معكم لإعطائكم مزيد من التفاصيل') }}</span>
+            </div>
+          @else
+            <a href="{{ route('store.booking.create', ['car_id' => $car->id]) }}" class="btn-p btn-p--primary btn-p--lg" style="text-decoration:none;">{{ __('اطلب الآن') }}</a>
+          @endif
           <button class="btn-p btn-p--outline btn-p--lg" id="addToCompareBtn" onclick="addToCompare('{{ $car->slug }}')">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             {{ __('أضف للمقارنة') }}
           </button>
+          @if($car->spec_file)
+          <a href="{{ asset('storage/' . $car->spec_file) }}" target="_blank" download
+             class="btn-p btn-p--outline btn-p--lg"
+             style="text-decoration:none;gap:8px;display:inline-flex;align-items:center;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            {{ __('تحميل ملف المواصفات') }}
+          </a>
+          @endif
         </div>
 
         <div class="product__badges-mobile">

@@ -55,6 +55,16 @@
                                         <i class="bi bi-hourglass-split me-2"></i> {{ __('شاشة التحميل') }}
                                     </button>
                                 </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link fw-bold py-3 rounded-3" id="coming-soon-tab" data-bs-toggle="tab" data-bs-target="#coming-soon" type="button" role="tab">
+                                        <i class="bi bi-clock-history me-2"></i> {{ __('قريباً') }}
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link fw-bold py-3 rounded-3" id="cookies-tab" data-bs-toggle="tab" data-bs-target="#cookies" type="button" role="tab">
+                                        <i class="bi bi-cookie me-2"></i> {{ __('الكوكيز') }}
+                                    </button>
+                                </li>
                             </ul>
                         </div>
                     </div>
@@ -551,6 +561,169 @@
                                             </div>
                                             <input type="file" name="page_loader_image" class="form-control bg-light border-0 shadow-none" accept="image/*">
                                             <div class="mt-2 small text-muted"><i class="bi bi-info-circle me-1"></i>{{ __('يمكنك رفع صورة بصيغة PNG أو GIF متحرك') }}</div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Tab 8: Coming Soon --}}
+                        <div class="tab-pane fade" id="coming-soon" role="tabpanel">
+                            @php
+                                $comingSoonEnabled = ($settings['coming_soon_enabled'] ?? '0') == '1';
+                            @endphp
+                            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                                <div class="card-header bg-white border-0 pt-4 px-4 d-flex align-items-center gap-3">
+                                    <div class="d-flex align-items-center justify-content-center rounded-3" style="width:46px;height:46px;background:linear-gradient(135deg,#EE1E26,#a8151b)">
+                                        <i class="bi bi-clock-history text-white fs-5"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-0 text-dark">{{ __('إعدادات صفحة قريباً (Coming Soon)') }}</h6>
+                                        <p class="text-muted small mb-0">{{ __('عند التفعيل، يُعاد توجيه زوار الموقع إلى صفحة "قريباً" بدلاً من الصفحة الرئيسية') }}</p>
+                                    </div>
+                                </div>
+                                <div class="card-body p-4 pt-2">
+
+                                    {{-- Enable/Disable --}}
+                                    <div class="d-flex align-items-center justify-content-between p-3 bg-light rounded-4 border border-light-subtle mb-4">
+                                        <div>
+                                            <h6 class="fw-bold mb-1"><i class="bi bi-toggle-on me-2 text-danger"></i>{{ __('تفعيل وضع قريباً') }}</h6>
+                                            <p class="text-muted small mb-0">{{ __('سيتم توجيه جميع الزوار إلى صفحة "قريباً" عند التفعيل.') }}</p>
+                                        </div>
+                                        <div class="form-check form-switch fs-4">
+                                            <input type="hidden" name="coming_soon_enabled" value="0">
+                                            <input class="form-check-input" type="checkbox" name="coming_soon_enabled" id="comingSoonEnabled" value="1"
+                                                {{ $comingSoonEnabled ? 'checked' : '' }}
+                                                style="cursor:pointer;">
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-4">
+                                        {{-- BG Image --}}
+                                        <div class="col-md-5">
+                                            <label class="form-label fw-bold small text-muted d-block mb-2">{{ __('صورة خلفية الصفحة') }}</label>
+                                            <div class="rounded-4 overflow-hidden border bg-dark d-flex align-items-center justify-content-center mb-3" style="min-height:180px;">
+                                                @if(!empty($settings['coming_soon_bg_image']))
+                                                    <img src="{{ asset('storage/' . $settings['coming_soon_bg_image']) }}" alt="Coming Soon BG" class="w-100" style="object-fit:cover;max-height:200px;">
+                                                @else
+                                                    <div class="text-center text-white opacity-50">
+                                                        <i class="bi bi-image fs-1 d-block mb-1"></i>
+                                                        <span class="small">{{ __('لا توجد صورة') }}</span>
+                                                    </div>
+                                                @endif
+                                            </div>
+                                            <input type="file" name="coming_soon_bg_image" class="form-control bg-light border-0 shadow-none" accept="image/*">
+                                            <div class="mt-2 small text-muted"><i class="bi bi-info-circle me-1"></i>{{ __('يفضل صور عالية الجودة 1920x1080') }}</div>
+                                        </div>
+
+                                        {{-- Text Fields --}}
+                                        <div class="col-md-7">
+                                            <div class="row g-3">
+                                                <div class="col-12">
+                                                    <label class="form-label fw-bold small text-muted">{{ __('تاريخ الإطلاق (للعداد التنازلي)') }}</label>
+                                                    <div class="input-group">
+                                                        <span class="input-group-text bg-light border-0"><i class="bi bi-calendar-event"></i></span>
+                                                        <input type="datetime-local" name="coming_soon_date" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr"
+                                                            value="{{ $settings['coming_soon_date'] ?? '' }}">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-bold small text-muted">{{ __('العنوان الرئيسي (عربي)') }}</label>
+                                                    <input type="text" name="coming_soon_title_ar" class="form-control bg-light border-0 shadow-none py-2"
+                                                        value="{{ $settings['coming_soon_title_ar'] ?? '' }}"
+                                                        placeholder="{{ __('مثال: قادمون قريباً!') }}">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-bold small text-muted">{{ __('العنوان الرئيسي (إنجليزي)') }}</label>
+                                                    <input type="text" name="coming_soon_title_en" class="form-control bg-light border-0 shadow-none py-2" dir="ltr"
+                                                        value="{{ $settings['coming_soon_title_en'] ?? '' }}"
+                                                        placeholder="Coming Soon!">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-bold small text-muted">{{ __('النص التوضيحي (عربي)') }}</label>
+                                                    <textarea name="coming_soon_subtitle_ar" class="form-control bg-light border-0 shadow-none" rows="2"
+                                                        placeholder="{{ __('نعمل على تطوير تجربتك...') }}">{{ $settings['coming_soon_subtitle_ar'] ?? '' }}</textarea>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-bold small text-muted">{{ __('النص التوضيحي (إنجليزي)') }}</label>
+                                                    <textarea name="coming_soon_subtitle_en" class="form-control bg-light border-0 shadow-none" rows="2" dir="ltr"
+                                                        placeholder="We are working on something amazing...">{{ $settings['coming_soon_subtitle_en'] ?? '' }}</textarea>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-4 p-3 bg-warning-subtle rounded-4 border border-warning-subtle">
+                                        <i class="bi bi-exclamation-triangle-fill me-2 text-warning"></i>
+                                        <span class="small fw-bold text-dark">{{ __('تنبيه: عند تفعيل وضع قريباً، لن يتمكن أحد من الوصول إلى الموقع باستثناء فريق الإدارة.') }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Tab 9: Cookie Consent --}}
+                        <div class="tab-pane fade" id="cookies" role="tabpanel">
+                            @php
+                                $cookieEnabled = ($settings['cookie_consent_enabled'] ?? '0') == '1';
+                            @endphp
+                            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                                <div class="card-header bg-white border-0 pt-4 px-4 d-flex align-items-center gap-3">
+                                    <div class="d-flex align-items-center justify-content-center rounded-3" style="width:46px;height:46px;background:linear-gradient(135deg,#EE1E26,#a8151b)">
+                                        <i class="bi bi-cookie text-white fs-5"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-0 text-dark">{{ __('إعدادات إشعار الكوكيز (Cookie Consent)') }}</h6>
+                                        <p class="text-muted small mb-0">{{ __('يظهر شريط في أسفل الصفحة يطلب موافقة الزوار على استخدام ملفات الكوكيز') }}</p>
+                                    </div>
+                                </div>
+                                <div class="card-body p-4 pt-2">
+
+                                    {{-- Enable/Disable --}}
+                                    <div class="d-flex align-items-center justify-content-between p-3 bg-light rounded-4 border border-light-subtle mb-4">
+                                        <div>
+                                            <h6 class="fw-bold mb-1"><i class="bi bi-toggle-on me-2 text-danger"></i>{{ __('تفعيل إشعار الكوكيز') }}</h6>
+                                            <p class="text-muted small mb-0">{{ __('سيظهر شريط الكوكيز في أسفل الصفحة لجميع الزوار الجدد.') }}</p>
+                                        </div>
+                                        <div class="form-check form-switch fs-4">
+                                            <input type="hidden" name="cookie_consent_enabled" value="0">
+                                            <input class="form-check-input" type="checkbox" name="cookie_consent_enabled" id="cookieConsentEnabled" value="1"
+                                                {{ $cookieEnabled ? 'checked' : '' }}
+                                                style="cursor:pointer;">
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-4">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold small text-muted">{{ __('نص الإشعار (عربي)') }}</label>
+                                            <textarea name="cookie_consent_text_ar" class="form-control bg-light border-0 shadow-none" rows="3"
+                                                placeholder="{{ __('نستخدم ملفات الكوكيز لتحسين تجربتك على موقعنا...') }}">{{ $settings['cookie_consent_text_ar'] ?? '' }}</textarea>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold small text-muted">{{ __('نص الإشعار (إنجليزي)') }}</label>
+                                            <textarea name="cookie_consent_text_en" class="form-control bg-light border-0 shadow-none" rows="3" dir="ltr"
+                                                placeholder="We use cookies to improve your experience...">{{ $settings['cookie_consent_text_en'] ?? '' }}</textarea>
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label fw-bold small text-muted">{{ __('رابط سياسة الخصوصية') }}</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-light border-0"><i class="bi bi-link-45deg"></i></span>
+                                                <input type="text" name="cookie_consent_link" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr"
+                                                    value="{{ $settings['cookie_consent_link'] ?? '' }}"
+                                                    placeholder="https://grmotors.sa/privacy">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {{-- Preview --}}
+                                    <div class="mt-4">
+                                        <label class="form-label fw-bold small text-muted d-block mb-2"><i class="bi bi-eye me-1 text-danger"></i>{{ __('معاينة شريط الكوكيز') }}</label>
+                                        <div class="p-3 rounded-4" style="background:#1a1a1a;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                                            <p class="mb-0 small" style="opacity:0.85;">{{ __('نستخدم ملفات الكوكيز لتحسين تجربتك على موقعنا. بمواصلة التصفح، فإنك توافق على استخدامنا لها.') }}</p>
+                                            <div class="d-flex gap-2 flex-shrink-0">
+                                                <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3" style="font-size:12px;">{{ __('معرفة المزيد') }}</button>
+                                                <button type="button" class="btn btn-sm rounded-pill px-3" style="background:#EE1E26;color:#fff;border:none;font-size:12px;font-weight:700;">{{ __('قبول') }}</button>
+                                            </div>
                                         </div>
                                     </div>
 

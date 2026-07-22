@@ -115,8 +115,8 @@
 
         {{-- ● إدارة العملاء --}}
         @php
-            $custOpen = $groupActive(['crm.leads','crm.calculator-leads','crm.contact-sources','crm.newsletter']);
-            $canCustomers = $currentUser->hasAnyPermission(['manage-leads','manage-calculator-leads','manage-contact-sources','manage-newsletter']);
+            $custOpen = $groupActive(['crm.leads','crm.calculator-leads','crm.contact-sources','crm.newsletter','crm.job-applications']);
+            $canCustomers = $currentUser->hasAnyPermission(['manage-leads','manage-calculator-leads','manage-contact-sources','manage-newsletter','manage-job-applications']);
         @endphp
         @if($canCustomers)
         <div class="crm-nav-section">
@@ -157,6 +157,14 @@
                     <a href="{{ route('crm.newsletter.index') }}"
                        class="crm-sub-link {{ str_starts_with($r,'crm.newsletter') ? 'active' : '' }}">
                         <i class="bi bi-envelope-heart"></i> {{ __('مشتركو النشرة') }}
+                    </a>
+                </li>
+                @endcan
+                @can('manage-job-applications')
+                <li>
+                    <a href="{{ route('crm.job-applications.index') }}"
+                       class="crm-sub-link {{ str_starts_with($r,'crm.job-applications') ? 'active' : '' }}">
+                        <i class="bi bi-file-person"></i> {{ __('طلبات التوظيف') }}
                     </a>
                 </li>
                 @endcan

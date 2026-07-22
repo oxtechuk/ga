@@ -271,6 +271,7 @@
                                 <option value="featured" {{ $car->is_highlighted == 'featured' ? 'selected' : '' }}>{{ __('سيارات مختارة') }}</option>
                                 <option value="trending" {{ $car->is_highlighted == 'trending' ? 'selected' : '' }}>{{ __('الأكثر طلباً') }}</option>
                                 <option value="exclusive" {{ $car->is_highlighted == 'exclusive' ? 'selected' : '' }}>{{ __('إصدار خاص') }}</option>
+                                <option value="coming_soon" {{ $car->is_highlighted == 'coming_soon' ? 'selected' : '' }}>{{ __('قريباً في السوق') }}</option>
                             </select>
                         </div>
                         <div class="d-flex align-items-center justify-content-between p-3 rounded-3" style="background:#F8F9FC;border:1px solid var(--crm-border);">
@@ -328,6 +329,61 @@
                                     @endforeach
                                 </div>
                                 @endif
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- ملف المواصفات --}}
+                <div class="car-section mb-4">
+                    <div class="car-section-header">
+                        <i class="bi bi-file-earmark-pdf text-danger"></i>
+                        {{ __('ملف المواصفات (PDF / Excel)') }}
+                    </div>
+                    <div class="car-section-body">
+
+                        @if($car->spec_file)
+                        <div class="d-flex align-items-center gap-3 p-3 rounded-3 mb-3"
+                             style="background:#F8F9FC;border:1px solid var(--crm-border);">
+                            <div class="d-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
+                                 style="width:44px;height:44px;background:linear-gradient(135deg,#EE1E26,#a8151b);">
+                                <i class="bi bi-file-earmark-pdf text-white fs-5"></i>
+                            </div>
+                            <div class="flex-grow-1 overflow-hidden">
+                                <div class="fw-bold text-truncate" style="font-size:12px;">
+                                    {{ basename($car->spec_file) }}
+                                </div>
+                                <a href="{{ asset('storage/' . $car->spec_file) }}" target="_blank"
+                                   class="text-danger small text-decoration-none">
+                                    <i class="bi bi-download me-1"></i>{{ __('تحميل الملف الحالي') }}
+                                </a>
+                            </div>
+                            <div class="form-check form-switch mb-0" title="{{ __('إزالة الملف') }}">
+                                <input class="form-check-input" type="checkbox" name="remove_spec_file"
+                                       id="removeSpecFile" value="1"
+                                       onchange="document.getElementById('specFileHint').style.display = this.checked ? 'block' : 'none';"
+                                       style="width:36px;height:20px;cursor:pointer;">
+                                <label class="form-check-label text-muted small" for="removeSpecFile">{{ __('حذف') }}</label>
+                            </div>
+                        </div>
+                        <div id="specFileHint" class="alert alert-warning small py-2 mb-2" style="display:none;">
+                            <i class="bi bi-exclamation-triangle me-1"></i>{{ __('سيتم حذف الملف الحالي عند الحفظ') }}
+                        </div>
+                        @endif
+
+                        <div>
+                            <label class="form-label fw-bold small text-muted mb-1">
+                                {{ $car->spec_file ? __('رفع ملف جديد (اختياري)') : __('رفع ملف المواصفات') }}
+                            </label>
+                            <input type="file" name="spec_file" id="specFileInput"
+                                   class="form-control" accept=".pdf,.doc,.docx,.xls,.xlsx"
+                                   onchange="updateSpecFileLabel(this)">
+                            <div class="mt-2 text-muted" style="font-size:11px;">
+                                <i class="bi bi-info-circle me-1"></i>
+                                {{ __('الصيغ المدعومة: PDF, Word, Excel — الحجم الأقصى 10 ميجا') }}
+                            </div>
+                            <div id="specFileSelected" class="mt-2 small text-success fw-bold" style="display:none;">
+                                <i class="bi bi-check-circle me-1"></i><span id="specFileNameDisplay"></span>
                             </div>
                         </div>
                     </div>
@@ -501,6 +557,18 @@ existingColors.forEach(c => {
 function toggleCheckboxes(name, state) {
     const checkboxes = document.querySelectorAll(`input[name="${name}"]`);
     checkboxes.forEach(cb => cb.checked = state);
+}
+
+// Spec file label update
+function updateSpecFileLabel(input) {
+    const display = document.getElementById('specFileSelected');
+    const name    = document.getElementById('specFileNameDisplay');
+    if (input.files && input.files[0]) {
+        name.textContent = input.files[0].name;
+        display.style.display = 'block';
+    } else {
+        display.style.display = 'none';
+    }
 }
 </script>
 @endsection

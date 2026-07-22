@@ -283,6 +283,7 @@
                                 <option value="featured" {{ old('is_highlighted') == 'featured' ? 'selected' : '' }}>{{ __('سيارات مختارة') }}</option>
                                 <option value="trending" {{ old('is_highlighted') == 'trending' ? 'selected' : '' }}>{{ __('الأكثر طلباً') }}</option>
                                 <option value="exclusive" {{ old('is_highlighted') == 'exclusive' ? 'selected' : '' }}>{{ __('إصدار خاص') }}</option>
+                                <option value="coming_soon" {{ old('is_highlighted') == 'coming_soon' ? 'selected' : '' }}>{{ __('قريباً في السوق') }}</option>
                             </select>
                         </div>
                     </div>
@@ -312,6 +313,26 @@
                             <div class="col-12">
                                 <label class="form-label">{{ __('صور داخلية') }}</label>
                                 <input type="file" name="interior_images[]" class="form-control" accept="image/*" multiple>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {{-- ملف المواصفات --}}
+                <div class="car-section mb-4">
+                    <div class="car-section-header">
+                        <i class="bi bi-file-earmark-pdf text-danger"></i>
+                        {{ __('ملف المواصفات (PDF / Excel)') }}
+                    </div>
+                    <div class="car-section-body">
+                        <div>
+                            <label class="form-label fw-bold small text-muted mb-1">{{ __('رفع ملف المواصفات') }}</label>
+                            <input type="file" name="spec_file" id="specFileInput" class="form-control" accept=".pdf,.doc,.docx,.xls,.xlsx" onchange="updateSpecFileLabel(this)">
+                            <div class="mt-2 text-muted" style="font-size:11px;">
+                                <i class="bi bi-info-circle me-1"></i>
+                                {{ __('الصيغ المدعومة: PDF, Word, Excel — الحجم الأقصى 10 ميجا') }}
+                            </div>
+                            <div id="specFileSelected" class="mt-2 small text-success fw-bold" style="display:none;">
+                                <i class="bi bi-check-circle me-1"></i><span id="specFileNameDisplay"></span>
                             </div>
                         </div>
                     </div>
@@ -497,6 +518,18 @@ function previewColorImg(input, idx) {
 function toggleCheckboxes(name, state) {
     const checkboxes = document.querySelectorAll(`input[name="${name}"]`);
     checkboxes.forEach(cb => cb.checked = state);
+}
+
+// Spec file label update
+function updateSpecFileLabel(input) {
+    const display = document.getElementById('specFileSelected');
+    const name    = document.getElementById('specFileNameDisplay');
+    if (input.files && input.files[0]) {
+        name.textContent = input.files[0].name;
+        display.style.display = 'block';
+    } else {
+        display.style.display = 'none';
+    }
 }
 </script>
 @endsection

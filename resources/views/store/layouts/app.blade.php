@@ -7,6 +7,20 @@
     }
     $googleAnalyticsId = $globalSettings['google_analytics_id'] ?? '';
     $metaPixelId = $globalSettings['meta_pixel_id'] ?? '';
+
+    // Promo Popup
+    $promoPopup = $globalSettings['promo_popup'] ?? [];
+    if (!is_array($promoPopup) && is_string($promoPopup)) {
+        $promoPopup = json_decode($promoPopup, true) ?: [];
+    }
+    $popupEnabled = !empty($promoPopup['enabled']);
+
+    // Cookie Consent
+    $cookieEnabled = ($globalSettings['cookie_consent_enabled'] ?? '0') == '1';
+    $cookieText = App::getLocale() == 'ar'
+        ? ($globalSettings['cookie_consent_text_ar'] ?? __('نستخدم ملفات الكوكيز لتحسين تجربتك على موقعنا. بمواصلة التصفح، فإنك توافق على استخدامنا لها.'))
+        : ($globalSettings['cookie_consent_text_en'] ?? 'We use cookies to improve your experience on our website. By continuing to browse, you agree to our use of cookies.');
+    $cookieLink = $globalSettings['cookie_consent_link'] ?? '';
 @endphp
 <html lang="{{ App::getLocale() }}" dir="{{ App::getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
 
@@ -212,6 +226,7 @@
                 <div class="sidebar-links">
                     <a href="{{ route('store.home') }}" class="{{ request()->routeIs('store.home') ? 'active' : '' }}">{{ __('الرئيسية') }}</a>
                     <a href="{{ route('store.cars.index') }}" class="{{ request()->routeIs('store.cars.index') ? 'active' : '' }}">{{ __('السيارات') }}</a>
+                    <a href="{{ route('store.cars.coming-soon') }}" class="{{ request()->routeIs('store.cars.coming-soon') ? 'active' : '' }}">{{ __('قريباً في السوق') }}</a>
                     <a href="{{ route('store.offers.index') }}" class="{{ request()->routeIs('store.offers.index') ? 'active' : '' }}">{{ __('الإعلانات') }}</a>
                     <a href="{{ route('store.about') }}" class="{{ request()->routeIs('store.about') ? 'active' : '' }}">{{ __('من نحن') }}</a>
                     <a href="{{ route('store.blog.index') }}" class="{{ request()->routeIs('store.blog.index') ? 'active' : '' }}">{{ __('المقالات') }}</a>
@@ -384,6 +399,7 @@
                         <li><a href="{{ route('store.cars.index') }}">{{ __('السيارات') }} <i class="bi bi-arrow-left"></i></a></li>
                         <li><a href="{{ route('store.offers.index') }}">{{ __('الإعلانات') }} <i class="bi bi-arrow-left"></i></a></li>
                         <li><a href="#">{{ __('آراء العملاء') }} <i class="bi bi-arrow-left"></i></a></li>
+                        <li><a href="{{ route('store.careers.create') }}">{{ __('انضم لفريق وظائف') }} <i class="bi bi-arrow-left"></i></a></li>
                     </ul>
                 </div>
 
@@ -462,6 +478,162 @@
     <a href="https://wa.me/{{ $whatsappNumber }}" class="whatsapp-widget" target="_blank" rel="noopener noreferrer">
         <i class="bi bi-whatsapp"></i>
     </a>
+    @endif
+
+    {{-- Cookie Consent Banner --}}
+    @if($cookieEnabled)
+    <div id="cookie-consent-bar" style="
+        display: none;
+        position: fixed;
+        bottom: 0; left: 0; right: 0;
+        z-index: 99999;
+        background: rgba(15,15,18,0.97);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-top: 1px solid rgba(255,255,255,0.08);
+        padding: 16px 24px;
+        color: #fff;
+        font-family: 'Cairo', sans-serif;
+        animation: slideUpBar 0.4s ease both;
+    ">
+        <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:200px;">
+                <i class="bi bi-cookie" style="font-size:24px;color:#EE1E26;flex-shrink:0;"></i>
+                <p style="margin:0;font-size:13.5px;line-height:1.6;color:rgba(255,255,255,0.8);">{{ $cookieText }}
+                    @if($cookieLink)
+                    <a href="{{ $cookieLink }}" target="_blank" style="color:#EE1E26;text-decoration:none;font-weight:700;margin-{{ App::getLocale()=='ar' ? 'right' : 'left' }}:6px;">{{ __('معرفة المزيد') }}</a>
+                    @endif
+                </p>
+            </div>
+            <div style="display:flex;gap:10px;flex-shrink:0;">
+                <button onclick="rejectCookies()" style="padding:9px 20px;border-radius:100px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:rgba(255,255,255,0.65);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;transition:all 0.25s;" onmouseover="this.style.borderColor='rgba(255,255,255,0.4)';this.style.color='#fff';" onmouseout="this.style.borderColor='rgba(255,255,255,0.2)';this.style.color='rgba(255,255,255,0.65)';">{{ __('رفض') }}</button>
+                <button onclick="acceptCookies()" style="padding:9px 24px;border-radius:100px;border:none;background:linear-gradient(135deg,#EE1E26,#c0141a);color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;transition:opacity 0.25s;box-shadow:0 4px 16px rgba(238,30,38,0.3);" onmouseover="this.style.opacity='0.88';" onmouseout="this.style.opacity='1';">{{ __('قبول') }}</button>
+            </div>
+        </div>
+    </div>
+    <style>
+    @keyframes slideUpBar {
+        from { transform: translateY(100%); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+    </style>
+    <script>
+    (function() {
+        if (!localStorage.getItem('cookie_consent_given')) {
+            setTimeout(function() {
+                const bar = document.getElementById('cookie-consent-bar');
+                if (bar) bar.style.display = 'block';
+            }, 1500);
+        }
+    })();
+    function acceptCookies() {
+        localStorage.setItem('cookie_consent_given', 'accepted');
+        hideCookieBar();
+    }
+    function rejectCookies() {
+        localStorage.setItem('cookie_consent_given', 'rejected');
+        hideCookieBar();
+    }
+    function hideCookieBar() {
+        const bar = document.getElementById('cookie-consent-bar');
+        if (bar) {
+            bar.style.transition = 'transform 0.35s ease, opacity 0.35s ease';
+            bar.style.transform = 'translateY(100%)';
+            bar.style.opacity = '0';
+            setTimeout(() => bar.style.display = 'none', 350);
+        }
+    }
+    </script>
+    @endif
+
+    {{-- Promo Popup --}}
+    @if($popupEnabled)
+    <div id="promo-popup-overlay" style="
+        display:none;
+        position:fixed;inset:0;z-index:99998;
+        background:rgba(0,0,0,0.7);
+        backdrop-filter:blur(6px);
+        -webkit-backdrop-filter:blur(6px);
+        align-items:center;justify-content:center;
+        animation: fadeInOverlay 0.3s ease both;
+    ">
+        <div id="promo-popup-box" style="
+            position:relative;
+            background:#fff;
+            border-radius:24px;
+            overflow:hidden;
+            max-width:520px;
+            width:calc(100% - 32px);
+            box-shadow:0 30px 80px rgba(0,0,0,0.4);
+            animation: popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275) both;
+            margin:16px;
+        ">
+            {{-- Close button --}}
+            <button onclick="closePromoPopup()" style="position:absolute;top:14px;{{ App::getLocale()=='ar'?'left':'right' }}:14px;z-index:10;width:36px;height:36px;border-radius:50%;border:none;background:rgba(0,0,0,0.15);color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;transition:background 0.2s;" onmouseover="this.style.background='rgba(0,0,0,0.3)';" onmouseout="this.style.background='rgba(0,0,0,0.15)';">&times;</button>
+
+            @if(!empty($promoPopup['image']))
+            <div style="width:100%;max-height:240px;overflow:hidden;">
+                <img src="{{ asset('storage/' . $promoPopup['image']) }}" alt="Promo" style="width:100%;height:240px;object-fit:cover;display:block;">
+            </div>
+            @else
+            <div style="height:8px;background:linear-gradient(90deg,#EE1E26,#ff6b70);"></div>
+            @endif
+
+            <div style="padding:28px 32px 32px;">
+                @if(!empty($promoPopup['title']))
+                <h3 style="font-family:'Cairo',sans-serif;font-weight:800;font-size:1.4rem;color:#0f0f12;margin:0 0 10px;">{{ $promoPopup['title'] }}</h3>
+                @endif
+
+                @if(!empty($promoPopup['text']))
+                <p style="font-family:'Cairo',sans-serif;color:#555;font-size:14px;line-height:1.7;margin:0 0 24px;">{{ $promoPopup['text'] }}</p>
+                @endif
+
+                @if(!empty($promoPopup['link']))
+                <a href="{{ $promoPopup['link'] }}" style="display:inline-block;padding:12px 28px;background:linear-gradient(135deg,#EE1E26,#c0141a);color:#fff;font-family:'Cairo',sans-serif;font-weight:700;font-size:14px;border-radius:12px;text-decoration:none;box-shadow:0 6px 20px rgba(238,30,38,0.35);transition:opacity 0.2s;" onmouseover="this.style.opacity='0.88';" onmouseout="this.style.opacity='1';">
+                    {{ $promoPopup['button_text'] ?? __('تصفح العروض') }}
+                    <i class="bi bi-arrow-{{ App::getLocale()=='ar'?'left':'right' }} ms-2"></i>
+                </a>
+                @endif
+            </div>
+        </div>
+    </div>
+    <style>
+    @keyframes fadeInOverlay { from { opacity:0; } to { opacity:1; } }
+    @keyframes popIn {
+        from { opacity:0; transform:scale(0.85) translateY(20px); }
+        to   { opacity:1; transform:scale(1) translateY(0); }
+    }
+    </style>
+    <script>
+    (function() {
+        if (sessionStorage.getItem('promo_popup_shown')) return;
+        // Show after 5 minutes (300000ms) — or 30s for dev testing
+        setTimeout(function() {
+            const overlay = document.getElementById('promo-popup-overlay');
+            if (overlay) {
+                overlay.style.display = 'flex';
+                sessionStorage.setItem('promo_popup_shown', '1');
+            }
+        }, 300000);
+    })();
+    function closePromoPopup() {
+        const overlay = document.getElementById('promo-popup-overlay');
+        if (overlay) {
+            overlay.style.transition = 'opacity 0.3s ease';
+            overlay.style.opacity = '0';
+            setTimeout(() => overlay.style.display = 'none', 300);
+        }
+    }
+    // Close on overlay click
+    document.addEventListener('DOMContentLoaded', function() {
+        const overlay = document.getElementById('promo-popup-overlay');
+        if (overlay) {
+            overlay.addEventListener('click', function(e) {
+                if (e.target === overlay) closePromoPopup();
+            });
+        }
+    });
+    </script>
     @endif
 
     <script>

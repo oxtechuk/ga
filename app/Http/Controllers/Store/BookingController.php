@@ -18,7 +18,15 @@ class BookingController extends Controller
         if ($request->filled('car_id')) {
             $car = Car::with('brand')->findOrFail($request->car_id);
         }
-        $cars = Car::with('brand')->where('is_active', true)->orderBy('name')->get();
+        $cars = Car::with('brand')
+            ->where('is_active', true)
+            ->where('is_highlighted', '!=', 'coming_soon')
+            ->orderBy('name')
+            ->get();
+
+        if ($car && $car->is_highlighted === 'coming_soon') {
+            $cars->prepend($car);
+        }
 
         return view('store.booking.create', compact('car', 'cars'));
     }

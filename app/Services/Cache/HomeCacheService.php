@@ -20,6 +20,7 @@ class HomeCacheService extends BaseCacheService
             $featuredCars = Car::with('brand')
                 ->where('is_featured', true)
                 ->where('is_active', true)
+                ->where('is_highlighted', '!=', 'coming_soon')
                 ->latest()
                 ->limit(8)
                 ->get();
@@ -39,7 +40,7 @@ class HomeCacheService extends BaseCacheService
                 ->get();
 
             $stats = [
-                'cars' => Car::where('is_active', true)->count(),
+                'cars' => Car::where('is_active', true)->where('is_highlighted', '!=', 'coming_soon')->count(),
                 'brands' => Brand::where('is_active', true)->count(),
             ];
 
@@ -55,10 +56,11 @@ class HomeCacheService extends BaseCacheService
 
             $filterBrands = Brand::whereHas('cars')->orderBy('name')->get();
             $filterCategories = CarCategory::orderBy('name')->get();
-            $filterYears = Car::where('is_active', true)->distinct()->pluck('year')->sortDesc();
+            $filterYears = Car::where('is_active', true)->where('is_highlighted', '!=', 'coming_soon')->distinct()->pluck('year')->sortDesc();
 
             $bentoCars = Car::with('brand')
                 ->where('is_active', true)
+                ->where('is_highlighted', '!=', 'coming_soon')
                 ->latest()
                 ->take(5)
                 ->get();
@@ -75,6 +77,7 @@ class HomeCacheService extends BaseCacheService
 
             $highlightedCars = Car::with('brand')
                 ->where('is_highlighted', '!=', 'none')
+                ->where('is_highlighted', '!=', 'coming_soon')
                 ->where('is_active', true)
                 ->latest()
                 ->get();

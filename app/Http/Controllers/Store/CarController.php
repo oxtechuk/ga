@@ -17,7 +17,7 @@ class CarController extends Controller
     {
         $hero = $this->cache->rememberHeroSetting('store_hero');
 
-        $query = Car::with(['brand', 'activeOffers'])->where('is_active', true);
+        $query = Car::with(['brand', 'activeOffers'])->where('is_active', true)->where('is_highlighted', '!=', 'coming_soon');
 
         if ($request->filled('brands') && is_array($request->brands)) {
             $query->whereIn('brand_id', $request->brands);
@@ -82,9 +82,29 @@ class CarController extends Controller
             ->where('brand_id', $car->brand_id)
             ->where('id', '!=', $car->id)
             ->where('is_active', true)
+            ->where('is_highlighted', '!=', 'coming_soon')
             ->limit(4)
             ->get();
 
         return view('store.cars.show', compact('car', 'related'));
+    }
+
+    public function comingSoonShowroom()
+    {
+        $hero = [
+            'title' => __('قريباً في السوق'),
+            'subtitle' => __('تصفح السيارات الحصرية المنتظرة وقريباً في صالات عرضنا.'),
+            'image' => null,
+        ];
+
+        $cars = Car::with(['brand', 'activeOffers'])
+            ->where('is_active', true)
+            ->where('is_highlighted', 'coming_soon')
+            ->latest('id')
+            ->paginate(12);
+
+        $types = ['sedan' => 'سيدان', 'suv' => 'SUV', 'coupe' => 'كوبيه', 'hatchback' => 'هاتشباك', 'pickup' => 'بيك آب', 'van' => 'فان', 'other' => 'أخرى'];
+
+        return view('store.cars.coming_soon', compact('cars', 'types', 'hero'));
     }
 }
