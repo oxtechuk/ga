@@ -13,13 +13,26 @@ class Booking extends Model
         'down_payment', 'duration_years', 'interest_rate', 'monthly_installment',
         'total_price', 'notes', 'status', 'source', 'last_contacted_at',
         'booking_type', 'location',
+        // HyperPay Payment Fields
+        'payment_status', 'payment_amount', 'payment_transaction_id',
+        'payment_result_code', 'payment_result_description',
+        'payment_idempotency_key', 'payment_at',
     ];
 
     protected $casts = [
         'last_contacted_at' => 'datetime',
+        'payment_at'        => 'datetime',
+        'payment_amount'    => 'decimal:2',
     ];
 
     const BOOKING_TYPES = ['test_drive', 'purchase', 'inquiry'];
+
+    const PAYMENT_STATUSES = [
+        'none'    => ['label' => 'لم يدفع',       'color' => 'secondary'],
+        'pending' => ['label' => 'جاري الدفع',    'color' => 'warning'],
+        'paid'    => ['label' => 'مدفوع ✓',       'color' => 'success'],
+        'failed'  => ['label' => 'فشل الدفع',     'color' => 'danger'],
+    ];
 
     const BOOKING_TYPES_LABELS = [
         'test_drive' => 'تجربة قيادة',
@@ -83,5 +96,25 @@ class Booking extends Model
     public function scopeCompleted($query)
     {
         return $query->where('status', 'sold');
+    }
+
+    public function getPaymentStatusLabelAttribute(): string
+    {
+        return self::PAYMENT_STATUSES[$this->payment_status]['label'] ?? $this->payment_status;
+    }
+
+    public function getPaymentStatusColorAttribute(): string
+    {
+        return self::PAYMENT_STATUSES[$this->payment_status]['color'] ?? 'secondary';
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->payment_status === 'paid';
+    }
+
+    public function hasPayment(): bool
+    {
+        return in_array($this->payment_status, ['pending', 'paid', 'failed']);
     }
 }

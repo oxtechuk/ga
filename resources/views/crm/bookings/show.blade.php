@@ -147,6 +147,59 @@
         </div>
     </div>
 
+    {{-- بيانات دفع رسوم الحجز (HyperPay) --}}
+    @if($booking->hasPayment())
+    <div class="card border-0 shadow-sm rounded-4 mb-3" style="border:1px solid var(--crm-border)!important;">
+        <div class="card-header bg-white border-0 px-4 pt-4 pb-3" style="border-bottom:1px solid var(--crm-border)!important;">
+            <div class="d-flex align-items-center justify-content-between">
+                <h6 class="fw-bold mb-0">
+                    <i class="bi bi-credit-card-2-front me-1 text-primary"></i>
+                    {{ __('بيانات دفع رسوم الحجز (HyperPay)') }}
+                </h6>
+                <span class="badge bg-{{ $booking->payment_status_color }} px-3 py-2 fs-6">
+                    {{ $booking->payment_status_label }}
+                </span>
+            </div>
+        </div>
+        <div class="card-body px-4 py-3">
+            <div class="row">
+                <div class="col-6 col-md-3 py-2" style="border-{{ app()->getLocale()=='ar'?'left':'right' }}:1px solid var(--crm-border);">
+                    <div style="font-size:12px;color:var(--crm-text-muted);margin-bottom:4px;">{{ __('المبلغ المطلوب/المدفوع') }}</div>
+                    <div style="font-size:13px;font-weight:700;">
+                        {{ $booking->payment_amount ? number_format($booking->payment_amount) . ' ريال' : '—' }}
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 py-2 px-3" style="border-{{ app()->getLocale()=='ar'?'left':'right' }}:1px solid var(--crm-border);">
+                    <div style="font-size:12px;color:var(--crm-text-muted);margin-bottom:4px;">{{ __('رقم المعاملة (HyperPay ID)') }}</div>
+                    <div style="font-size:13px;font-weight:700;font-family:monospace;" dir="ltr">
+                        {{ $booking->payment_transaction_id ?: '—' }}
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 py-2 px-3" style="border-{{ app()->getLocale()=='ar'?'left':'right' }}:1px solid var(--crm-border);">
+                    <div style="font-size:12px;color:var(--crm-text-muted);margin-bottom:4px;">{{ __('كود النتيجة (Result Code)') }}</div>
+                    <div style="font-size:13px;font-weight:700;">
+                        {{ $booking->payment_result_code ?: '—' }}
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 py-2 px-3">
+                    <div style="font-size:12px;color:var(--crm-text-muted);margin-bottom:4px;">{{ __('تاريخ وتوقيت الدفع') }}</div>
+                    <div style="font-size:13px;font-weight:700;">
+                        {{ $booking->payment_at ? $booking->payment_at->format('d/m/Y • H:i') : '—' }}
+                    </div>
+                </div>
+                @if($booking->payment_result_description)
+                <div class="col-12 mt-3 pt-3" style="border-top:1px solid var(--crm-border);">
+                    <div style="font-size:12px;color:var(--crm-text-muted);margin-bottom:4px;">{{ __('تفاصيل/حالة المعاملة') }}</div>
+                    <div style="font-size:13px;font-weight:600;color:{{ $booking->isPaid() ? 'green' : 'red' }};">
+                        {{ $booking->payment_result_description }}
+                    </div>
+                </div>
+                @endif
+            </div>
+        </div>
+    </div>
+    @endif
+
     {{-- تفاصيل السيارة --}}
     @if($booking->car)
     <div class="card border-0 shadow-sm rounded-4 mb-3" style="border:1px solid var(--crm-border)!important;">

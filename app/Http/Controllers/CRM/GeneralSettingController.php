@@ -60,6 +60,15 @@ class GeneralSettingController extends Controller
             'cookie_consent_link',
             // OTP
             'otp_enabled',
+            // HyperPay
+            'hyperpay_mode',
+            'hyperpay_test_entity_id',
+            'hyperpay_test_access_token',
+            'hyperpay_live_entity_id',
+            'hyperpay_live_access_token',
+            'hyperpay_booking_fee',
+            'hyperpay_currency',
+            'hyperpay_enabled',
         ];
 
         // Update text/array settings
@@ -84,6 +93,9 @@ class GeneralSettingController extends Controller
         }
         if (! $request->has('otp_enabled')) {
             Setting::updateOrCreate(['key' => 'otp_enabled'], ['value' => '0']);
+        }
+        if (! $request->has('hyperpay_enabled')) {
+            Setting::updateOrCreate(['key' => 'hyperpay_enabled'], ['value' => '0']);
         }
 
         // Handle Social Media Array
@@ -241,6 +253,32 @@ class GeneralSettingController extends Controller
                 'success' => false,
                 'message' => $e->getMessage()
             ], 500);
+        }
+    }
+
+    /**
+     * اختبار الاتصال ببوابة HyperPay من صفحة الإعدادات
+     */
+    public function testHyperPayConnection()
+    {
+        try {
+            $result = app(\App\Services\HyperPayService::class)->testConnection();
+            return response()->json($result);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'خطأ: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Handle HyperPay checkbox fields that may not be submitted
+     */
+    protected function handleHyperPayCheckboxes(Request $request): void
+    {
+        if (! $request->has('hyperpay_enabled')) {
+            Setting::updateOrCreate(['key' => 'hyperpay_enabled'], ['value' => '0']);
         }
     }
 }

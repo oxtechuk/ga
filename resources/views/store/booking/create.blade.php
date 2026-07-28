@@ -437,7 +437,7 @@
           </div>
 
           {{-- ═══════════ SECTION 4: ملاحظات ═══════════ --}}
-          <div class="bk-form__section bk-form__section--last">
+          <div class="bk-form__section {{ !$hyperPayEnabled ? 'bk-form__section--last' : '' }}">
             <div class="bk-form__section-header">
               <div class="bk-form__section-icon"><i class="bi bi-chat-dots-fill"></i></div>
               <div>
@@ -457,6 +457,68 @@
               </div>
             </div>
           </div>
+
+          @if($hyperPayEnabled)
+          {{-- ═══════════ SECTION 5: الدفع وتأكيد الحجز ═══════════ --}}
+          <div class="bk-form__section bk-form__section--last">
+            <div class="bk-form__section-header">
+              <div class="bk-form__section-icon"><i class="bi bi-credit-card-fill text-warning"></i></div>
+              <div>
+                <h3 class="bk-form__section-title">{{ __('رسوم حجز السيارة') }}</h3>
+                <p class="bk-form__section-subtitle">{{ __('اختر ما إذا كنت ترغب في دفع رسوم الحجز الآن لتأكيد طلبك فوريًا') }}</p>
+              </div>
+            </div>
+            <div class="bk-form__fields">
+              <div class="bk-form__group bk-form__group--full">
+                <div class="bk-payment-options" style="display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap;">
+                  
+                  <label class="bk-payment-option-label" style="flex: 1; min-width: 240px; cursor: pointer;">
+                    <input type="radio" name="with_payment" value="1" class="d-none bk-payment-radio" checked>
+                    <div class="bk-payment-card p-3 rounded-3 border" style="border-color: #f4a417 !important; background: rgba(244, 164, 23, 0.08); transition: all 0.2s; min-height: 90px; display: flex; flex-direction: column; justify-content: center; padding: 15px;">
+                      <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-credit-card-2-front-fill text-warning fs-5"></i>
+                        <strong class="text-white small" style="font-weight: 700;">{{ __('ادفع رسوم الحجز الآن (أونلاين)') }}</strong>
+                      </div>
+                      <span class="text-white-50" style="font-size: 12px; display: block; line-height: 1.5;">
+                        {{ __('مبلغ الدفع المطلوب:') }} 
+                        <strong style="color: #f4a417; font-size: 14px;">{{ number_format($bookingFee) }} {{ $currency }}</strong>
+                      </span>
+                    </div>
+                  </label>
+
+                  <label class="bk-payment-option-label" style="flex: 1; min-width: 240px; cursor: pointer;">
+                    <input type="radio" name="with_payment" value="0" class="d-none bk-payment-radio">
+                    <div class="bk-payment-card p-3 rounded-3 border" style="border-color: rgba(255, 255, 255, 0.1) !important; background: rgba(255, 255, 255, 0.02); transition: all 0.2s; min-height: 90px; display: flex; flex-direction: column; justify-content: center; padding: 15px;">
+                      <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-clock-history text-muted fs-5"></i>
+                        <strong class="text-white-50 small" style="font-weight: 700;">{{ __('إرسال الطلب والمتابعة لاحقاً') }}</strong>
+                      </div>
+                      <span class="text-white-50" style="font-size: 12px; display: block; line-height: 1.5;">
+                        {{ __('يمكنك إرسال طلب الحجز مجانًا وسيقوم موظف المبيعات بالتواصل معك.') }}
+                      </span>
+                    </div>
+                  </label>
+
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <style>
+            .bk-payment-option-label input[type="radio"]:checked + .bk-payment-card {
+              border-color: #f4a417 !important;
+              background: rgba(244, 164, 23, 0.08) !important;
+              box-shadow: 0 0 10px rgba(244,164,23,0.15);
+            }
+            .bk-payment-option-label input[type="radio"]:not(:checked) + .bk-payment-card {
+              border-color: rgba(255, 255, 255, 0.1) !important;
+              background: rgba(255, 255, 255, 0.02) !important;
+            }
+            .bk-payment-card:hover {
+              border-color: rgba(244, 164, 23, 0.6) !important;
+            }
+          </style>
+          @endif
 
           {{-- Agreement + Submit --}}
           <div class="bk-form__footer">

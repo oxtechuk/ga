@@ -16,6 +16,199 @@
             @csrf
             <div class="row g-4">
                 <div class="col-lg-8">
+
+                    {{-- ============================== --}}
+                    {{-- HyperPay Payment Gateway --}}
+                    {{-- ============================== --}}
+                    @php
+                        $hyperPayMode    = $settings['hyperpay_mode'] ?? 'test';
+                        $hyperPayEnabled = ($settings['hyperpay_enabled'] ?? '0') == '1';
+                        $isTestMode      = $hyperPayMode === 'test';
+                    @endphp
+                    <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+                        <div class="card-header border-bottom pt-4 px-4 pb-3" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div>
+                                    <h6 class="fw-bold mb-0 text-white">
+                                        <i class="bi bi-credit-card-2-front me-2" style="color:#f4a417;"></i>
+                                        بوابة الدفع HyperPay
+                                    </h6>
+                                    <p class="text-white-50 small mb-0 mt-1">ربط بوابة الدفع لتحصيل رسوم الحجز من العملاء (اختياري للعميل)</p>
+                                </div>
+                                <span class="badge {{ $isTestMode ? 'bg-warning text-dark' : 'bg-success' }} fs-6 px-3 py-2">
+                                    <i class="bi bi-{{ $isTestMode ? 'bug' : 'shield-check' }} me-1"></i>
+                                    {{ $isTestMode ? 'Test Mode' : 'Live Mode' }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+
+                            {{-- Enable/Disable HyperPay --}}
+                            <div class="d-flex align-items-center justify-content-between p-3 rounded-4 border mb-4"
+                                style="background: {{ $hyperPayEnabled ? '#f0fff4' : '#f8f9fa' }}; border-color: {{ $hyperPayEnabled ? '#28a745' : '#dee2e6' }} !important;">
+                                <div>
+                                    <h6 class="fw-bold mb-1">
+                                        <i class="bi bi-toggle-{{ $hyperPayEnabled ? 'on text-success' : 'off text-muted' }} me-2"></i>
+                                        تفعيل بوابة الدفع
+                                    </h6>
+                                    <p class="text-muted small mb-0">عند التفعيل، يظهر خيار الدفع في صفحة الحجز. الدفع <strong>اختياري</strong> — العميل يستطيع الحجز بدون دفع.</p>
+                                </div>
+                                <div class="form-check form-switch fs-4">
+                                    <input type="hidden" name="hyperpay_enabled" value="0">
+                                    <input class="form-check-input" type="checkbox" name="hyperpay_enabled"
+                                        id="hyperPayEnabled" value="1"
+                                        {{ $hyperPayEnabled ? 'checked' : '' }} style="cursor:pointer;">
+                                </div>
+                            </div>
+
+                            {{-- Test / Live Mode Toggle --}}
+                            <div class="mb-4">
+                                <label class="form-label fw-bold small text-muted">وضع التشغيل</label>
+                                <div class="d-flex gap-3">
+                                    <label class="flex-fill" style="cursor:pointer;">
+                                        <input type="radio" name="hyperpay_mode" value="test"
+                                            class="d-none hyperpay-mode-radio"
+                                            {{ $isTestMode ? 'checked' : '' }}>
+                                        <div class="mode-card p-3 rounded-3 border text-center"
+                                            style="{{ $isTestMode ? 'border-color:#ffc107 !important; background:#fffbf0;' : '' }}">
+                                            <i class="bi bi-bug fs-4 d-block mb-1 {{ $isTestMode ? 'text-warning' : 'text-muted' }}"></i>
+                                            <strong class="d-block small">Test Mode</strong>
+                                            <span class="text-muted" style="font-size:11px;">للاختبار فقط - لا يخصم</span>
+                                        </div>
+                                    </label>
+                                    <label class="flex-fill" style="cursor:pointer;">
+                                        <input type="radio" name="hyperpay_mode" value="live"
+                                            class="d-none hyperpay-mode-radio"
+                                            {{ !$isTestMode ? 'checked' : '' }}>
+                                        <div class="mode-card p-3 rounded-3 border text-center"
+                                            style="{{ !$isTestMode ? 'border-color:#28a745 !important; background:#f0fff4;' : '' }}">
+                                            <i class="bi bi-shield-check fs-4 d-block mb-1 {{ !$isTestMode ? 'text-success' : 'text-muted' }}"></i>
+                                            <strong class="d-block small">Live Mode</strong>
+                                            <span class="text-muted" style="font-size:11px;">إنتاج حقيقي - يخصم فعلياً</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            {{-- Live Mode Warning --}}
+                            <div id="liveModeWarning" class="{{ $isTestMode ? 'd-none' : '' }} alert alert-danger rounded-3 border-0 small mb-4">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                <strong>تنبيه:</strong> أنت في Live Mode. أي دفع سيخصم فعلياً من بطاقة العميل. تأكد من صحة بيانات API قبل الحفظ.
+                            </div>
+
+                            {{-- Test Credentials --}}
+                            <div id="testCredentials" class="{{ !$isTestMode ? 'd-none' : '' }}">
+                                <div class="p-3 rounded-3 mb-4" style="background:#fffbf0; border:1px solid #ffc107;">
+                                    <h6 class="fw-bold text-warning-emphasis mb-3">
+                                        <i class="bi bi-bug me-2"></i>بيانات Test Mode
+                                    </h6>
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <label class="form-label fw-bold small text-muted">Entity ID (Test)</label>
+                                            <input type="text" name="hyperpay_test_entity_id"
+                                                class="form-control bg-light border-0 shadow-none py-2 font-monospace"
+                                                dir="ltr"
+                                                value="{{ $settings['hyperpay_test_entity_id'] ?? '' }}"
+                                                placeholder="8a8294174d0595bb014d05d829cb01cd">
+                                            <div class="form-text">احصل عليه من لوحة تحكم HyperPay → Test Credentials</div>
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label fw-bold small text-muted">Access Token (Test)</label>
+                                            <div class="input-group">
+                                                <input type="password" name="hyperpay_test_access_token"
+                                                    id="testAccessToken"
+                                                    class="form-control bg-light border-0 shadow-none py-2 font-monospace"
+                                                    dir="ltr"
+                                                    value="{{ $settings['hyperpay_test_access_token'] ?? '' }}"
+                                                    placeholder="OGE4Mjk0...">
+                                                <button type="button" class="btn btn-outline-secondary border-0"
+                                                    onclick="togglePassword('testAccessToken', this)">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {{-- Live Credentials --}}
+                            <div id="liveCredentials" class="{{ $isTestMode ? 'd-none' : '' }}">
+                                <div class="p-3 rounded-3 mb-4" style="background:#f0fff4; border:1px solid #28a745;">
+                                    <h6 class="fw-bold text-success mb-3">
+                                        <i class="bi bi-shield-check me-2"></i>بيانات Live Mode (إنتاج)
+                                    </h6>
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <label class="form-label fw-bold small text-muted">Entity ID (Live)</label>
+                                            <input type="text" name="hyperpay_live_entity_id"
+                                                class="form-control bg-light border-0 shadow-none py-2 font-monospace"
+                                                dir="ltr"
+                                                value="{{ $settings['hyperpay_live_entity_id'] ?? '' }}"
+                                                placeholder="أدخل Entity ID الخاص بحساب Live">
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label fw-bold small text-muted">Access Token (Live)</label>
+                                            <div class="input-group">
+                                                <input type="password" name="hyperpay_live_access_token"
+                                                    id="liveAccessToken"
+                                                    class="form-control bg-light border-0 shadow-none py-2 font-monospace"
+                                                    dir="ltr"
+                                                    value="{{ $settings['hyperpay_live_access_token'] ?? '' }}"
+                                                    placeholder="أدخل Access Token الخاص بحساب Live">
+                                                <button type="button" class="btn btn-outline-secondary border-0"
+                                                    onclick="togglePassword('liveAccessToken', this)">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {{-- Booking Fee & Currency --}}
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold small text-muted">
+                                        <i class="bi bi-cash-coin me-1 text-primary"></i>رسوم الحجز (مبلغ ثابت)
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="number" name="hyperpay_booking_fee"
+                                            class="form-control bg-light border-0 shadow-none py-2"
+                                            value="{{ $settings['hyperpay_booking_fee'] ?? '500' }}"
+                                            min="1" step="1" placeholder="500">
+                                        <span class="input-group-text bg-light border-0">ريال</span>
+                                    </div>
+                                    <div class="form-text">المبلغ الثابت الذي يدفعه العميل عند اختيار الدفع</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold small text-muted">
+                                        <i class="bi bi-currency-exchange me-1 text-primary"></i>العملة
+                                    </label>
+                                    <select name="hyperpay_currency" class="form-select bg-light border-0 shadow-none py-2">
+                                        <option value="SAR" {{ ($settings['hyperpay_currency'] ?? 'SAR') == 'SAR' ? 'selected' : '' }}>SAR - ريال سعودي</option>
+                                        <option value="AED" {{ ($settings['hyperpay_currency'] ?? '') == 'AED' ? 'selected' : '' }}>AED - درهم إماراتي</option>
+                                        <option value="USD" {{ ($settings['hyperpay_currency'] ?? '') == 'USD' ? 'selected' : '' }}>USD - دولار أمريكي</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            {{-- Test Connection --}}
+                            <div class="border-top pt-3">
+                                <button type="button" id="testConnectionBtn"
+                                    class="btn btn-outline-primary rounded-3 px-4"
+                                    onclick="testHyperPayConnection()">
+                                    <i class="bi bi-wifi me-2"></i>اختبار الاتصال
+                                </button>
+                                <div id="testConnectionResult" class="mt-3 d-none"></div>
+                                <p class="text-muted small mt-2 mb-0">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    يرسل طلب تجريبي لـ HyperPay للتأكد من صحة بيانات API (لن يخصم أي مبلغ فعلي).
+                                    <strong>احفظ الإعدادات أولاً قبل الاختبار.</strong>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
                     {{-- OTP Enabled Toggle --}}
                     <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
                         <div class="card-header bg-white border-bottom pt-4 px-4 pb-3">
@@ -53,7 +246,6 @@
                         </div>
                         <div class="card-body p-4">
                             <p class="text-muted small mb-4">{{ __('أدخل بيانات حسابك في Twilio لتتمكن من إرسال إشعارات للعملاء. يمكنك الحصول عليها من لوحة تحكم Twilio.') }}</p>
-                            
                             <div class="row g-3">
                                 <div class="col-md-6">
                                     <label class="form-label fw-bold small text-muted">Twilio Account SID</label>
@@ -112,16 +304,36 @@
 
                 {{-- Sidebar Action --}}
                 <div class="col-lg-4">
-                    <div class="card border-0 shadow-sm rounded-4 bg-primary text-white overflow-hidden shadow-lg sticky-top" style="top: 20px;">
-                        <div class="card-body p-4 position-relative"style="background-color: black !important;">
-                            <i class="bi bi-save position-absolute opacity-10" style="font-size: 80px; right: -10px; bottom: -20px;"></i>
-                            <h5 class="fw-bold mb-3">{{ __('حفظ إعدادات الربط') }}</h5>
-                            <p class="small opacity-75 mb-4" >{{ __('تأكد من صحة بيانات Twilio قبل الحفظ لتجنب تعطل خدمة الإشعارات.') }}</p>
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden shadow-lg sticky-top" style="top: 20px; background: #0d0d0d;">
+                        <div class="card-body p-4 position-relative">
+                            <i class="bi bi-save position-absolute opacity-10 text-white" style="font-size: 80px; right: -10px; bottom: -20px;"></i>
+                            <h5 class="fw-bold mb-3 text-white">{{ __('حفظ إعدادات الربط') }}</h5>
+                            <p class="small text-white-50 mb-4">{{ __('تأكد من صحة بيانات HyperPay وTwilio قبل الحفظ لتجنب تعطل الخدمات.') }}</p>
                             @can('manage-settings-integrations')
-                            <button type="submit" class="btn btn-white w-100 py-3 fw-black text-primary border-0 rounded-3 shadow-sm">
-                                <i class="bi bi-check2-circle me-2"#ee1b24"></i> {{ __('تحديث الإعدادات') }}
+                            <button type="submit" class="btn btn-light w-100 py-3 fw-bold rounded-3 shadow-sm">
+                                <i class="bi bi-check2-circle me-2 text-primary"></i> {{ __('تحديث الإعدادات') }}
                             </button>
                             @endcan
+
+                            {{-- HyperPay Status --}}
+                            <div class="mt-4 p-3 rounded-3" style="background: rgba(255,255,255,0.08);">
+                                <h6 class="text-white small fw-bold mb-2">
+                                    <i class="bi bi-credit-card me-1" style="color:#f4a417;"></i> حالة HyperPay
+                                </h6>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <span class="badge {{ $hyperPayEnabled ? 'bg-success' : 'bg-secondary' }}">
+                                        {{ $hyperPayEnabled ? 'مفعّل' : 'معطّل' }}
+                                    </span>
+                                    <span class="badge {{ $isTestMode ? 'bg-warning text-dark' : 'bg-success' }}">
+                                        {{ $isTestMode ? '🧪 Test' : '✅ Live' }}
+                                    </span>
+                                    @if($settings['hyperpay_booking_fee'] ?? false)
+                                    <span class="badge bg-light text-dark">
+                                        {{ number_format($settings['hyperpay_booking_fee']) }} {{ $settings['hyperpay_currency'] ?? 'SAR' }}
+                                    </span>
+                                    @endif
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -132,7 +344,72 @@
 
 @section('css')
 <style>
-    .btn-white { background: #fff; }
-    .fw-black { font-weight: 900; }
+    .mode-card {
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .mode-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .font-monospace { font-family: 'Courier New', monospace; font-size: 13px; }
+    #testConnectionResult .alert { animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
 </style>
+@endsection
+
+@section('js')
+<script>
+// Toggle Test/Live Mode UI
+document.querySelectorAll('.hyperpay-mode-radio').forEach(function(radio) {
+    radio.addEventListener('change', function() {
+        var isTest = this.value === 'test';
+        document.getElementById('testCredentials').classList.toggle('d-none', !isTest);
+        document.getElementById('liveCredentials').classList.toggle('d-none', isTest);
+        document.getElementById('liveModeWarning').classList.toggle('d-none', isTest);
+    });
+});
+
+// Toggle Password Visibility
+function togglePassword(inputId, btn) {
+    var input = document.getElementById(inputId);
+    var isPassword = input.type === 'password';
+    input.type = isPassword ? 'text' : 'password';
+    btn.querySelector('i').className = isPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
+}
+
+// Test HyperPay Connection
+function testHyperPayConnection() {
+    var btn = document.getElementById('testConnectionBtn');
+    var result = document.getElementById('testConnectionResult');
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>جاري الاختبار...';
+    result.classList.add('d-none');
+
+    fetch('{{ route("crm.settings.hyperpay.test") }}', {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json',
+        }
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+        result.classList.remove('d-none');
+        result.innerHTML =
+            '<div class="alert alert-' + (data.success ? 'success' : 'danger') + ' rounded-3 border-0 small mb-0">' +
+            '<i class="bi bi-' + (data.success ? 'check-circle-fill' : 'x-circle-fill') + ' me-2"></i>' +
+            data.message + '</div>';
+    })
+    .catch(function(err) {
+        result.classList.remove('d-none');
+        result.innerHTML = '<div class="alert alert-danger rounded-3 border-0 small mb-0"><i class="bi bi-x-circle-fill me-2"></i>خطأ في الاتصال: ' + err.message + '</div>';
+    })
+    .finally(function() {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-wifi me-2"></i>اختبار الاتصال';
+    });
+}
+</script>
 @endsection

@@ -41,6 +41,12 @@ Route::middleware(\App\Http\Middleware\ComingSoonMiddleware::class)->group(funct
     Route::post('/booking', [StoreBookingController::class, 'store'])->name('store.booking.store');
     Route::get('/booking/{booking}/success', [StoreBookingController::class, 'success'])->name('store.booking.success');
 
+    // الدفع عبر HyperPay
+    Route::post('/booking/{booking}/pay', [StoreBookingController::class, 'pay'])->name('store.booking.pay');
+    Route::get('/booking/{booking}/pay', [StoreBookingController::class, 'payForm'])->name('store.booking.pay.form');
+    Route::get('/booking/{booking}/payment-failed', [StoreBookingController::class, 'paymentFailed'])->name('store.booking.payment.failed');
+    Route::get('/booking/{booking}/payment-pending', [StoreBookingController::class, 'paymentPending'])->name('store.booking.payment.pending');
+
     // المدونة
     Route::get('/blog', [StoreBlogController::class, 'index'])->name('store.blog.index');
     Route::get('/blog/{slug}', [StoreBlogController::class, 'show'])->name('store.blog.show');
@@ -269,6 +275,7 @@ Route::prefix('crm')->name('crm.')->middleware(['auth:employee', 'guard.employee
         });
         Route::middleware('permission:manage-settings-integrations')->group(function () {
             Route::get('integrations', [GeneralSettingController::class, 'integrations'])->name('integrations');
+            Route::post('integrations/hyperpay/test', [GeneralSettingController::class, 'testHyperPayConnection'])->name('hyperpay.test');
         });
 
         // التوصيات

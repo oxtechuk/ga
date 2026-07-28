@@ -44,6 +44,28 @@
                         </div>
                     </div>
 
+                    {{-- Payment Success Badge --}}
+                    @if(session('payment_success') || $booking->isPaid())
+                    <div class="animate-slide-up delay-2 mb-4">
+                        <div class="d-flex align-items-center gap-3 p-3 rounded-4"
+                            style="background: linear-gradient(135deg, rgba(25,135,84,0.1) 0%, rgba(25,135,84,0.05) 100%); border: 1px solid rgba(25,135,84,0.3);">
+                            <div class="flex-shrink-0 d-flex align-items-center justify-content-center rounded-circle"
+                                style="width:44px;height:44px;background:rgba(25,135,84,0.15);border:1.5px solid #198754;">
+                                <i class="bi bi-credit-card-2-front-fill text-success fs-5"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-bold text-success small mb-0">✅ تم تأكيد الدفع بنجاح</div>
+                                <div class="text-muted" style="font-size:12px;">
+                                    المبلغ المدفوع: <strong>{{ number_format($booking->payment_amount ?? 0) }} ريال</strong>
+                                    @if($booking->payment_transaction_id)
+                                        | رقم المعاملة: <code style="font-size:11px;">{{ $booking->payment_transaction_id }}</code>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+
                     <!-- Next Steps Timeline -->
                     <div class="next-steps-wrapper animate-slide-up delay-3 mb-5">
                         <h6 class="fw-bold mb-4 text-{{ App::getLocale() == 'ar' ? 'end' : 'start' }}"><i class="bi bi-list-check me-2"></i>{{ __('ماذا سيحدث الآن؟') }}</h6>
