@@ -231,7 +231,7 @@ class CarController extends Controller
         $data['availability_status'] = $request->input('availability_status', 'available');
 
         if ($request->hasFile('thumbnail')) {
-            if ($car->thumbnail) Storage::disk('public')->delete($car->thumbnail);
+            if ($car->getRawOriginal('thumbnail')) Storage::disk('public')->delete($car->getRawOriginal('thumbnail'));
             $data['thumbnail'] = $request->file('thumbnail')->store('cars/thumbnails', 'public');
         }
 
@@ -297,7 +297,7 @@ class CarController extends Controller
 
     public function destroy(Car $car)
     {
-        if ($car->thumbnail) Storage::disk('public')->delete($car->thumbnail);
+        if ($car->getRawOriginal('thumbnail')) Storage::disk('public')->delete($car->getRawOriginal('thumbnail'));
         foreach ($car->images as $img) {
             Storage::disk('public')->delete($img->image_path);
         }

@@ -132,10 +132,23 @@ class GeneralSettingController extends Controller
         }
         Setting::updateOrCreate(['key' => 'social_media'], ['value' => $socialMedia]);
 
+        // Handle Default Car Thumbnail Deletion
+        if ($request->input('delete_default_car_thumbnail') === '1') {
+            $existing = Setting::where('key', 'default_car_thumbnail')->value('value');
+            if ($existing && \Storage::disk('public')->exists($existing)) {
+                \Storage::disk('public')->delete($existing);
+            }
+            Setting::where('key', 'default_car_thumbnail')->delete();
+        }
+
         // Handle File Uploads (Only if new files are uploaded)
-        $files = ['site_logo', 'site_favicon', 'breadcrumb_bg', 'hero_video', 'hero_ad_1_image', 'hero_ad_2_image', 'page_loader_image', 'coming_soon_bg_image'];
+        $files = ['site_logo', 'site_favicon', 'breadcrumb_bg', 'hero_video', 'hero_ad_1_image', 'hero_ad_2_image', 'page_loader_image', 'coming_soon_bg_image', 'default_car_thumbnail'];
         foreach ($files as $fileKey) {
             if ($request->hasFile($fileKey)) {
+                $existing = Setting::where('key', $fileKey)->value('value');
+                if ($existing && \Storage::disk('public')->exists($existing)) {
+                    \Storage::disk('public')->delete($existing);
+                }
                 $path = $request->file($fileKey)->store('settings', 'public');
                 Setting::updateOrCreate(['key' => $fileKey], ['value' => $path]);
             }
@@ -277,6 +290,13 @@ class GeneralSettingController extends Controller
                     \Storage::disk('public')->delete($imageToDelete);
                 }
             }
+        }
+
+        // Clear settings cache
+        try {
+            app(\App\Services\Cache\BaseCacheService::class)->forgetSettings();
+        } catch (\Throwable $e) {
+            // Ignore if cache service unavailable
         }
 
         return back()->with('success', __('تم تحديث الإعدادات بنجاح'));

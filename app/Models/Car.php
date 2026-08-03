@@ -28,8 +28,25 @@ class Car extends Model
         'specs' => 'array',
         'is_featured' => 'boolean',
         'is_active' => 'boolean',
-        'thumbnail' => AsImageUrl::class,
     ];
+
+    public function getThumbnailAttribute(?string $value): ?string
+    {
+        if (! empty($value)) {
+            return $value;
+        }
+
+        try {
+            $defaultThumbnail = app(\App\Services\Cache\BaseCacheService::class)->rememberSetting('default_car_thumbnail');
+            if (! empty($defaultThumbnail)) {
+                return $defaultThumbnail;
+            }
+        } catch (\Throwable $e) {
+            // Ignore if service is unavailable
+        }
+
+        return null;
+    }
 
     public function getColorsAttribute(mixed $value): ?array
     {

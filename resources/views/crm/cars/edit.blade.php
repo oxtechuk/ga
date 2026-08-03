@@ -295,8 +295,12 @@
                                 <div class="d-flex align-items-center gap-3 mb-2 p-2 rounded-3" style="background:#F8F9FC;border:1px solid var(--crm-border);">
                                     <img src="{{ asset('storage/'.$car->thumbnail) }}" class="car-img-preview" id="thumbPreview">
                                     <div>
-                                        <div class="fw-bold" style="font-size:12px;">{{ __('الصورة الحالية') }}</div>
-                                        <small class="text-muted">{{ __('ارفع صورة جديدة للاستبدال') }}</small>
+                                        @if($car->getRawOriginal('thumbnail'))
+                                            <div class="fw-bold text-dark" style="font-size:12px;">{{ __('الصورة الحالية (صورة مخصصة)') }}</div>
+                                        @else
+                                            <div class="fw-bold text-primary" style="font-size:12px;">{{ __('الصورة الحالية (صورة افتراضية من الإعدادات)') }}</div>
+                                        @endif
+                                        <small class="text-muted">{{ __('ارفع صورة جديدة لاستبدال الصورة الحالية') }}</small>
                                     </div>
                                 </div>
                                 @endif

@@ -228,6 +228,40 @@
                                             </div>
                                         </div>
                                     </div>
+                                <div class="col-12 mt-4">
+                                    <div class="card border-0 shadow-sm rounded-4">
+                                        <div class="card-header bg-transparent border-0 pt-4 px-4">
+                                            <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-car-front me-2 text-danger"></i>{{ __('الصورة الافتراضية للسيارات (Default Car Thumbnail)') }}</h6>
+                                        </div>
+                                        <div class="card-body p-4 pt-2">
+                                            <div class="row align-items-center">
+                                                <div class="col-md-7">
+                                                    <label class="form-label fw-bold small text-muted d-block mb-1">{{ __('الصورة المصغرة الافتراضية للسيارات') }}</label>
+                                                    <p class="text-muted small mb-3">{{ __('تظهر هذه الصورة تلقائياً لأي سيارة في المعرض، البحث، والمقارنة إذا لم يتم رفع صورة مخصصة لها.') }}</p>
+                                                    <input type="hidden" name="delete_default_car_thumbnail" id="delete_default_car_thumbnail" value="0">
+                                                    <input type="file" name="default_car_thumbnail" accept="image/*" class="form-control bg-light border-0 shadow-none">
+                                                </div>
+                                                <div class="col-md-5 text-center mt-3 mt-md-0">
+                                                    <div class="p-3 bg-light rounded-4 border border-dashed d-inline-block position-relative w-100" style="min-height: 120px; max-width: 280px;">
+                                                        @if(isset($settings['default_car_thumbnail']) && !empty($settings['default_car_thumbnail']))
+                                                            <div class="position-relative d-inline-block w-100">
+                                                                <img src="{{ asset('storage/' . $settings['default_car_thumbnail']) }}" alt="Default Car Thumbnail" class="img-fluid rounded-3" style="max-height: 100px; object-fit: cover;">
+                                                                <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1 rounded-circle p-0" style="width:26px; height:26px; line-height:26px;"
+                                                                    onclick="if(confirm('{{ __('هل تريد حذف الصورة الافتراضية؟') }}')) { document.getElementById('delete_default_car_thumbnail').value='1'; this.closest('.position-relative').style.display='none'; }" title="{{ __('حذف') }}">
+                                                                    <i class="bi bi-trash fs-6"></i>
+                                                                </button>
+                                                            </div>
+                                                        @else
+                                                            <div class="text-muted opacity-50 py-3">
+                                                                <i class="bi bi-car-front-fill fs-1 d-block mb-1"></i>
+                                                                <span class="small">{{ __('لم يتم رفع صورة افتراضية بعد') }}</span>
+                                                            </div>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                                 <div class="col-12 mt-4">
                                     <div class="card border-0 shadow-sm rounded-4">
