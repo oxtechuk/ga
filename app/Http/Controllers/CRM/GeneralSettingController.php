@@ -42,6 +42,11 @@ class GeneralSettingController extends Controller
 
     public function update(Request $request)
     {
+        $request->validate([
+            'portfolio_pdf_ar' => 'nullable|file|mimes:pdf|max:40960',
+            'portfolio_pdf_en' => 'nullable|file|mimes:pdf|max:40960',
+        ]);
+
         // Whitelist of settings to update
         $keys = [
             'site_name', 'footer_text', 'contact_email', 'contact_phone',

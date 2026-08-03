@@ -91,8 +91,20 @@ class CustomerDashboardController extends Controller
 
         $booking->load('car.brand');
 
-        $pdf = Pdf::loadView('store.booking.invoice', compact('booking'))
-            ->setPaper('a4', 'portrait')
+        $pdf = null;
+        if (class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
+            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('store.booking.invoice', compact('booking'));
+        } elseif (class_exists(\Barryvdh\DomPDF\Facade\PDF::class)) {
+            $pdf = \Barryvdh\DomPDF\Facade\PDF::loadView('store.booking.invoice', compact('booking'));
+        } elseif (app()->bound('dompdf.wrapper')) {
+            $pdf = app('dompdf.wrapper')->loadView('store.booking.invoice', compact('booking'));
+        }
+
+        if (!$pdf) {
+            abort(500, __('حزمة إنشاء PDF غير مثبتة على السيرفر'));
+        }
+
+        $pdf->setPaper('a4', 'portrait')
             ->setOptions([
                 'isHtml5ParserEnabled' => true,
                 'isRemoteEnabled'      => false,

@@ -12,33 +12,47 @@ class CarPdfService
      * Generate a specification sheet PDF for a car and save it to storage.
      *
      * @param Car $car
-     * @return string The relative path of the saved PDF file.
+     * @return string|null The relative path of the saved PDF file or null on failure.
      */
-    public function generateAndSave(Car $car): string
+    public function generateAndSave(Car $car): ?string
     {
         $filePath = "cars/specs/car-{$car->id}-spec.pdf";
 
-        // Ensure directories exist
-        if (!Storage::disk('public')->exists('cars/specs')) {
-            Storage::disk('public')->makeDirectory('cars/specs');
+        try {
+            // Resolve DomPDF safely regardless of server package casing or facade availability
+            $pdf = null;
+            if (class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
+                $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('store.cars.pdf_report', ['car' => $car, 'pdfService' => $this]);
+            } elseif (class_exists(\Barryvdh\DomPDF\Facade\PDF::class)) {
+                $pdf = \Barryvdh\DomPDF\Facade\PDF::loadView('store.cars.pdf_report', ['car' => $car, 'pdfService' => $this]);
+            } elseif (app()->bound('dompdf.wrapper')) {
+                $pdf = app('dompdf.wrapper')->loadView('store.cars.pdf_report', ['car' => $car, 'pdfService' => $this]);
+            }
+
+            if (!$pdf) {
+                \Illuminate\Support\Facades\Log::warning("DomPDF package not found on server for car ID {$car->id}");
+                return null;
+            }
+
+            $pdf->setPaper('a4', 'portrait')->setOption('isRemoteEnabled', true);
+
+            // Ensure directories exist
+            if (!Storage::disk('public')->exists('cars/specs')) {
+                Storage::disk('public')->makeDirectory('cars/specs');
+            }
+
+            // Load necessary relations
+            $car->load(['brand', 'category', 'specifications', 'features_list', 'images']);
+
+            // Save file content
+            $pdfContent = $pdf->output();
+            Storage::disk('public')->put($filePath, $pdfContent);
+
+            return $filePath;
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error("Car PDF generation skipped: " . $e->getMessage());
+            return null;
         }
-
-        // Load necessary relations
-        $car->load(['brand', 'category', 'specifications', 'features_list', 'images']);
-
-        // Render the view to PDF and pass the service helper
-        $pdf = Pdf::loadView('store.cars.pdf_report', [
-            'car' => $car,
-            'pdfService' => $this
-        ])
-        ->setPaper('a4', 'portrait')
-        ->setOption('isRemoteEnabled', true);
-
-        // Save file content
-        $pdfContent = $pdf->output();
-        Storage::disk('public')->put($filePath, $pdfContent);
-
-        return $filePath;
     }
 
     /**

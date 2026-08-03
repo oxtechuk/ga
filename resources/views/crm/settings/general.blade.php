@@ -108,7 +108,7 @@
                                             @endif
                                             <input type="file" name="portfolio_pdf_ar" accept="application/pdf"
                                                 class="form-control bg-light border-0 shadow-none py-2">
-                                            <div class="mt-1 text-muted small">{{ __('يقبل PDF فقط — الحجم الأقصى 20MB') }}</div>
+                                            <div class="mt-1 text-muted small">{{ __('يقبل PDF فقط — الحجم الأقصى 40MB') }}</div>
                                             {{-- Fallback URL --}}
                                             <div class="mt-2">
                                                 <label class="form-label fw-bold small text-muted">{{ __('أو رابط خارجي (بديل)') }}</label>
@@ -140,7 +140,7 @@
                                             @endif
                                             <input type="file" name="portfolio_pdf_en" accept="application/pdf"
                                                 class="form-control bg-light border-0 shadow-none py-2">
-                                            <div class="mt-1 text-muted small">{{ __('Accepts PDF only — Max 20MB') }}</div>
+                                            <div class="mt-1 text-muted small">{{ __('Accepts PDF only — Max 40MB') }}</div>
                                             {{-- Fallback URL --}}
                                             <div class="mt-2">
                                                 <label class="form-label fw-bold small text-muted">{{ __('أو رابط خارجي (بديل)') }}</label>
