@@ -1,8 +1,31 @@
+@php
+    $locale = app()->getLocale();
+    $isAr = ($locale === 'ar');
+    $dir = $isAr ? 'rtl' : 'ltr';
+    $textAlign = $isAr ? 'right' : 'left';
+    $floatLogo = $isAr ? 'right' : 'left';
+    $floatName = $isAr ? 'left' : 'right';
+
+    // Helper closure to format & reshape text if Arabic
+    $fmt = function(?string $text) use ($isAr) {
+        if (empty($text)) return '';
+        return $isAr ? \App\Helpers\PdfHelper::ar($text) : $text;
+    };
+
+    // Translations helper
+    $tr = function(string $ar, string $en) use ($isAr, $fmt) {
+        return $isAr ? $fmt($ar) : $en;
+    };
+
+    $carNameTrans = method_exists($car, 'getTranslation') ? ($car->getTranslation('name', $locale, false) ?: $car->name) : $car->name;
+    $brandNameTrans = $car->brand ? (method_exists($car->brand, 'getTranslation') ? ($car->brand->getTranslation('name', $locale, false) ?: $car->brand->name) : $car->brand->name) : '';
+    $catNameTrans = $car->category ? (method_exists($car->category, 'getTranslation') ? ($car->category->getTranslation('name', $locale, false) ?: $car->category->name) : $car->category->name) : '';
+@endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ $locale }}" dir="{{ $dir }}">
 <head>
     <meta charset="UTF-8">
-    <title>{{ $car->name }} - Specs Report</title>
+    <title>{{ $carNameTrans }} - Specs Report</title>
     <style>
         @page {
             margin: 0px;
@@ -14,6 +37,8 @@
             margin: 0px;
             padding: 0px;
             background-color: #ffffff;
+            direction: {{ $dir }};
+            text-align: {{ $textAlign }};
         }
         .page {
             position: relative;
@@ -35,7 +60,7 @@
             border-bottom: 4px solid #ED1C24;
         }
         .header-logo {
-            float: left;
+            float: {{ $floatLogo }};
             font-size: 20px;
             font-weight: bold;
             letter-spacing: 1px;
@@ -45,7 +70,7 @@
             color: #ED1C24;
         }
         .header-car-name {
-            float: right;
+            float: {{ $floatName }};
             font-size: 14px;
             font-weight: bold;
             margin-top: 4px;
@@ -108,10 +133,11 @@
             font-weight: bold;
             color: #475569;
             width: 35%;
+            text-align: {{ $textAlign }};
         }
         .specs-value {
             color: #0f172a;
-            text-align: right;
+            text-align: {{ $isAr ? 'left' : 'right' }};
             font-weight: 500;
         }
         .specs-table tr:nth-child(even) {
@@ -127,7 +153,8 @@
             font-weight: bold;
             margin-top: 10px;
             margin-bottom: 20px;
-            border-left: 4px solid #ED1C24;
+            border-{{ $isAr ? 'right' : 'left' }}: 4px solid #ED1C24;
+            text-align: {{ $textAlign }};
         }
 
         /* Features Table */
@@ -141,11 +168,12 @@
             color: #334155;
             width: 25%;
             vertical-align: middle;
+            text-align: {{ $textAlign }};
         }
         .feature-bullet {
             color: #ED1C24;
             font-weight: bold;
-            margin-right: 5px;
+            margin-{{ $isAr ? 'left' : 'right' }}: 5px;
         }
 
         /* Premium Gallery Layout: 2 Stacked Images Per Page */
@@ -178,13 +206,13 @@
     <div class="page">
         <div class="header-banner">
             <div class="header-logo">GR <span>MOTORS</span></div>
-            <div class="header-car-name">{{ $car->name }} {{ $car->year }}</div>
+            <div class="header-car-name">{{ $fmt($carNameTrans) }} {{ $car->year }}</div>
             <div class="clear"></div>
         </div>
         
         <div class="content">
             <div class="title-box">
-                <h1>{{ $car->name }} {{ $car->year }}</h1>
+                <h1>{{ $fmt($carNameTrans) }} {{ $car->year }}</h1>
             </div>
             
             @php
@@ -198,43 +226,43 @@
 
             <table class="specs-table">
                 <tr>
-                    <td class="specs-label">Make</td>
-                    <td class="specs-value">{{ $car->brand ? $car->brand->name : 'N/A' }}</td>
+                    <td class="specs-label">{{ $tr('الماركة', 'Make') }}</td>
+                    <td class="specs-value">{{ $brandNameTrans ? $fmt($brandNameTrans) : ($isAr ? 'غير محدد' : 'N/A') }}</td>
                 </tr>
                 <tr>
-                    <td class="specs-label">Model</td>
-                    <td class="specs-value">{{ $car->model }}</td>
+                    <td class="specs-label">{{ $tr('الموديل', 'Model') }}</td>
+                    <td class="specs-value">{{ $fmt($car->model) }}</td>
                 </tr>
                 <tr>
-                    <td class="specs-label">Year</td>
+                    <td class="specs-label">{{ $tr('سنة الصنع', 'Year') }}</td>
                     <td class="specs-value">{{ $car->year }}</td>
                 </tr>
                 <tr>
-                    <td class="specs-label">Body Type</td>
-                    <td class="specs-value">{{ $car->category ? $car->category->name : 'N/A' }}</td>
+                    <td class="specs-label">{{ $tr('نوع الهيكل', 'Body Type') }}</td>
+                    <td class="specs-value">{{ $catNameTrans ? $fmt($catNameTrans) : ($isAr ? 'غير محدد' : 'N/A') }}</td>
                 </tr>
-                @if(isset($car->specs['fuel']))
+                @if(isset($car->specs['fuel']) && !empty($car->specs['fuel']))
                 <tr>
-                    <td class="specs-label">Fuel Type</td>
-                    <td class="specs-value">{{ $car->specs['fuel'] }}</td>
-                </tr>
-                @endif
-                @if(isset($car->specs['gearbox']))
-                <tr>
-                    <td class="specs-label">Transmission</td>
-                    <td class="specs-value">{{ $car->specs['gearbox'] }}</td>
+                    <td class="specs-label">{{ $tr('نوع الوقود', 'Fuel Type') }}</td>
+                    <td class="specs-value">{{ $fmt($car->specs['fuel']) }}</td>
                 </tr>
                 @endif
-                @if(isset($car->specs['hp']))
+                @if(isset($car->specs['gearbox']) && !empty($car->specs['gearbox']))
                 <tr>
-                    <td class="specs-label">Engine Power</td>
-                    <td class="specs-value">{{ $car->specs['hp'] }} HP</td>
+                    <td class="specs-label">{{ $tr('ناقل الحركة', 'Transmission') }}</td>
+                    <td class="specs-value">{{ $fmt($car->specs['gearbox']) }}</td>
                 </tr>
                 @endif
-                @if(isset($car->specs['seats']))
+                @if(isset($car->specs['hp']) && !empty($car->specs['hp']))
                 <tr>
-                    <td class="specs-label">Seats</td>
-                    <td class="specs-value">{{ $car->specs['seats'] }} Seats</td>
+                    <td class="specs-label">{{ $tr('قوة المحرك', 'Engine Power') }}</td>
+                    <td class="specs-value">{{ $fmt($car->specs['hp'] . ($isAr ? ' حصان' : ' HP')) }}</td>
+                </tr>
+                @endif
+                @if(isset($car->specs['seats']) && !empty($car->specs['seats']))
+                <tr>
+                    <td class="specs-label">{{ $tr('عدد المقاعد', 'Seats') }}</td>
+                    <td class="specs-value">{{ $fmt($car->specs['seats'] . ($isAr ? ' مقاعد' : ' Seats')) }}</td>
                 </tr>
                 @endif
             </table>
@@ -246,22 +274,24 @@
     <div class="page">
         <div class="header-banner">
             <div class="header-logo">GR <span>MOTORS</span></div>
-            <div class="header-car-name">{{ $car->name }} {{ $car->year }}</div>
+            <div class="header-car-name">{{ $fmt($carNameTrans) }} {{ $car->year }}</div>
             <div class="clear"></div>
         </div>
         
         <div class="content">
-            <div class="section-title">Features & Specifications</div>
+            <div class="section-title">{{ $tr('المواصفات والمميزات', 'Features & Specifications') }}</div>
             
             <table class="features-table">
-                {{-- Merge Specifications and Features List into one list --}}
+                {{-- Merge Specifications and Features List into one list with locale translation and reshaping --}}
                 @php
                     $allFeatures = collect();
                     foreach($car->specifications as $spec) {
-                        $allFeatures->push($spec->name);
+                        $specName = method_exists($spec, 'getTranslation') ? ($spec->getTranslation('name', $locale, false) ?: $spec->name) : $spec->name;
+                        $allFeatures->push($fmt($specName));
                     }
                     foreach($car->features_list as $feat) {
-                        $allFeatures->push($feat->name);
+                        $featName = method_exists($feat, 'getTranslation') ? ($feat->getTranslation('name', $locale, false) ?: $feat->name) : $feat->name;
+                        $allFeatures->push($fmt($featName));
                     }
                     $chunks = $allFeatures->chunk(4);
                 @endphp
@@ -295,12 +325,11 @@
             <div class="page">
                 <div class="header-banner">
                     <div class="header-logo">GR <span>MOTORS</span></div>
-                    <div class="header-car-name">{{ $car->name }} {{ $car->year }}</div>
+                    <div class="header-car-name">{{ $fmt($carNameTrans) }} {{ $car->year }}</div>
                     <div class="clear"></div>
                 </div>
                 
                 <div class="content" style="padding: 20px 40px 10px;">
-                    
                     <div class="pdf-gallery-vertical">
                         @foreach($chunk as $img)
                             @php
@@ -324,12 +353,11 @@
             <div class="page">
                 <div class="header-banner">
                     <div class="header-logo">GR <span>MOTORS</span></div>
-                    <div class="header-car-name">{{ $car->name }} {{ $car->year }}</div>
+                    <div class="header-car-name">{{ $fmt($carNameTrans) }} {{ $car->year }}</div>
                     <div class="clear"></div>
                 </div>
                 
                 <div class="content" style="padding: 20px 40px 10px;">
-                    
                     <div class="pdf-gallery-vertical">
                         @foreach($chunk as $img)
                             @php

@@ -89,6 +89,37 @@ class CarController extends Controller
         return view('store.cars.show', compact('car', 'related'));
     }
 
+    public function downloadPdf($id)
+    {
+        $car = Car::with(['brand', 'category', 'specifications', 'features_list', 'images'])->findOrFail($id);
+
+        // If custom spec_file is uploaded in CRM, serve it
+        if ($car->spec_file && \Storage::disk('public')->exists($car->spec_file)) {
+            return response()->download(storage_path('app/public/' . $car->spec_file));
+        }
+
+        $pdfService = app(\App\Services\CarPdfService::class);
+
+        $pdf = null;
+        if (class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
+            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('store.cars.pdf_report', ['car' => $car, 'pdfService' => $pdfService]);
+        } elseif (class_exists(\Barryvdh\DomPDF\Facade\PDF::class)) {
+            $pdf = \Barryvdh\DomPDF\Facade\PDF::loadView('store.cars.pdf_report', ['car' => $car, 'pdfService' => $pdfService]);
+        } elseif (app()->bound('dompdf.wrapper')) {
+            $pdf = app('dompdf.wrapper')->loadView('store.cars.pdf_report', ['car' => $car, 'pdfService' => $pdfService]);
+        }
+
+        if (!$pdf) {
+            abort(500, __('حزمة إنشاء PDF غير مثبتة على السيرفر'));
+        }
+
+        $pdf->setPaper('a4', 'portrait')->setOption('isRemoteEnabled', true);
+
+        $filename = \Illuminate\Support\Str::slug($car->name) . '-specs.pdf';
+
+        return $pdf->download($filename);
+    }
+
     public function comingSoonShowroom()
     {
         $hero = [

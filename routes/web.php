@@ -34,6 +34,7 @@ Route::middleware(\App\Http\Middleware\ComingSoonMiddleware::class)->group(funct
     // السيارات
     Route::get('/cars', [StoreCarController::class, 'index'])->name('store.cars.index');
     Route::get('/coming-soon-cars', [StoreCarController::class, 'comingSoonShowroom'])->name('store.cars.coming-soon');
+    Route::get('/cars/{id}/pdf', [StoreCarController::class, 'downloadPdf'])->name('store.cars.pdf');
     Route::get('/cars/{slug}', [StoreCarController::class, 'show'])->name('store.cars.show');
 
     // الحجز
