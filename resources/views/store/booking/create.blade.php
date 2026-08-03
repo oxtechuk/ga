@@ -298,6 +298,29 @@
                 <p class="bk-form__section-subtitle">{{ __('لنتمكن من التواصل معك') }}</p>
               </div>
             </div>
+
+            @auth('web')
+              <div class="mb-4 p-3 rounded-3 border" style="background: #eef2ff; border-color: #c7d2fe !important;">
+                <div class="d-flex align-items-center gap-2">
+                  <i class="bi bi-person-check-fill text-primary fs-5"></i>
+                  <div>
+                    <strong class="text-dark">{{ __('مرحباً :name', ['name' => auth('web')->user()->name]) }}</strong>
+                    <p class="mb-0 text-muted small">{{ __('تم ملء بيانات التواصل تلقائياً من حسابك المسجل لدينا.') }}</p>
+                  </div>
+                </div>
+              </div>
+            @else
+              <div class="mb-4 p-3 rounded-3 border" style="background: #f8fafc; border-color: #e2e8f0 !important;">
+                <div class="d-flex align-items-center gap-2">
+                  <i class="bi bi-person-plus-fill text-danger fs-5"></i>
+                  <div>
+                    <strong class="text-dark">{{ __('عميل جديد؟') }}</strong>
+                    <p class="mb-0 text-muted small">{{ __('عند تقديم الطلب، سيتم إنشاء حساب لك تلقائياً بموبايلك لتمكينك من متابعة حالته وتحميل الفاتورة.') }}</p>
+                  </div>
+                </div>
+              </div>
+            @endauth
+
             <div class="bk-form__fields">
               <div class="bk-form__group">
                 <label class="bk-form__label" for="client_name">
@@ -311,7 +334,7 @@
                     id="client_name"
                     class="bk-form__input {{ $errors->has('client_name') ? 'bk-form__input--error' : '' }}"
                     placeholder="{{ __('أدخل اسمك الثلاثي') }}"
-                    value="{{ old('client_name') }}"
+                    value="{{ old('client_name', auth('web')->user()?->name) }}"
                     required
                     autocomplete="name"
                   >
@@ -333,7 +356,7 @@
                     id="client_phone"
                     class="bk-form__input {{ $errors->has('client_phone') ? 'bk-form__input--error' : '' }}"
                     placeholder="05XXXXXXXX"
-                    value="{{ old('client_phone') }}"
+                    value="{{ old('client_phone', auth('web')->user()?->phone) }}"
                     required
                     dir="ltr"
                     autocomplete="tel"
@@ -357,7 +380,7 @@
                     id="client_email"
                     class="bk-form__input {{ $errors->has('client_email') ? 'bk-form__input--error' : '' }}"
                     placeholder="example@email.com"
-                    value="{{ old('client_email') }}"
+                    value="{{ old('client_email', auth('web')->user()?->email) }}"
                     dir="ltr"
                     autocomplete="email"
                   >

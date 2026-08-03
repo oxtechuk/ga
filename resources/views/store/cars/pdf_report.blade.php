@@ -148,22 +148,23 @@
             margin-right: 5px;
         }
 
-        /* Gallery Table */
-        .gallery-table {
+        /* Premium Gallery Layout: 2 Stacked Images Per Page */
+        .pdf-gallery-vertical {
             width: 100%;
-            border-collapse: collapse;
+            margin-top: 10px;
         }
-        .gallery-table td {
-            padding: 8px;
-            width: 50%;
-            vertical-align: top;
-        }
-        .gallery-image {
-            width: 100%;
-            height: 220px;
-            object-fit: cover;
-            border-radius: 6px;
+        .gallery-vertical-item {
+            text-align: center;
+            margin-bottom: 20px;
+            height: 380px;
+            overflow: hidden;
+            border-radius: 8px;
             border: 1px solid #e2e8f0;
+        }
+        .gallery-vertical-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
         
         .clear {
@@ -280,41 +281,70 @@
     </div>
     @endif
 
-    <!-- PAGE 3: Gallery -->
-    @if($car->images->count() > 0)
-    <div class="page">
-        <div class="header-banner">
-            <div class="header-logo">GR <span>MOTORS</span></div>
-            <div class="header-car-name">{{ $car->name }} {{ $car->year }}</div>
-            <div class="clear"></div>
-        </div>
-        
-        <div class="content">
-            <div class="section-title">Photo Gallery</div>
-            
-            <table class="gallery-table">
-                @foreach($car->images->chunk(2) as $chunk)
-                    <tr>
+    <!-- GALLERY PAGES -->
+    @php
+        $exteriorImages = $car->images->filter(function($img) {
+            return $img->type !== 'interior';
+        });
+        $interiorImages = $car->images->where('type', 'interior');
+    @endphp
+
+    {{-- 1. Exterior Images (2 per page) --}}
+    @if($exteriorImages->count() > 0)
+        @foreach($exteriorImages->chunk(2) as $index => $chunk)
+            <div class="page">
+                <div class="header-banner">
+                    <div class="header-logo">GR <span>MOTORS</span></div>
+                    <div class="header-car-name">{{ $car->name }} {{ $car->year }}</div>
+                    <div class="clear"></div>
+                </div>
+                
+                <div class="content" style="padding: 20px 40px 10px;">
+                    
+                    <div class="pdf-gallery-vertical">
                         @foreach($chunk as $img)
                             @php
                                 $imgAbsolute = $pdfService->getCleanImagePath((string)$img->image_path);
                             @endphp
                             @if($imgAbsolute)
-                                <td>
-                                    <img src="{{ $imgAbsolute }}" class="gallery-image" alt="Gallery Image" />
-                                </td>
-                            @else
-                                <td></td>
+                                <div class="gallery-vertical-item">
+                                    <img src="{{ $imgAbsolute }}" class="gallery-vertical-img" alt="Exterior Image" />
+                                </div>
                             @endif
                         @endforeach
-                        @for($i = $chunk->count(); $i < 2; $i++)
-                            <td></td>
-                        @endfor
-                    </tr>
-                @endforeach
-            </table>
-        </div>
-    </div>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    @endif
+
+    {{-- 2. Interior Images (2 per page) --}}
+    @if($interiorImages->count() > 0)
+        @foreach($interiorImages->chunk(2) as $index => $chunk)
+            <div class="page">
+                <div class="header-banner">
+                    <div class="header-logo">GR <span>MOTORS</span></div>
+                    <div class="header-car-name">{{ $car->name }} {{ $car->year }}</div>
+                    <div class="clear"></div>
+                </div>
+                
+                <div class="content" style="padding: 20px 40px 10px;">
+                    
+                    <div class="pdf-gallery-vertical">
+                        @foreach($chunk as $img)
+                            @php
+                                $imgAbsolute = $pdfService->getCleanImagePath((string)$img->image_path);
+                            @endphp
+                            @if($imgAbsolute)
+                                <div class="gallery-vertical-item">
+                                    <img src="{{ $imgAbsolute }}" class="gallery-vertical-img" alt="Interior Image" />
+                                </div>
+                            @endif
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        @endforeach
     @endif
 
 </body>

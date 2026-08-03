@@ -84,6 +84,70 @@
                                             <label class="form-label fw-bold small text-muted">{{ __('اسم الموقع (بالإنجليزية)') }}</label>
                                             <input type="text" name="site_name[en]" class="form-control bg-light border-0 shadow-none py-2" value="{{ $settings['site_name']['en'] ?? '' }}" placeholder="e.g.: GR Motors">
                                         </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold small text-muted">
+                                                <i class="bi bi-file-earmark-pdf text-danger me-1"></i>
+                                                {{ __('البرتفوليو (بالعربية) — PDF') }}
+                                            </label>
+                                            @php
+                                                $pdfArPath = $settings['portfolio_pdf_ar'] ?? null;
+                                                $pdfArUrl  = $pdfArPath ? Storage::disk('public')->url($pdfArPath) : null;
+                                            @endphp
+                                            @if($pdfArUrl)
+                                            <div class="d-flex align-items-center gap-2 mb-2 p-2 rounded-3 border" style="background:#f8f9fa;">
+                                                <i class="bi bi-file-earmark-pdf-fill text-danger fs-5"></i>
+                                                <a href="{{ $pdfArUrl }}" target="_blank" class="small fw-bold text-danger text-decoration-none flex-grow-1">
+                                                    عرض الملف الحالي
+                                                </a>
+                                                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2"
+                                                    onclick="if(confirm('هل تريد حذف البرتفوليو العربي؟')) { document.getElementById('delete_portfolio_pdf_ar').value='1'; this.closest('.d-flex').style.display='none'; }">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                                <input type="hidden" name="delete_portfolio_pdf_ar" id="delete_portfolio_pdf_ar" value="0">
+                                            </div>
+                                            @endif
+                                            <input type="file" name="portfolio_pdf_ar" accept="application/pdf"
+                                                class="form-control bg-light border-0 shadow-none py-2">
+                                            <div class="mt-1 text-muted small">{{ __('يقبل PDF فقط — الحجم الأقصى 20MB') }}</div>
+                                            {{-- Fallback URL --}}
+                                            <div class="mt-2">
+                                                <label class="form-label fw-bold small text-muted">{{ __('أو رابط خارجي (بديل)') }}</label>
+                                                <input type="url" name="portfolio_link_ar" class="form-control bg-light border-0 shadow-none py-2"
+                                                    value="{{ $settings['portfolio_link_ar'] ?? '' }}" placeholder="https://example.com/ar-portfolio">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold small text-muted">
+                                                <i class="bi bi-file-earmark-pdf text-danger me-1"></i>
+                                                {{ __('البرتفوليو (بالإنجليزية) — PDF') }}
+                                            </label>
+                                            @php
+                                                $pdfEnPath = $settings['portfolio_pdf_en'] ?? null;
+                                                $pdfEnUrl  = $pdfEnPath ? Storage::disk('public')->url($pdfEnPath) : null;
+                                            @endphp
+                                            @if($pdfEnUrl)
+                                            <div class="d-flex align-items-center gap-2 mb-2 p-2 rounded-3 border" style="background:#f8f9fa;">
+                                                <i class="bi bi-file-earmark-pdf-fill text-danger fs-5"></i>
+                                                <a href="{{ $pdfEnUrl }}" target="_blank" class="small fw-bold text-danger text-decoration-none flex-grow-1">
+                                                    View Current File
+                                                </a>
+                                                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2"
+                                                    onclick="if(confirm('Delete English portfolio?')) { document.getElementById('delete_portfolio_pdf_en').value='1'; this.closest('.d-flex').style.display='none'; }">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                                <input type="hidden" name="delete_portfolio_pdf_en" id="delete_portfolio_pdf_en" value="0">
+                                            </div>
+                                            @endif
+                                            <input type="file" name="portfolio_pdf_en" accept="application/pdf"
+                                                class="form-control bg-light border-0 shadow-none py-2">
+                                            <div class="mt-1 text-muted small">{{ __('Accepts PDF only — Max 20MB') }}</div>
+                                            {{-- Fallback URL --}}
+                                            <div class="mt-2">
+                                                <label class="form-label fw-bold small text-muted">{{ __('أو رابط خارجي (بديل)') }}</label>
+                                                <input type="url" name="portfolio_link_en" class="form-control bg-light border-0 shadow-none py-2"
+                                                    value="{{ $settings['portfolio_link_en'] ?? '' }}" placeholder="https://example.com/en-portfolio">
+                                            </div>
+                                        </div>
                                         <div class="col-md-12">
                                             <label class="form-label fw-bold small text-muted">{{ __('نص التذييل (Footer Text)') }}</label>
                                             <textarea name="footer_text" class="form-control bg-light border-0 shadow-none" rows="4" placeholder="{{ __('اكتب النص الذي يظهر في أسفل جميع الصفحات...') }}">{{ $settings['footer_text'] ?? '' }}</textarea>
@@ -359,7 +423,7 @@
                                     </button>
                                 </div>
                                 <div class="card-body p-4 pt-2">
-                                    <p class="text-muted small mb-4">{{ __('قم بإدارة الشرائح الإعلانية التي تظهر في الواجهة الرئيسية للموقع. يفضل استخدام صور عالية الجودة بأبعاد عرضية (مثل 1920x1080).') }}</p>
+                                    <p class="text-muted small mb-4">{{ __('قم بإدارة الشرائح الإعلانية التي تظهر في الواجهة الرئيسية للموقع. يفضل استخدام صور أو فيديوهات عالية الجودة بأبعاد عرضية (مثل 1920x1080).') }}</p>
 
                                     <div id="hero-slides-container" class="d-flex flex-column gap-4">
                                         @php
@@ -378,33 +442,60 @@
                                                         <i class="bi bi-trash-fill"></i>
                                                     </button>
                                                 </div>
-                                                <div class="row g-3">
-                                                    <div class="col-md-4">
-                                                        <label class="form-label fw-bold small text-muted">{{ __('صورة الشريحة') }}</label>
-                                                        <input type="hidden" name="hero_slides[{{ $idx }}][image_path]" value="{{ $slide['image'] ?? '' }}">
-                                                        @if(isset($slide['image']))
-                                                        <div class="mb-2 rounded-3 overflow-hidden border" style="height:120px;">
-                                                            <img src="{{ asset('storage/' . $slide['image']) }}" class="w-100 h-100" style="object-fit:cover;">
-                                                        </div>
-                                                        @endif
-                                                        <input type="file" name="hero_slides[{{ $idx }}][image]" class="form-control bg-light border-0 shadow-none text-sm" accept="image/*">
-                                                    </div>
-                                                    <div class="col-md-8">
-                                                        <div class="row g-3">
-                                                            <div class="col-12">
-                                                                <label class="form-label fw-bold small text-muted">{{ __('رابط الشريحة (URL)') }}</label>
-                                                                <div class="input-group">
-                                                                    <span class="input-group-text bg-light border-0"><i class="bi bi-link-45deg"></i></span>
-                                                                    <input type="url" name="hero_slides[{{ $idx }}][link]" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" value="{{ $slide['link'] ?? '' }}" placeholder="https://...">
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-12">
-                                                                <label class="form-label fw-bold small text-muted">{{ __('نص الزر') }}</label>
-                                                                <input type="text" name="hero_slides[{{ $idx }}][button_text]" class="form-control bg-light border-0 shadow-none py-2" value="{{ $slide['button_text'] ?? __('اكتشف السيارات') }}" placeholder="{{ __('مثال: اكتشف العروض') }}">
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
+                                                 <div class="row g-3">
+                                                     <div class="col-md-4">
+                                                         <label class="form-label fw-bold small text-muted">{{ __('صورة أو فيديو الشريحة') }}</label>
+                                                         <input type="hidden" name="hero_slides[{{ $idx }}][image_path]" value="{{ $slide['image'] ?? '' }}">
+                                                         @if(!empty($slide['youtube_link']))
+                                                             @php
+                                                                 preg_match('%(?:youtube(?:-nocookie)?\.com/(?:[^/]+/.+/|(?:v|e(?:mbed)?)/|.*[?&]v=)|youtu\.be/)([^"&?/ ]{11})%i', $slide['youtube_link'], $ytMatch);
+                                                                 $ytId = $ytMatch[1] ?? null;
+                                                             @endphp
+                                                             @if($ytId)
+                                                                 <div class="mb-2 rounded-3 overflow-hidden border bg-dark d-flex align-items-center justify-content-center" style="height:120px;">
+                                                                     <iframe src="https://www.youtube.com/embed/{{ $ytId }}?mute=1" class="w-100 h-100" style="border:0; pointer-events: none;" allow="autoplay"></iframe>
+                                                                 </div>
+                                                             @else
+                                                                 <div class="mb-2 rounded-3 overflow-hidden border bg-danger text-white d-flex align-items-center justify-content-center text-center p-2" style="height:120px; font-size: 11px;">
+                                                                     {{ __('رابط يوتيوب غير صالح') }}
+                                                                 </div>
+                                                             @endif
+                                                         @elseif(isset($slide['image']))
+                                                             <div class="mb-2 rounded-3 overflow-hidden border bg-dark d-flex align-items-center justify-content-center" style="height:120px;">
+                                                                 @if(in_array(strtolower(pathinfo($slide['image'], PATHINFO_EXTENSION)), ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv']))
+                                                                     <video class="w-100 h-100" style="object-fit:cover;" muted playsinline controls>
+                                                                         <source src="{{ asset('storage/' . $slide['image']) }}" type="video/{{ strtolower(pathinfo($slide['image'], PATHINFO_EXTENSION)) == 'mov' ? 'mp4' : strtolower(pathinfo($slide['image'], PATHINFO_EXTENSION)) }}">
+                                                                     </video>
+                                                                 @else
+                                                                     <img src="{{ asset('storage/' . $slide['image']) }}" class="w-100 h-100" style="object-fit:cover;">
+                                                                 @endif
+                                                             </div>
+                                                         @endif
+                                                         <input type="file" name="hero_slides[{{ $idx }}][image]" class="form-control bg-light border-0 shadow-none text-sm" accept="image/*,video/*">
+                                                     </div>
+                                                     <div class="col-md-8">
+                                                         <div class="row g-3">
+                                                             <div class="col-12">
+                                                                 <label class="form-label fw-bold small text-muted">{{ __('رابط فيديو يوتيوب (YouTube Video Link - اختياري)') }}</label>
+                                                                 <div class="input-group">
+                                                                     <span class="input-group-text bg-light border-0"><i class="bi bi-youtube text-danger"></i></span>
+                                                                     <input type="url" name="hero_slides[{{ $idx }}][youtube_link]" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" value="{{ $slide['youtube_link'] ?? '' }}" placeholder="https://www.youtube.com/watch?v=...">
+                                                                 </div>
+                                                             </div>
+                                                             <div class="col-12">
+                                                                 <label class="form-label fw-bold small text-muted">{{ __('رابط الشريحة (URL)') }}</label>
+                                                                 <div class="input-group">
+                                                                     <span class="input-group-text bg-light border-0"><i class="bi bi-link-45deg"></i></span>
+                                                                     <input type="url" name="hero_slides[{{ $idx }}][link]" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" value="{{ $slide['link'] ?? '' }}" placeholder="https://...">
+                                                                 </div>
+                                                             </div>
+                                                             <div class="col-12">
+                                                                 <label class="form-label fw-bold small text-muted">{{ __('نص الزر') }}</label>
+                                                                 <input type="text" name="hero_slides[{{ $idx }}][button_text]" class="form-control bg-light border-0 shadow-none py-2" value="{{ $slide['button_text'] ?? __('اكتشف السيارات') }}" placeholder="{{ __('مثال: اكتشف العروض') }}">
+                                                             </div>
+                                                         </div>
+                                                     </div>
+                                                 </div>
                                             </div>
                                         </div>
                                         @endforeach
@@ -722,7 +813,7 @@
                                             <p class="mb-0 small" style="opacity:0.85;">{{ __('نستخدم ملفات الكوكيز لتحسين تجربتك على موقعنا. بمواصلة التصفح، فإنك توافق على استخدامنا لها.') }}</p>
                                             <div class="d-flex gap-2 flex-shrink-0">
                                                 <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3" style="font-size:12px;">{{ __('معرفة المزيد') }}</button>
-                                                <button type="button" class="btn btn-sm rounded-pill px-3" style="background:#EE1E26;color:#fff;border:none;font-size:12px;font-weight:700;">{{ __('قبول') }}</button>
+                                                <button type="button" class="btn btn-sm rounded-pill px-3" style="background:linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);color:#fff;border:none;font-size:12px;font-weight:700;">{{ __('قبول') }}</button>
                                             </div>
                                         </div>
                                     </div>
@@ -808,7 +899,7 @@
     .upload-title { display: block; font-weight: 700; font-size: 15px; color: #1a1a1a; }
     .upload-sub   { display: block; font-size: 12px; color: #888; margin-top: 3px; }
     .upload-btn {
-        background: #EE1E26; color: #fff; border: none;
+        background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%); color: #fff; border: none;
         padding: 8px 20px; border-radius: 10px;
         font-weight: 700; font-size: 13px;
         white-space: nowrap; flex-shrink: 0;
@@ -908,11 +999,18 @@ function addHeroSlide() {
             </div>
             <div class="row g-3">
                 <div class="col-md-4">
-                    <label class="form-label fw-bold small text-muted">{{ __('صورة الشريحة') }}</label>
-                    <input type="file" name="hero_slides[${idx}][image]" class="form-control bg-light border-0 shadow-none text-sm" accept="image/*" required>
+                    <label class="form-label fw-bold small text-muted">{{ __('صورة أو فيديو الشريحة') }}</label>
+                    <input type="file" name="hero_slides[${idx}][image]" class="form-control bg-light border-0 shadow-none text-sm" accept="image/*,video/*">
                 </div>
                 <div class="col-md-8">
                     <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-bold small text-muted">{{ __('رابط فيديو يوتيوب (YouTube Video Link - اختياري)') }}</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0"><i class="bi bi-youtube text-danger"></i></span>
+                                <input type="url" name="hero_slides[${idx}][youtube_link]" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" placeholder="https://www.youtube.com/watch?v=...">
+                            </div>
+                        </div>
                         <div class="col-12">
                             <label class="form-label fw-bold small text-muted">{{ __('رابط الشريحة (URL)') }}</label>
                             <div class="input-group">

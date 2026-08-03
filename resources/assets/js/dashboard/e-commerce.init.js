@@ -3,8 +3,8 @@ GR-MOTOR BY OX TECH.UK /oxtech.uk
 File: E-Commerce init js
 */
 
-var color = "#EE1E26";
-var gradientColors = ["#EE1E26", "#64b5f6"];
+var color = "linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%)";
+var gradientColors = ["linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%)", "#64b5f6"];
 
 var salesRevenueChart = {
   series: [{
@@ -129,7 +129,7 @@ var revenueChart = {
     type: "area",
     toolbar: { show: false }
   },
-  colors: ["#EE1E26", "#28a745"],
+  colors: ["linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%)", "#28a745"],
   dataLabels: { enabled: false },
   stroke: { curve: "smooth", width: 2 },
   grid: { show: false },

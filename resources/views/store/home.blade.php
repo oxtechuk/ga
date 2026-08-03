@@ -51,6 +51,42 @@
         .hero-gradient-overlay {
             position: absolute;
             inset: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.1) 60%, rgba(0, 0, 0, 0.4) 100%);
+            z-index: 1;
+        }
+
+        .video-container-wrapper {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            overflow: hidden !important;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .video-iframe {
+            position: absolute !important;
+            top: 50% !important;
+            left: 50% !important;
+            width: 100vw !important;
+            height: 56.25vw !important; /* 16:9 ratio */
+            min-height: 100% !important;
+            min-width: 177.77vh !important; /* 16:9 ratio min-width */
+            transform: translate(-50%, -50%) !important;
+            object-fit: cover;
+            border: 0;
+        }
+
+        .video-direct {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            z-index: 0;
         }
 
         /* Hero Bottom Controls */
@@ -137,7 +173,7 @@
         .swiper-pagination-hero .swiper-pagination-bullet-active {
             width: 28px !important;
             border-radius: 100px !important;
-            background: #EE1E26 !important;
+            background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%) !important;
             box-shadow: 0 0 10px rgba(238, 30, 38, 0.6) !important;
         }
 
@@ -617,7 +653,7 @@
         }
 
         .swiper-nav-custom-brands:hover {
-            background: #EE1E26 !important;
+            background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%) !important;
             color: #ffffff !important;
             border-color: #EE1E26 !important;
             box-shadow: 0 6px 15px rgba(238, 30, 38, 0.3) !important;
@@ -658,7 +694,7 @@
         }
 
         .swiper-pagination-brands .swiper-pagination-bullet-active {
-            background: #EE1E26 !important;
+            background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%) !important;
             width: 24px !important;
             border-radius: 100px !important;
         }
@@ -681,7 +717,7 @@
         }
 
         .btn-discover-all {
-            background: #EE1E26;
+            background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
             color: #fff;
             padding: 14px 28px;
             border-radius: 12px;
@@ -738,7 +774,7 @@
         }
 
         .tab-pill.active {
-            background: #EE1E26 !important;
+            background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%) !important;
             color: #ffffff !important;
             box-shadow: 0 4px 12px rgba(238, 30, 38, 0.25) !important;
         }
@@ -764,7 +800,7 @@
                 flex-shrink: 0 !important;
             }
             .tab-pill.active {
-                background: #EE1E26 !important;
+                background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%) !important;
                 border-color: #EE1E26 !important;
             }
         }
@@ -936,7 +972,7 @@
         }
 
         .btn-see-more-premium {
-            background: #EE1E26;
+            background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
             color: #fff;
             padding: 16px 48px;
             border-radius: 20px;
@@ -967,7 +1003,7 @@
         }
 
         .swiper-pagination-bullet-custom-active {
-            background: #EE1E26 !important;
+            background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%) !important;
             width: 24px !important;
             border-radius: 100px !important;
         }
@@ -1119,9 +1155,44 @@
                 <div class="swiper-wrapper">
                     @foreach($heroSlides as $slide)
                         <div class="swiper-slide">
-                            <div class="hero-slide-bg" style="background-image: url('{{ asset('storage/' . $slide['image']) }}');">
-                                <div class="hero-gradient-overlay"></div>
-                            </div>
+                            @php
+                                $youtubeLink = $slide['youtube_link'] ?? '';
+                                $youtubeId = null;
+                                if ($youtubeLink) {
+                                    preg_match('%(?:youtube(?:-nocookie)?\.com/(?:[^/]+/.+/|(?:v|e(?:mbed)?)/|.*[?&]v=)|youtu\.be/)([^"&?/ ]{11})%i', $youtubeLink, $ytMatch);
+                                    $youtubeId = $ytMatch[1] ?? null;
+                                }
+                                
+                                $filePath = $slide['image'] ?? '';
+                                $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+                                $isVideo = in_array($ext, ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv']);
+                            @endphp
+
+                            @if($youtubeId)
+                                <div class="hero-slide-bg">
+                                    <div class="video-container-wrapper">
+                                        <iframe class="video-iframe" 
+                                                src="https://www.youtube.com/embed/{{ $youtubeId }}?autoplay=1&mute=1&loop=1&playlist={{ $youtubeId }}&controls=0&showinfo=0&rel=0&enablejsapi=1&iv_load_policy=3&origin={{ urlencode(request()->getSchemeAndHttpHost()) }}" 
+                                                frameborder="0" 
+                                                allow="autoplay; encrypted-media">
+                                        </iframe>
+                                    </div>
+                                    <div class="hero-gradient-overlay"></div>
+                                </div>
+                            @elseif($isVideo)
+                                <div class="hero-slide-bg">
+                                    <div class="video-container-wrapper">
+                                        <video autoplay loop muted playsinline class="video-direct">
+                                            <source src="{{ asset('storage/' . $filePath) }}" type="video/{{ $ext == 'mov' ? 'mp4' : $ext }}">
+                                        </video>
+                                    </div>
+                                    <div class="hero-gradient-overlay"></div>
+                                </div>
+                            @else
+                                <div class="hero-slide-bg" style="background-image: url('{{ asset('storage/' . $filePath) }}');">
+                                    <div class="hero-gradient-overlay"></div>
+                                </div>
+                            @endif
                         </div>
                     @endforeach
                 </div>
@@ -1577,7 +1648,7 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
     .cls-title {
         font-size: 34px;
         font-weight: 900;
-        color: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
+        color: #EE1E26;
         margin: 0 0 5px;
         line-height: 1.2;
     }
@@ -1930,7 +2001,7 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
         transition: all 0.3s;
     }
     .cls-see-more:hover {
-        background: #EE1E26; color: #fff;
+        background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%); color: #fff;
         transform: scale(1.04);
         box-shadow: 0 8px 24px rgba(238,30,38,0.3);
     }
@@ -2328,6 +2399,20 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
                     clickable: true,
                 },
                 on: {
+                    init: function () {
+                        // Play video/iframe in the active slide on init
+                        const activeSlide = this.slides[this.activeIndex];
+                        if (activeSlide) {
+                            const video = activeSlide.querySelector('video');
+                            if (video) {
+                                video.play().catch(e => console.log('Autoplay prevented:', e));
+                            }
+                            const iframe = activeSlide.querySelector('iframe');
+                            if (iframe) {
+                                iframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+                            }
+                        }
+                    },
                     slideChange: function () {
                         const activeIndex = this.realIndex;
                         document.querySelectorAll('.hero-cta-btn').forEach(btn => {
@@ -2336,6 +2421,32 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
                                 btn.classList.add('active');
                             }
                         });
+
+                        // Pause all videos and YouTube iframes in Swiper first
+                        this.slides.forEach(slide => {
+                            const video = slide.querySelector('video');
+                            if (video) {
+                                video.pause();
+                            }
+                            const iframe = slide.querySelector('iframe');
+                            if (iframe) {
+                                iframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+                            }
+                        });
+
+                        // Play video/iframe in the current active slide
+                        const activeSlide = this.slides[this.activeIndex];
+                        if (activeSlide) {
+                            const video = activeSlide.querySelector('video');
+                            if (video) {
+                                video.currentTime = 0;
+                                video.play().catch(e => console.log('Autoplay prevented:', e));
+                            }
+                            const iframe = activeSlide.querySelector('iframe');
+                            if (iframe) {
+                                iframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+                            }
+                        }
                     }
                 }
             });

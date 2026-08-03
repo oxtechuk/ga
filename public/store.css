@@ -14,7 +14,7 @@
   --primary-alpha: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
   --color-primary: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
   --color-white: #fff;
-  --color-red: #EE1E26;
+  --color-red: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
   --color-blue: #002B52;
   --color-bg: #f9fafb;
   --color-border: #e5e7eb;
@@ -924,7 +924,6 @@ select.form-control {
   font-size: 18px !important;
   display: flex !important;
   width: 100% !important;
-  overflow-y: auto !important;
   padding: 8px 0 !important;
 
 }
@@ -2039,7 +2038,7 @@ select.form-control {
 }
 
 .swiper-nav-custom:hover {
-  background: #EE1E26;
+  background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
   color: #fff;
   border-color: #EE1E26;
 }
@@ -2064,7 +2063,7 @@ select.form-control {
 .swiper-pagination-testimonials .swiper-pagination-bullet-custom-active {
   width: 30px;
   border-radius: 5px;
-  background: #EE1E26;
+  background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
 }
 
 
@@ -4725,7 +4724,7 @@ i.bi.bi-patch-check.fs-5 {
   top: 0;
   width: 3px;
   height: 100%;
-  background: #EE1E26;
+  background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
 }
 
 .footer-links-premium,
@@ -4759,7 +4758,7 @@ i.bi.bi-patch-check.fs-5 {
 .footer-services-premium li .dot {
   width: 6px;
   height: 6px;
-  background: #EE1E26;
+  background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
   border-radius: 50%;
 }
 
@@ -4826,7 +4825,7 @@ i.bi.bi-patch-check.fs-5 {
 }
 
 .fb-links a:hover {
-  color: #EE1E26;
+  color: #ED1C24;
 }
 
 .fb-copy {
@@ -5059,7 +5058,7 @@ i.bi.bi-patch-check.fs-5 {
   position: absolute;
   top: 15px;
   right: 15px;
-  background: #EE1E26;
+  background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
   color: #fff;
   padding: 5px 15px;
   border-radius: 10px;
@@ -5086,9 +5085,9 @@ i.bi.bi-patch-check.fs-5 {
 .live-dot {
   width: 8px;
   height: 8px;
-  background: #EE1E26;
+  background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
   border-radius: 50%;
-  box-shadow: 0 0 10px #EE1E26;
+  box-shadow: 0 0 10px linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
   animation: pulse-red 2s infinite;
 }
 

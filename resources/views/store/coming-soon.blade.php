@@ -33,7 +33,7 @@
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         :root {
-            --red: #EE1E26;
+            --red: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
             --red-dark: #a8151b;
             --font: 'Cairo', sans-serif;
         }
@@ -175,7 +175,7 @@
             width: 6px;
             height: 6px;
             border-radius: 50%;
-            background: #EE1E26;
+            background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
             animation: blink 1.5s ease-in-out infinite;
         }
         @keyframes blink {

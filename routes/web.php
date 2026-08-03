@@ -70,20 +70,29 @@ Route::middleware(\App\Http\Middleware\ComingSoonMiddleware::class)->group(funct
     // من نحن
     Route::get('/about', StoreAboutController::class)->name('store.about');
 
+    // الأسئلة الشائعة
+    Route::get('/faq', [\App\Http\Controllers\Store\FaqController::class, 'index'])->name('store.faq');
+
     // التوظيف (Careers)
     Route::get('/careers', [\App\Http\Controllers\Store\CareerController::class, 'create'])->name('store.careers.create');
     Route::post('/careers', [\App\Http\Controllers\Store\CareerController::class, 'store'])->name('store.careers.store');
 
-    // تسجيل الدخول
-    Route::get('/login', function () {
-        return redirect()->route('store.home');
-    })->name('store.auth.login');
-    Route::post('/login', function () {
-        return redirect()->route('store.home');
-    })->name('store.auth.login.post');
-    Route::get('/register', function () {
-        return redirect()->route('store.home');
-    })->name('store.auth.register');
+    // تسجيل الدخول وإنشاء حساب العملاء
+    Route::get('/login', [\App\Http\Controllers\Store\CustomerAuthController::class, 'showLoginForm'])->name('store.auth.login');
+    Route::post('/login', [\App\Http\Controllers\Store\CustomerAuthController::class, 'login'])->name('store.auth.login.post');
+    Route::get('/register', [\App\Http\Controllers\Store\CustomerAuthController::class, 'showRegisterForm'])->name('store.auth.register');
+    Route::post('/register', [\App\Http\Controllers\Store\CustomerAuthController::class, 'register'])->name('store.auth.register.post');
+    Route::post('/logout', [\App\Http\Controllers\Store\CustomerAuthController::class, 'logout'])->name('store.auth.logout');
+
+    // لوحة حسابي للعملاء
+    Route::middleware('auth:web')->prefix('my-account')->name('store.account.')->group(function () {
+        Route::get('/orders', [\App\Http\Controllers\Store\CustomerDashboardController::class, 'orders'])->name('orders');
+        Route::get('/profile', [\App\Http\Controllers\Store\CustomerDashboardController::class, 'profile'])->name('profile');
+        Route::put('/profile', [\App\Http\Controllers\Store\CustomerDashboardController::class, 'updateProfile'])->name('profile.update');
+        Route::get('/favorites', [\App\Http\Controllers\Store\CustomerDashboardController::class, 'favorites'])->name('favorites');
+        Route::post('/favorites/{car}/toggle', [\App\Http\Controllers\Store\CustomerDashboardController::class, 'toggleFavorite'])->name('favorites.toggle');
+        Route::get('/bookings/{booking}/invoice', [\App\Http\Controllers\Store\CustomerDashboardController::class, 'downloadInvoice'])->name('bookings.invoice');
+    });
 
 }); // End Coming Soon middleware group
 
@@ -115,6 +124,7 @@ use App\Http\Controllers\CRM\SearchController;
 use App\Http\Controllers\CRM\SpecificationController;
 use App\Http\Controllers\CRM\TaskController;
 use App\Http\Controllers\CRM\TestimonialController;
+use App\Http\Controllers\CRM\FaqController;
 use App\Http\Controllers\CRM\TrackingController;
 
 // Unique Secure Login
@@ -276,11 +286,17 @@ Route::prefix('crm')->name('crm.')->middleware(['auth:employee', 'guard.employee
         Route::middleware('permission:manage-settings-integrations')->group(function () {
             Route::get('integrations', [GeneralSettingController::class, 'integrations'])->name('integrations');
             Route::post('integrations/hyperpay/test', [GeneralSettingController::class, 'testHyperPayConnection'])->name('hyperpay.test');
+            Route::post('integrations/email/test', [GeneralSettingController::class, 'testEmailConnection'])->name('email.test');
         });
 
         // التوصيات
         Route::middleware('permission:manage-testimonials')->group(function () {
             Route::resource('testimonials', TestimonialController::class);
+        });
+
+        // الأسئلة الشائعة
+        Route::middleware('permission:manage-faqs')->group(function () {
+            Route::resource('faqs', FaqController::class);
         });
 
         // الشركاء

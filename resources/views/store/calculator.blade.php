@@ -404,7 +404,7 @@
         }
 
         .feature-icon {
-            color: #ee1e26;
+            color: #EE1E26;
             font-size: 32px;
             margin-bottom: 12px;
             display: inline-block;
@@ -1046,7 +1046,7 @@
         function updateSliderTrack(el) {
             if (!el || el.type !== 'range') return;
             const value = (el.value - el.min) / (el.max - el.min) * 100;
-            el.style.background = `linear-gradient(to left, #ee1e26 ${value}%, #2a3441 ${value}%)`;
+            el.style.background = `linear-gradient(to left, #EE1E26 ${value}%, #2a3441 ${value}%)`;
         }
 
         const firstBank = document.querySelector('.bank-card[data-rate]');

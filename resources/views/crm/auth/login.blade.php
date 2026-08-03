@@ -12,7 +12,7 @@
 
     <style>
         :root {
-            --primary: #ee1e26;
+            --primary: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
             --primary-dark: #b0000a;
             --primary-glow: rgba(238, 30, 38, 0.3);
             --dark-bg: #0d121c;
@@ -488,7 +488,7 @@
                 x: rand(0, W), y: rand(0, H), r: rand(1.5, 4),
                 dx: rand(-0.3, 0.3), dy: rand(-0.6, -0.15),
                 alpha: rand(0.08, 0.35),
-                color: Math.random() > 0.5 ? '#ee1e26' : '#ffffff',
+                color: Math.random() > 0.5 ? 'linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%)' : '#ffffff',
             };
         }
 

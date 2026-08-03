@@ -4,45 +4,26 @@
 
 @section('css')
 <style>
-/* ============================================================
-   CSS VARIABLES & RESET (Overriding or adding to app layout)
-   ============================================================ */
 :root {
-  --primary: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
-  --primary-dark:   linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
+  --primary-gradient: linear-gradient(135deg, #FD7277 0%, #EE1E26 100%);
+  --secondary-gradient: linear-gradient(135deg, #1c1c1c 0%, #111111 100%);
   --color-black:      #111111;
   --color-dark:       #1a1a1a;
   --color-gray-900:   #222222;
   --color-gray-700:   #444444;
   --color-gray-500:   #777777;
   --color-gray-300:   #cccccc;
-  --color-gray-100:   #f4f4f4;
+  --color-gray-100:   #f4f5f8;
   --color-white:      #ffffff;
-  --color-border:     #e8e8e8;
-  --color-badge-bg:   rgba(0,0,0,0.55);
-  --color-price-old:  #aaaaaa;
-  --color-available:  #1a9e55;
-
-  --radius-sm:        6px;
-  --radius-md:        10px;
-  --radius-lg:        14px;
-  --radius-pill:      999px;
-
-  --shadow-card:      0 2px 14px rgba(0,0,0,0.08);
-  --shadow-card-hover:0 8px 32px rgba(0,0,0,0.14);
-
-  --transition:       0.22s ease;
-
-  --container-max:    1480px;
-  --container-pad:    clamp(16px, 4vw, 48px);
+  --color-border:     #eef0f3;
+  --transition:       0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  --container-max:    1200px;
+  --container-pad:    clamp(16px, 4vw, 40px);
 }
 
-/* ============================================================
-   EXPLORE SECTION
-   ============================================================ */
 .explore {
-  padding: 56px 0 64px;
-  background: var(--color-white);
+  padding: 80px 0 100px;
+  background-color: #f8f9fb;
 }
 
 .explore__container {
@@ -52,165 +33,187 @@
 }
 
 .explore__title {
-  font-size: clamp(26px, 3.5vw, 36px);
-  font-weight: 900;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 800;
   color: var(--color-black);
   text-align: center;
-  margin-bottom: 28px;
+  margin-bottom: 12px;
+  position: relative;
+  padding-bottom: 16px;
+}
+
+.explore__title::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 4px;
+  background: var(--primary-gradient);
+  border-radius: 10px;
 }
 
 .explore__title--coming-soon {
-  color: #8A1217 !important;
+  color: #EE1E26 !important;
 }
 
 .explore__count {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--color-gray-500);
-  margin-bottom: 28px;
-  text-align: {{ App::getLocale() == 'ar' ? 'right' : 'left' }};
+  margin-bottom: 40px;
+  text-align: center;
+  font-weight: 600;
 }
 
 .explore__count strong {
-  color: var(--color-black);
+  color: #EE1E26;
+  font-size: 17px;
 }
 
 .explore__layout {
   padding-bottom: 24px;
-  display: block;
 }
 
 /* ============================================================
-   CARS GRID
+   CARS GRID (Restricting to exactly 2 columns on desktop)
    ============================================================ */
 .cars-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 30px;
 }
 
 /* ============================================================
-   CAR CARD
+   CAR CARD REDESIGN
    ============================================================ */
 .car-card {
   background: var(--color-white);
   border: 1px solid var(--color-border);
-  border-radius: 40px;
+  border-radius: 28px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: all 0.3s ease;
+  transition: var(--transition);
   height: 100%;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.02);
 }
 
 .car-card:hover {
-  box-shadow: 0 12px 30px rgba(0,0,0,0.08);
-  transform: translateY(-5px);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.08);
+  transform: translateY(-6px);
+  border-color: rgba(238, 30, 38, 0.15);
 }
 
 .car-card__image-wrap {
   position: relative;
   background: var(--color-gray-100);
   overflow: hidden;
-  aspect-ratio: 16/12;
+  aspect-ratio: 16 / 10;
 }
 
 .car-card__image {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .car-card:hover .car-card__image {
-  transform: scale(1.08);
+  transform: scale(1.06);
 }
 
 .car-card__badge {
   position: absolute;
-  top: 15px;
-  {{ App::getLocale() == 'ar' ? 'right' : 'left' }}: 15px;
-  background: rgba(255, 255, 255, 0.6);
-  color: #1a1a1a;
-  font-size: 13px;
+  top: 20px;
+  {{ App::getLocale() == 'ar' ? 'right' : 'left' }}: 20px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #111111;
+  font-size: 12px;
   font-weight: 800;
   padding: 8px 16px;
-  border-radius: 20px;
-  backdrop-filter: blur(8px);
+  border-radius: 50px;
+  backdrop-filter: blur(10px);
   z-index: 5;
   display: flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid rgba(0,0,0,0.05);
+  border: 1px solid rgba(255, 255, 255, 0.5);
   cursor: pointer;
-  transition: all 0.2s ease;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  transition: var(--transition);
 }
 
 .car-card__badge:hover {
-  background: #ED1C24;
+  background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
   color: #fff;
   transform: scale(1.05);
-  box-shadow: 0 4px 12px rgba(237, 28, 36, 0.2);
+  box-shadow: 0 6px 20px rgba(238, 30, 38, 0.3);
 }
 
 .car-card__offer-badge {
   position: absolute;
-  top: 15px;
-  {{ App::getLocale() == 'ar' ? 'left' : 'right' }}: 15px;
-  background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
+  top: 20px;
+  {{ App::getLocale() == 'ar' ? 'left' : 'right' }}: 20px;
+  background: var(--primary-gradient);
   color: #fff;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
-  padding: 6px 12px;
-  border-radius: 12px;
+  padding: 6px 14px;
+  border-radius: 50px;
   z-index: 3;
   display: flex;
   align-items: center;
   gap: 5px;
-  box-shadow: 0 4px 10px rgba(230, 81, 0, 0.3);
+  box-shadow: 0 6px 15px rgba(238, 30, 38, 0.3);
 }
 
 .car-card__year {
   position: absolute;
-  bottom: 15px;
-  {{ App::getLocale() == 'ar' ? 'left' : 'right' }}: 15px;
-  background: rgba(0, 0, 0, 0.6);
+  bottom: 20px;
+  {{ App::getLocale() == 'ar' ? 'left' : 'right' }}: 20px;
+  background: rgba(17, 17, 17, 0.75);
   color: #fff;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
   padding: 6px 14px;
-  border-radius: 12px;
-  backdrop-filter: blur(4px);
+  border-radius: 50px;
+  backdrop-filter: blur(8px);
   z-index: 2;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
 }
 
 .car-card__body {
-  padding: 24px 20px;
+  padding: 30px 25px;
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 20px;
   flex: 1;
   text-align: {{ App::getLocale() == 'ar' ? 'right' : 'left' }};
 }
 
 .car-card__title {
-  font-size: 22px;
-  font-weight: 900;
-  color: #1a202c;
-  margin-bottom: 0;
+  font-size: 24px;
+  font-weight: 800;
+  color: #111111;
+  margin: 0;
 }
 
 .car-card__price-box {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 5px 0 5px;
+  margin: 0;
 }
 
 .car-card__price--coming-soon {
-  color: #8A1217 !important;
+  color: #EE1E26;
   font-weight: 800;
-  font-size: 18px;
+  font-size: 16px;
+  background-color: rgba(238, 30, 38, 0.04);
+  padding: 6px 16px;
+  border-radius: 8px;
+  display: inline-block;
 }
 
 .car-card__specs {
@@ -227,8 +230,12 @@
   align-items: center;
   gap: 10px;
   font-size: 14px;
-  color: rgba(74, 85, 101, 1);
-  font-weight: 400;
+  color: #555555;
+  font-weight: 600;
+  padding: 10px 14px;
+  background-color: #f8f9fb;
+  border-radius: 12px;
+  border: 1px solid rgba(0,0,0,0.01);
   justify-content: flex-end;
   flex-direction: row-reverse !important;
 }
@@ -241,10 +248,10 @@
 .car-card__cta {
   display: block;
   width: 100%;
-  padding: 16px;
-  border-radius: 20px;
-  font-size: 18px;
-  font-weight: 900;
+  padding: 14px;
+  border-radius: 50px;
+  font-size: 16px;
+  font-weight: 800;
   text-align: center;
   transition: all 0.3s ease;
   margin-top: auto;
@@ -253,34 +260,29 @@
 
 .car-card__cta--coming-soon {
   background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
-  border-color: #8A1217 !important;
   color: #fff !important;
+  box-shadow: 0 8px 20px rgba(238, 30, 38, 0.2);
 }
 
 .car-card__cta--coming-soon:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(238, 30, 38, 0.35);
 }
 
 /* ============================================================
    RESPONSIVE
    ============================================================ */
-@media (max-width: 1024px) {
+@media (max-width: 991px) {
   .cars-grid {
     grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
   }
 }
 
 @media (max-width: 768px) {
   .cars-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-  }
-}
-
-@media (max-width: 480px) {
-  .cars-grid {
     grid-template-columns: 1fr;
+    gap: 16px;
   }
 }
 
@@ -289,7 +291,7 @@
     display: flex;
     justify-content: center;
     gap: 8px;
-    margin-top: 40px;
+    margin-top: 50px;
     padding: 0;
     list-style: none;
 }
@@ -306,16 +308,16 @@
     height: 40px;
     border-radius: 50%;
     border: 1.5px solid var(--color-border);
-    color: var(--color-text);
+    color: var(--color-gray-700);
     text-decoration: none;
     font-weight: 700;
     transition: all var(--transition);
 }
 
 .pagination .page-item.active .page-link {
-    background: var(--primary);
+    background: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%);
     color: var(--color-white);
-    border-color: var(--primary);
+    border-color: #EE1E26;
 }
 
 .pagination .page-item.disabled .page-link {
@@ -326,8 +328,8 @@
 }
 
 .pagination .page-link:hover:not(.active) {
-    border-color: var(--primary);
-    color: var(--primary);
+    border-color: #EE1E26;
+    color: #EE1E26;
 }
 </style>
 @endsection

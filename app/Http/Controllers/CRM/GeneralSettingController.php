@@ -45,6 +45,7 @@ class GeneralSettingController extends Controller
         // Whitelist of settings to update
         $keys = [
             'site_name', 'footer_text', 'contact_email', 'contact_phone',
+            'portfolio_link_ar', 'portfolio_link_en',
             'contact_whatsapp', 'contact_address', 'bento_cars',
             'hero_ad_1_link', 'hero_ad_2_link', 'auto_assign_bookings',
             'page_loader_enabled', 'site_font',
@@ -55,6 +56,9 @@ class GeneralSettingController extends Controller
             // Coming Soon
             'coming_soon_enabled', 'coming_soon_date', 'coming_soon_title_ar',
             'coming_soon_title_en', 'coming_soon_subtitle_ar', 'coming_soon_subtitle_en',
+            // Branches Settings
+            'branch_1_name_ar', 'branch_1_name_en', 'branch_1_address_ar', 'branch_1_address_en', 'branch_1_phone', 'branch_1_map',
+            'branch_2_name_ar', 'branch_2_name_en', 'branch_2_address_ar', 'branch_2_address_en', 'branch_2_phone', 'branch_2_map',
             // Cookie Consent
             'cookie_consent_enabled', 'cookie_consent_text_ar', 'cookie_consent_text_en',
             'cookie_consent_link',
@@ -69,6 +73,15 @@ class GeneralSettingController extends Controller
             'hyperpay_booking_fee',
             'hyperpay_currency',
             'hyperpay_enabled',
+            // Email SMTP
+            'mail_driver',
+            'mail_host',
+            'mail_port',
+            'mail_username',
+            'mail_password',
+            'mail_encryption',
+            'mail_from_address',
+            'mail_from_name',
         ];
 
         // Update text/array settings
@@ -123,6 +136,37 @@ class GeneralSettingController extends Controller
             }
         }
 
+        // Handle Portfolio PDF Uploads
+        foreach (['ar', 'en'] as $lang) {
+            $pdfKey    = "portfolio_pdf_{$lang}";
+            $deleteKey = "delete_portfolio_pdf_{$lang}";
+            $existing  = Setting::where('key', $pdfKey)->value('value');
+
+            // Delete requested
+            if ($request->input($deleteKey) === '1') {
+                if ($existing && \Storage::disk('public')->exists($existing)) {
+                    \Storage::disk('public')->delete($existing);
+                }
+                Setting::where('key', $pdfKey)->delete();
+                continue;
+            }
+
+            // New file uploaded
+            if ($request->hasFile($pdfKey)) {
+                $file = $request->file($pdfKey);
+                // Validate PDF
+                if ($file->getClientOriginalExtension() !== 'pdf') {
+                    continue;
+                }
+                // Delete old
+                if ($existing && \Storage::disk('public')->exists($existing)) {
+                    \Storage::disk('public')->delete($existing);
+                }
+                $path = $file->store('settings/portfolio', 'public');
+                Setting::updateOrCreate(['key' => $pdfKey], ['value' => $path]);
+            }
+        }
+
         // Handle Hero Slides (Carousel Slider Banners)
         if ($request->has('hero_slides_submitted')) {
             $existingSlidesSetting = Setting::where('key', 'hero_slides')->first();
@@ -147,12 +191,13 @@ class GeneralSettingController extends Controller
                     $imagePath = $path;
                 }
 
-                // If we have an image path (either new or existing), we add the slide
-                if ($imagePath) {
+                // If we have an image path (either new or existing) OR a youtube_link, we add the slide
+                if ($imagePath || ! empty($slide['youtube_link'])) {
                     $newSlides[] = [
                         'image' => $imagePath,
                         'link' => $slide['link'] ?? '',
                         'button_text' => $slide['button_text'] ?? __('اكتشف السيارات'),
+                        'youtube_link' => $slide['youtube_link'] ?? '',
                     ];
                 }
             }
@@ -270,6 +315,20 @@ class GeneralSettingController extends Controller
                 'message' => 'خطأ: ' . $e->getMessage(),
             ], 500);
         }
+    }
+
+    /**
+     * إرسال إيميل اختباري لاختبار إعدادات SMTP
+     */
+    public function testEmailConnection(Request $request)
+    {
+        $to = $request->input('to');
+        if (empty($to) || !filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            return response()->json(['success' => false, 'message' => 'يرجى إدخال بريد إلكتروني صحيح']);
+        }
+
+        $result = app(\App\Services\MailConfigService::class)->sendTestEmail($to);
+        return response()->json($result);
     }
 
     /**

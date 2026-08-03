@@ -149,7 +149,150 @@
 
     @yield('css')
 
+    <style>
+    /* Custom Header Dropdown */
+    .nav-item-dropdown {
+        position: relative;
+        display: inline-block;
+    }
 
+    .dropdown-toggle-nav {
+        cursor: pointer;
+        display: flex !important;
+        align-items: center;
+        gap: 4px;
+        text-decoration: none;
+    }
+
+    .nav-dropdown-menu {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        z-index: 1000;
+        min-width: 220px;
+        padding: 12px 0;
+        margin: 10px 0 0;
+        background-color: #fff;
+        background-clip: padding-box;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 14px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+        
+        /* Smooth fade-out delay on mouse leave */
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(10px);
+        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+        transition-delay: 0.15s;
+    }
+
+    /* Transparent bridge to prevent losing hover in the margin gap */
+    .nav-dropdown-menu::before {
+        content: '';
+        position: absolute;
+        top: -15px;
+        left: 0;
+        right: 0;
+        height: 15px;
+        background: transparent;
+    }
+
+    /* Direction adjustment for English and Arabic */
+    html[lang="en"] .nav-dropdown-menu {
+        right: auto;
+        left: 0;
+    }
+
+    .nav-dropdown-menu a {
+        display: flex !important;
+        align-items: center;
+        width: 100%;
+        padding: 12px 24px !important;
+        clear: both;
+        font-weight: 700 !important;
+        font-size: 15px !important;
+        color: var(--color-text, #333) !important;
+        text-align: inherit;
+        text-decoration: none;
+        white-space: nowrap;
+        background-color: transparent;
+        border: none;
+        transition: all 0.25s ease;
+    }
+
+    .nav-dropdown-menu a:hover {
+        background-color: rgba(238, 30, 38, 0.04);
+        color: var(--primary) !important;
+        padding-right: 30px !important;
+    }
+
+    html[lang="en"] .nav-dropdown-menu a:hover {
+        padding-right: 24px !important;
+        padding-left: 30px !important;
+    }
+
+    /* Hover show on Desktop */
+    @media (min-width: 992px) {
+        .nav-item-dropdown:hover .nav-dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            transition-delay: 0s; /* Open instantly on hover */
+        }
+    }
+
+    /* Mobile Submenu Styling */
+    @media (max-width: 991px) {
+        .nav-item-dropdown {
+            width: 100%;
+            display: block;
+        }
+        .dropdown-toggle-nav {
+            padding: 16px 24px !important;
+            width: 100%;
+            justify-content: space-between;
+            border-right: 4px solid transparent;
+        }
+        .nav-dropdown-menu {
+            position: static;
+            display: none;
+            box-shadow: none;
+            border: none;
+            background-color: #fbfbfb;
+            margin: 0;
+            padding: 0;
+            border-radius: 0;
+            width: 100%;
+            border-right: 4px solid rgba(238, 30, 38, 0.08);
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: none !important;
+            transition: none !important;
+        }
+        .nav-dropdown-menu a {
+            padding: 12px 35px !important;
+            font-size: 15px !important;
+        }
+        .nav-dropdown-menu.show {
+            display: block !important;
+        }
+        .dropdown-toggle-nav.active-toggle {
+            color: var(--primary) !important;
+            border-right-color: var(--primary) !important;
+        }
+    }
+
+    @keyframes fadeInDropdown {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    </style>
 </head>
 
 <body class="{{ App::getLocale() == 'en' ? 'ltr' : '' }}">
@@ -204,13 +347,23 @@
         <div class="container header-inner">
 
             {{-- Call To Action --}}
-            @if($contactPhone = $globalSettings['contact_phone'] ?? null)
-            <div>
+            <div class="d-flex align-items-center gap-2">
+                @auth('web')
+                    <a href="{{ route('store.account.orders') }}" class="btn btn-outline-danger me-2 d-inline-flex align-items-center gap-1" style="border-radius: 20px; padding: 6px 16px; font-weight: 700; border-color: #ED1C24;">
+                        <i class="bi bi-person-circle"></i>
+                    </a>
+                @else
+                    <a href="{{ route('store.auth.login') }}" class="btn btn-outline-danger me-2 d-inline-flex align-items-center gap-1" style="border-radius: 20px; padding: 6px 16px; font-weight: 700; border-color: #ED1C24;">
+                        <i class="bi bi-person"></i> 
+                    </a>
+                @endauth
+
+                @if($contactPhone = $globalSettings['contact_phone'] ?? null)
                 <a href="tel:{{ $contactPhone }}" class="btn-call-now">
                     {{ __('اتصل الآن') }} <i class="bi bi-telephone"></i>
                 </a>
+                @endif
             </div>
-            @endif
 
             {{-- Main Navigation --}}
             <nav class="site-nav" id="siteNav">
@@ -228,7 +381,46 @@
                     <a href="{{ route('store.cars.index') }}" class="{{ request()->routeIs('store.cars.index') ? 'active' : '' }}">{{ __('السيارات') }}</a>
                     <a href="{{ route('store.cars.coming-soon') }}" class="{{ request()->routeIs('store.cars.coming-soon') ? 'active' : '' }}">{{ __('قريباً في السوق') }}</a>
                     <a href="{{ route('store.offers.index') }}" class="{{ request()->routeIs('store.offers.index') ? 'active' : '' }}">{{ __('الإعلانات') }}</a>
-                    <a href="{{ route('store.about') }}" class="{{ request()->routeIs('store.about') ? 'active' : '' }}">{{ __('من نحن') }}</a>
+                    {{-- Dropdown Submenu under About Us --}}
+                    <div class="nav-item-dropdown">
+                        <a href="{{ route('store.about') }}" class="dropdown-toggle-nav {{ request()->routeIs('store.about') || request()->routeIs('store.faq') ? 'active' : '' }}" id="aboutDropdownBtn">
+                            {{ __('من نحن') }} <i class="bi bi-chevron-down ms-1"></i>
+                        </a>
+                        <div class="nav-dropdown-menu" id="aboutDropdownMenu">
+                            <a href="{{ route('store.about') }}" class="{{ request()->routeIs('store.about') ? 'active' : '' }}">
+                                <i class="bi bi-info-circle me-2 text-danger"></i> {{ __('من نحن') }}
+                            </a>
+                            @php
+                                $locale = App::getLocale();
+                                $portfolioPdfAr = $globalSettings['portfolio_pdf_ar'] ?? null;
+                                $portfolioPdfEn = $globalSettings['portfolio_pdf_en'] ?? null;
+                                // Fallback to old URL links if PDF not uploaded yet
+                                $portfolioLinkAr = $globalSettings['portfolio_link_ar'] ?? null;
+                                $portfolioLinkEn = $globalSettings['portfolio_link_en'] ?? null;
+
+                                $portfolioUrl = null;
+                                if ($locale === 'ar') {
+                                    $portfolioUrl = $portfolioPdfAr
+                                        ? Storage::disk('public')->url($portfolioPdfAr)
+                                        : $portfolioLinkAr;
+                                } else {
+                                    $portfolioUrl = $portfolioPdfEn
+                                        ? Storage::disk('public')->url($portfolioPdfEn)
+                                        : $portfolioLinkEn;
+                                }
+                            @endphp
+                            @if($portfolioUrl)
+                            <a href="{{ $portfolioUrl }}" target="_blank" download>
+                                <i class="bi bi-file-earmark-pdf me-2 text-danger"></i>
+                                {{ __('البرتفوليو') }}
+                            </a>
+                            @endif
+                            <a href="{{ route('store.faq') }}" class="{{ request()->routeIs('store.faq') ? 'active' : '' }}">
+                                <i class="bi bi-question-circle me-2 text-danger"></i> {{ __('الأسئلة الشائعة') }}
+                            </a>
+                        </div>
+                    </div>
+
                     <a href="{{ route('store.blog.index') }}" class="{{ request()->routeIs('store.blog.index') ? 'active' : '' }}">{{ __('المقالات') }}</a>
                     <a href="{{ route('store.calculator') }}" class="{{ request()->routeIs('store.calculator') ? 'active' : '' }} text-primary fw-bold">{{ __('الحاسبة') }}</a>
                 </div>
@@ -287,7 +479,7 @@
                 <div class="newsletter-text-side">
                     <h3 class="newsletter-title">
                         {{ __('اشترك في') }} <br>
-                        <span class="text-primary" style="background: linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0)),linear-gradient(270deg, #FD7277 0%, #EE1E26 100%);background-clip: text;-webkit-background-clip: text;-webkit-text-fill-color: transparent;">{{ __('نشرتنا الإخبارية') }}</span>
+                        <span class="text-primary" style="background: linear-gradient(270deg, #FD7277 0%, #ED1C24 100%);background-clip: text;-webkit-background-clip: text;-webkit-text-fill-color: transparent;">{{ __('نشرتنا الإخبارية') }}</span>
                     </h3>
                     <p class="newsletter-subtitle">{{ __('احصل على آخر العروض والتحديثات مباشرة في بريدك الإلكتروني') }}</p>
                 </div>
@@ -416,45 +608,39 @@
                     </ul>
                 </div>
 
-                {{-- Column 4: Contact --}}
+                {{-- Column 4: Branches & Contact --}}
                 <div class="footer-premium-col contact-col">
-                    <h4 class="footer-title-premium">{{ __('تواصل معنا') }}</h4>
+                    <h4 class="footer-title-premium">{{ __('فروعنا وتواصلنا') }}</h4>
                     <div class="contact-premium-list">
-                        @if($contactPhone = $globalSettings['contact_phone'] ?? null)
-                        <a href="tel:{{ $contactPhone }}" class="contact-premium-item" style="text-decoration:none;color:inherit;">
+                        {{-- Branch 1: Riyadh --}}
+                        <div class="contact-premium-item border-bottom pb-2 mb-2" style="border-color: rgba(255,255,255,0.08) !important;">
                             <div class="cp-info">
-                                <span class="cp-label">{{ __('اتصل بنا') }}</span>
-                                <strong dir="ltr">{{ $contactPhone }}</strong>
+                                <span class="cp-label text-danger fw-bold">{{ __('📍 فرع الرياض (الرئيسي)') }}</span>
+                                <strong>{{ $globalSettings['contact_address'] ?? __('طريق خريص / حي الشفاء') }}</strong>
+                                <div class="small text-muted" dir="ltr">{{ $globalSettings['contact_phone'] ?? '+966 054 908 8126' }}</div>
                             </div>
-                            <div class="cp-icon"><i class="bi bi-telephone"></i></div>
-                        </a>
-                        @endif
+                            <div class="cp-icon" style="color: #EE1E26;"><i class="bi bi-geo-alt-fill"></i></div>
+                        </div>
+
+                        {{-- Branch 2: Jeddah --}}
+                        <div class="contact-premium-item border-bottom pb-2 mb-2" style="border-color: rgba(255,255,255,0.08) !important;">
+                            <div class="cp-info">
+                                <span class="cp-label text-info fw-bold">{{ __('📍 فرع جدة (الغربية)') }}</span>
+                                <strong>{{ __('طريق المدينة المنورة / حي البوادي') }}</strong>
+                                <div class="small text-muted" dir="ltr">+966 050 123 4567</div>
+                            </div>
+                            <div class="cp-icon" style="color:#0ea5e9;"><i class="bi bi-geo-alt-fill"></i></div>
+                        </div>
+
+                        {{-- Email & WhatsApp --}}
                         @if($contactWhatsApp = $globalSettings['contact_whatsapp'] ?? null)
                         <a href="https://wa.me/{{ $contactWhatsApp }}" target="_blank" class="contact-premium-item" style="text-decoration:none;color:inherit;">
                             <div class="cp-info">
-                                <span class="cp-label">{{ __('واتساب') }}</span>
+                                <span class="cp-label">{{ __('واتساب الخدمة الموحد') }}</span>
                                 <strong dir="ltr">{{ $contactWhatsApp }}</strong>
                             </div>
                             <div class="cp-icon" style="color:#25D366;"><i class="bi bi-whatsapp"></i></div>
                         </a>
-                        @endif
-                        @if($contactEmail = $globalSettings['contact_email'] ?? null)
-                        <a href="mailto:{{ $contactEmail }}" class="contact-premium-item" style="text-decoration:none;color:inherit;">
-                            <div class="cp-info">
-                                <span class="cp-label">{{ __('راسلنا') }}</span>
-                                <strong>{{ $contactEmail }}</strong>
-                            </div>
-                            <div class="cp-icon"><i class="bi bi-envelope"></i></div>
-                        </a>
-                        @endif
-                        @if($contactAddress = $globalSettings['contact_address'] ?? null)
-                        <div class="contact-premium-item">
-                            <div class="cp-info">
-                                <span class="cp-label">{{ __('العنوان') }}</span>
-                                <strong>{{ $contactAddress }}</strong>
-                            </div>
-                            <div class="cp-icon"><i class="bi bi-geo-alt"></i></div>
-                        </div>
                         @endif
                     </div>
                 </div>
@@ -498,10 +684,10 @@
     ">
         <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
             <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:200px;">
-                <i class="bi bi-cookie" style="font-size:24px;color:#EE1E26;flex-shrink:0;"></i>
+                <i class="bi bi-cookie" style="font-size:24px;color: #EE1E26;flex-shrink:0;"></i>
                 <p style="margin:0;font-size:13.5px;line-height:1.6;color:rgba(255,255,255,0.8);">{{ $cookieText }}
                     @if($cookieLink)
-                    <a href="{{ $cookieLink }}" target="_blank" style="color:#EE1E26;text-decoration:none;font-weight:700;margin-{{ App::getLocale()=='ar' ? 'right' : 'left' }}:6px;">{{ __('معرفة المزيد') }}</a>
+                    <a href="{{ $cookieLink }}" target="_blank" style="color: #EE1E26;text-decoration:none;font-weight:700;margin-{{ App::getLocale()=='ar' ? 'right' : 'left' }}:6px;">{{ __('معرفة المزيد') }}</a>
                     @endif
                 </p>
             </div>
@@ -706,6 +892,46 @@
 
             observer.observe(document.body, { childList: true, subtree: true });
         });
+    </script>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const dropdownToggle = document.getElementById('aboutDropdownBtn');
+        const dropdownMenu = document.getElementById('aboutDropdownMenu');
+        
+        if (dropdownToggle && dropdownMenu) {
+            dropdownToggle.addEventListener('click', function(e) {
+                if (window.innerWidth <= 991) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropdownMenu.classList.toggle('show');
+                    dropdownToggle.classList.toggle('active-toggle');
+                    
+                    // Toggle chevron direction
+                    const icon = dropdownToggle.querySelector('i');
+                    if (icon) {
+                        if (dropdownMenu.classList.contains('show')) {
+                            icon.className = 'bi bi-chevron-up ms-1';
+                        } else {
+                            icon.className = 'bi bi-chevron-down ms-1';
+                        }
+                    }
+                }
+            });
+            
+            // Close mobile dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (window.innerWidth <= 991 && !dropdownToggle.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                    if (dropdownMenu.classList.contains('show')) {
+                        dropdownMenu.classList.remove('show');
+                        dropdownToggle.classList.remove('active-toggle');
+                        const icon = dropdownToggle.querySelector('i');
+                        if (icon) icon.className = 'bi bi-chevron-down ms-1';
+                    }
+                }
+            });
+        }
+    });
     </script>
 
     @yield('js')

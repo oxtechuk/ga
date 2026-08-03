@@ -267,9 +267,9 @@ onMounted(fetchSettings);
 
 <style scoped>
 .nav-tabs .nav-link { background: none; color: #666; }
-.nav-tabs .nav-link.active { border-bottom: 2px solid #EE1E26 !important; color: #EE1E26 !important; }
-.border-bottom-primary { border-bottom: 3px solid #EE1E26; }
+.nav-tabs .nav-link.active { border-bottom: 2px solid linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%) !important; color: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%) !important; }
+.border-bottom-primary { border-bottom: 3px solid linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%); }
 .rounded-lg { border-radius: 12px; }
 .cursor-pointer { cursor: pointer; }
-.highlight { color: #EE1E26; }
+.highlight { color: linear-gradient(180deg, #ED1C24 0%, #B1161C 32.21%, #8A1217 55.77%, #5A0D10 100%); }
 </style>

@@ -3,12 +3,16 @@
 namespace App\Http\Controllers\CRM;
 
 use App\Http\Controllers\Controller;
+use App\Mail\BookingStatusUpdate;
 use App\Models\Booking;
 use App\Models\BookingNote;
 use App\Models\Car;
 use App\Models\Employee;
 use App\Notifications\NewBookingNotification;
+use App\Services\MailConfigService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class BookingController extends Controller
 {
@@ -135,6 +139,16 @@ class BookingController extends Controller
             );
             $twilioService = app(\App\Services\TwilioWhatsAppService::class);
             $twilioService->sendWhatsApp($booking->client_phone, $message);
+        }
+
+        // إرسال إيميل تحديث الحالة للعميل
+        if (!empty($booking->client_email)) {
+            try {
+                app(MailConfigService::class)->applyDynamicMailConfig();
+                Mail::to($booking->client_email)->send(new BookingStatusUpdate($booking, $oldStatus, $request->status));
+            } catch (\Exception $e) {
+                Log::error('Status update email failed for booking #' . $booking->id . ': ' . $e->getMessage());
+            }
         }
 
         return back()->with('success', 'تم تحديث حالة الطلب بنجاح');

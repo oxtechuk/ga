@@ -302,7 +302,142 @@
                     </div>
                 </div>
 
+                {{-- ============================== --}}
+                {{-- Email (SMTP) Settings --}}
+                {{-- ============================== --}}
+                @php
+                    $mailDriver     = $settings['mail_driver']       ?? 'smtp';
+                    $mailHost       = $settings['mail_host']         ?? '';
+                    $mailPort       = $settings['mail_port']         ?? '587';
+                    $mailUser       = $settings['mail_username']     ?? '';
+                    $mailPass       = $settings['mail_password']     ?? '';
+                    $mailEncryption = $settings['mail_encryption']   ?? 'tls';
+                    $mailFromAddr   = $settings['mail_from_address'] ?? '';
+                    $mailFromName   = $settings['mail_from_name']    ?? 'GR Motors';
+                @endphp
+                <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+                    <div class="card-header border-bottom pt-4 px-4 pb-3" style="background: linear-gradient(135deg, #0f5132 0%, #198754 100%);">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="fw-bold mb-0 text-white">
+                                    <i class="bi bi-envelope-at me-2" style="color:#90ee90;"></i>
+                                    إعدادات البريد الإلكتروني (SMTP)
+                                </h6>
+                                <p class="text-white-50 small mb-0 mt-1">إعداد خادم البريد لإرسال إيميلات التأكيد وتحديثات الحالة للعملاء</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+
+                        {{-- Driver --}}
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-muted">بروتوكول الإرسال (Driver)</label>
+                            <select name="mail_driver" class="form-select bg-light border-0 shadow-none">
+                                <option value="smtp"    {{ $mailDriver == 'smtp'    ? 'selected' : '' }}>SMTP (موصى به)</option>
+                                <option value="sendmail" {{ $mailDriver == 'sendmail' ? 'selected' : '' }}>Sendmail</option>
+                                <option value="log"     {{ $mailDriver == 'log'     ? 'selected' : '' }}>Log (للاختبار فقط)</option>
+                            </select>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-8">
+                                <label class="form-label fw-bold small text-muted">خادم البريد (SMTP Host)</label>
+                                <input type="text" name="mail_host" value="{{ is_array($mailHost) ? ($mailHost['value'] ?? '') : $mailHost }}"
+                                    class="form-control bg-light border-0 shadow-none"
+                                    placeholder="smtp.gmail.com أو mail.example.com" dir="ltr">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small text-muted">المنفذ (Port)</label>
+                                <select name="mail_port" class="form-select bg-light border-0 shadow-none">
+                                    @php $portVal = is_array($mailPort) ? ($mailPort['value'] ?? '587') : $mailPort; @endphp
+                                    <option value="587"  {{ $portVal == '587'  ? 'selected' : '' }}>587 (TLS)</option>
+                                    <option value="465"  {{ $portVal == '465'  ? 'selected' : '' }}>465 (SSL)</option>
+                                    <option value="25"   {{ $portVal == '25'   ? 'selected' : '' }}>25 (بدون تشفير)</option>
+                                    <option value="2525" {{ $portVal == '2525' ? 'selected' : '' }}>2525</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-muted">اسم المستخدم / الإيميل</label>
+                                <input type="email" name="mail_username" value="{{ is_array($mailUser) ? ($mailUser['value'] ?? '') : $mailUser }}"
+                                    class="form-control bg-light border-0 shadow-none"
+                                    placeholder="your@email.com" dir="ltr">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-muted">كلمة السر / App Password</label>
+                                <div class="input-group">
+                                    <input type="password" id="mail_password" name="mail_password" value="{{ is_array($mailPass) ? ($mailPass['value'] ?? '') : $mailPass }}"
+                                        class="form-control bg-light border-0 shadow-none" dir="ltr">
+                                    <button class="btn btn-light border" type="button" id="toggleMailPass">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="mt-1 text-muted small">
+                                    💡 إذا كنت تستخدم Gmail، استخدم <a href="https://myaccount.google.com/apppasswords" target="_blank">App Password</a> بدلاً من كلمة مرور حسابك
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-muted">التشفير (Encryption)</label>
+                            <div class="d-flex gap-3">
+                                @foreach(['tls' => 'TLS (موصى به)', 'ssl' => 'SSL', 'none' => 'بدون تشفير'] as $enc => $label)
+                                @php $encVal = is_array($mailEncryption) ? ($mailEncryption['value'] ?? 'tls') : $mailEncryption; @endphp
+                                <label class="flex-fill" style="cursor:pointer;">
+                                    <input type="radio" name="mail_encryption" value="{{ $enc }}"
+                                        class="d-none enc-radio"
+                                        {{ $encVal == $enc ? 'checked' : '' }}>
+                                    <div class="p-2 rounded-3 border text-center small fw-bold
+                                        {{ $encVal == $enc ? 'border-success bg-light' : '' }}" style="font-size:12px;">
+                                        {{ $label }}
+                                    </div>
+                                </label>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-muted">اسم المرسل</label>
+                                <input type="text" name="mail_from_name"
+                                    value="{{ is_array($mailFromName) ? ($mailFromName['value'] ?? 'GR Motors') : $mailFromName }}"
+                                    class="form-control bg-light border-0 shadow-none"
+                                    placeholder="GR Motors">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-muted">بريد المرسل (From Address)</label>
+                                <input type="email" name="mail_from_address"
+                                    value="{{ is_array($mailFromAddr) ? ($mailFromAddr['value'] ?? '') : $mailFromAddr }}"
+                                    class="form-control bg-light border-0 shadow-none"
+                                    placeholder="noreply@yourdomain.com" dir="ltr">
+                            </div>
+                        </div>
+
+                        {{-- Test Email --}}
+                        <div class="p-3 rounded-3 border" style="background:#f0fff4; border-color:#6fcf97 !important;">
+                            <h6 class="fw-bold mb-2 text-success"><i class="bi bi-send me-2"></i>اختبار إعدادات البريد</h6>
+                            <p class="text-muted small mb-3">أدخل بريدك الإلكتروني لإرسال رسالة اختبار للتأكد من صحة الإعدادات</p>
+                            <div class="d-flex gap-2">
+                                <input type="email" id="mail_test_to" class="form-control bg-white border" placeholder="test@example.com" dir="ltr">
+                                <button type="button" class="btn btn-success fw-bold px-4 text-nowrap" id="testEmailBtn" onclick="testEmailConnection()">
+                                    <i class="bi bi-send me-2"></i>إرسال اختباري
+                                </button>
+                            </div>
+                            <div id="emailTestResult" class="mt-3 d-none"></div>
+                        </div>
+
+                        <div class="alert alert-info border-0 rounded-3 mt-3 small">
+                            <i class="bi bi-info-circle-fill me-2"></i>
+                            <strong>ملاحظة:</strong> تأكد من حفظ الإعدادات أولاً قبل إجراء الاختبار. إيميلات التأكيد ترسل تلقائياً للعملاء الذين يدخلون بريدهم عند الحجز.
+                        </div>
+
+                    </div>
+                </div>
+
                 {{-- Sidebar Action --}}
+
                 <div class="col-lg-4">
                     <div class="card border-0 shadow-sm rounded-4 overflow-hidden shadow-lg sticky-top" style="top: 20px; background: #0d0d0d;">
                         <div class="card-body p-4 position-relative">
@@ -411,5 +546,58 @@ function testHyperPayConnection() {
         btn.innerHTML = '<i class="bi bi-wifi me-2"></i>اختبار الاتصال';
     });
 }
+
+function testEmailConnection() {
+    const btn    = document.getElementById('testEmailBtn');
+    const result = document.getElementById('emailTestResult');
+    const testTo = document.getElementById('mail_test_to').value;
+
+    if (!testTo) {
+        result.classList.remove('d-none');
+        result.innerHTML = '<div class="alert alert-warning rounded-3 border-0 small mb-0"><i class="bi bi-exclamation-triangle-fill me-2"></i>يرجى إدخال البريد الإلكتروني للاختبار</div>';
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>جاري الإرسال...';
+    result.classList.add('d-none');
+
+    fetch('{{ route("crm.settings.email.test") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+        },
+        body: JSON.stringify({ to: testTo })
+    })
+    .then(res => res.json())
+    .then(data => {
+        result.classList.remove('d-none');
+        result.innerHTML =
+            '<div class="alert alert-' + (data.success ? 'success' : 'danger') + ' rounded-3 border-0 small mb-0">' +
+            '<i class="bi bi-' + (data.success ? 'check-circle-fill' : 'x-circle-fill') + ' me-2"></i>' +
+            data.message + '</div>';
+    })
+    .catch(err => {
+        result.classList.remove('d-none');
+        result.innerHTML = '<div class="alert alert-danger rounded-3 border-0 small mb-0"><i class="bi bi-x-circle-fill me-2"></i>خطأ في الاتصال: ' + err.message + '</div>';
+    })
+    .finally(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-send me-2"></i>إرسال إيميل اختباري';
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const toggleMailPass = document.getElementById('toggleMailPass');
+    if (toggleMailPass) {
+        toggleMailPass.addEventListener('click', function() {
+            const input = document.getElementById('mail_password');
+            const isText = input.type === 'text';
+            input.type = isText ? 'password' : 'text';
+            this.querySelector('i').className = 'bi bi-eye' + (isText ? '' : '-slash');
+        });
+    }
+});
 </script>
 @endsection

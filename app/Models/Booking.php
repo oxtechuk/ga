@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Booking extends Model
 {
     protected $fillable = [
-        'car_id', 'assigned_to', 'client_name', 'client_phone', 'client_email',
+        'user_id', 'car_id', 'assigned_to', 'client_name', 'client_phone', 'client_email',
         'down_payment', 'duration_years', 'interest_rate', 'monthly_installment',
         'total_price', 'notes', 'status', 'source', 'last_contacted_at',
         'booking_type', 'location',
@@ -47,6 +47,11 @@ class Booking extends Model
         'rejected' => ['label' => 'مرفوض',          'color' => 'danger'],
         'sold' => ['label' => 'تم البيع ✓',     'color' => 'success'],
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function car(): BelongsTo
     {

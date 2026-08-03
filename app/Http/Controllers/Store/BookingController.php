@@ -3,14 +3,21 @@
 namespace App\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
+use App\Mail\BookingConfirmation;
+use App\Mail\NewBookingAdminNotification;
 use App\Models\Booking;
 use App\Models\Car;
 use App\Models\Employee;
 use App\Models\Setting;
+use App\Models\User;
 use App\Notifications\NewBookingNotification;
 use App\Services\HyperPayService;
+use App\Services\MailConfigService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 
 class BookingController extends Controller
@@ -92,14 +99,78 @@ class BookingController extends Controller
             $data['payment_status']          = 'pending';
         }
 
+        // =====================================================
+        // ربط الحساب: للمسجلين تلقائياً وللجدد يتم إنشاء حساب
+        // =====================================================
+        if (Auth::guard('web')->check()) {
+            $data['user_id'] = Auth::guard('web')->id();
+        } else {
+            $cleanPhone = preg_replace('/[^\d+]/', '', $data['client_phone']);
+            $email = !empty($data['client_email']) ? trim($data['client_email']) : null;
+
+            $user = null;
+            if (!empty($cleanPhone)) {
+                $user = User::where('phone', $cleanPhone)->first();
+            }
+            if (!$user && !empty($email)) {
+                $user = User::where('email', $email)->first();
+            }
+
+            if (!$user) {
+                // مستخدم لأول مرة: إنشاء حساب جديد له تلقائياً
+                $user = User::create([
+                    'name'     => $data['client_name'],
+                    'phone'    => $cleanPhone ?: $data['client_phone'],
+                    'email'    => $email,
+                    'password' => Hash::make($cleanPhone ?: '12345678'),
+                    'status'   => 'active',
+                ]);
+            } else {
+                // تحديث الهاتف أو البريد إن لم يكونا مسجلين
+                if (empty($user->phone) && !empty($cleanPhone)) {
+                    $user->update(['phone' => $cleanPhone]);
+                }
+            }
+
+            if ($user) {
+                $data['user_id'] = $user->id;
+                // تسجيل دخول العميل تلقائياً
+                Auth::guard('web')->login($user);
+            }
+        }
+
         $booking = Booking::create($data);
+        $booking->load('car.brand');
 
         // Auto assign
         app(\App\Services\BookingAssignmentService::class)->autoAssign($booking);
 
-        // إشعار الإدارة
+        // إشعار الإدارة (Notification في النظام)
         $admins = Employee::where('role', 'admin')->orWhere('id', 1)->get();
         Notification::send($admins, new NewBookingNotification($booking));
+
+        // =====================================================
+        // إرسال الإيميلات (مع SMTP ديناميكي من الإعدادات)
+        // =====================================================
+        try {
+            app(MailConfigService::class)->applyDynamicMailConfig();
+
+            // إيميل تأكيد للعميل (إذا أدخل بريده)
+            if (!empty($booking->client_email)) {
+                Mail::to($booking->client_email)->send(new BookingConfirmation($booking));
+            }
+
+            // إيميل إشعار للإدارة
+            $adminEmail = Setting::where('key', 'contact_email')->value('value');
+            if ($adminEmail) {
+                $adminEmailStr = is_array($adminEmail) ? ($adminEmail['value'] ?? '') : $adminEmail;
+                if (!empty($adminEmailStr)) {
+                    Mail::to($adminEmailStr)->send(new NewBookingAdminNotification($booking));
+                }
+            }
+        } catch (\Exception $e) {
+            Log::error('Email sending failed for booking #' . $booking->id . ': ' . $e->getMessage());
+        }
 
         // واتساب ترحيبي
         $settings = Setting::whereIn('key', ['whatsapp_template_new_lead'])->pluck('value', 'key');

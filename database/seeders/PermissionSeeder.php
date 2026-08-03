@@ -40,6 +40,7 @@ class PermissionSeeder extends Seeder
                 'manage-settings',
                 'manage-settings-integrations',
                 'manage-job-applications',
+                'manage-faqs',
             ])->delete();
 
         $permissions = [
@@ -69,6 +70,7 @@ class PermissionSeeder extends Seeder
             'manage-settings',
             'manage-settings-integrations',
             'manage-job-applications',
+            'manage-faqs',
         ];
 
         foreach ($permissions as $permission) {

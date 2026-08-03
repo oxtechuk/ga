@@ -269,8 +269,8 @@
 
         {{-- ● المحتوى والإعدادات --}}
         @php
-            $contentOpen = $groupActive(['crm.blog','crm.settings.designs','crm.settings.partners','crm.settings.testimonials','crm.translations']);
-            $canContent = $currentUser->hasAnyPermission(['manage-blog','manage-designs','manage-partners','manage-testimonials','manage-translations']);
+            $contentOpen = $groupActive(['crm.blog','crm.settings.designs','crm.settings.partners','crm.settings.testimonials','crm.translations', 'crm.settings.faqs.index']);
+            $canContent = $currentUser->hasAnyPermission(['manage-blog','manage-designs','manage-partners','manage-testimonials','manage-translations', 'manage-faqs']);
         @endphp
         @if($canContent)
         <div class="crm-nav-section">
@@ -310,6 +310,14 @@
                     <a href="{{ route('crm.settings.testimonials.index') }}"
                        class="crm-sub-link {{ str_starts_with($r,'crm.settings.testimonials') ? 'active' : '' }}">
                         <i class="bi bi-chat-quote"></i> {{ __('آراء العملاء') }}
+                    </a>
+                </li>
+                @endcan
+                @can('manage-faqs')
+                <li>
+                    <a href="{{ route('crm.settings.faqs.index') }}"
+                       class="crm-sub-link {{ str_starts_with($r,'crm.settings.faqs') ? 'active' : '' }}">
+                        <i class="bi bi-question-circle"></i> {{ __('الأسئلة الشائعة') }}
                     </a>
                 </li>
                 @endcan

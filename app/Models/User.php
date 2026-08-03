@@ -61,4 +61,14 @@ class User extends Authenticatable
     {
         return $this->locale ?? config('app.locale', 'ar');
     }
+
+    public function bookings()
+    {
+        return $this->hasMany(Booking::class)->latest();
+    }
+
+    public function favoriteCars()
+    {
+        return $this->belongsToMany(Car::class, 'favorites')->withTimestamps();
+    }
 }
