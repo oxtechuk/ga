@@ -70,6 +70,9 @@
         }
     },
     "config": {
+        "platform": {
+            "ext-calendar": "8.4"
+        },
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
