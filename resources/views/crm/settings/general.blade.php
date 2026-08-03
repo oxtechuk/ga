@@ -228,6 +228,7 @@
                                             </div>
                                         </div>
                                     </div>
+                                </div>
                                 <div class="col-12 mt-4">
                                     <div class="card border-0 shadow-sm rounded-4">
                                         <div class="card-header bg-transparent border-0 pt-4 px-4">
