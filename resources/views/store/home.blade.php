@@ -1185,10 +1185,14 @@
                                     <div class="hero-gradient-overlay"></div>
                                 </div>
                             @elseif($isVideo)
-                                <div class="hero-slide-bg">
+                                {{-- Fallback image sits behind the video: if the video fails to decode
+                                     (common on mobile with .mov/HEVC files), we hide the video via JS
+                                     and this photo shows instead of a black box. --}}
+                                <div class="hero-slide-bg" style="background-image: url('{{ asset('assets/images/cars/hero-car.png') }}'); background-color:#111;">
                                     <div class="video-container-wrapper">
-                                        <video autoplay loop muted playsinline class="video-direct">
-                                            <source src="{{ asset('storage/' . $filePath) }}" type="video/{{ $ext == 'mov' ? 'mp4' : $ext }}">
+                                        <video autoplay loop muted playsinline class="video-direct"
+                                               onerror="this.closest('.video-container-wrapper').style.display='none';">
+                                            <source src="{{ asset('storage/' . $filePath) }}" type="video/{{ $ext == 'mov' ? 'quicktime' : $ext }}">
                                         </video>
                                     </div>
                                     <div class="hero-gradient-overlay"></div>
