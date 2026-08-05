@@ -54,27 +54,14 @@
         /* Header Banner */
         .header-banner {
             background-color: #0b1a30;
-            color: #ffffff;
-            padding: 18px 30px;
-            height: 30px;
+            padding: 14px 30px;
+            height: 34px;
             border-bottom: 4px solid #ED1C24;
+            text-align: {{ $floatLogo }};
         }
-        .header-logo {
-            float: {{ $floatLogo }};
-            font-size: 20px;
-            font-weight: bold;
-            letter-spacing: 1px;
-            color: #ffffff;
-        }
-        .header-logo span {
-            color: #ED1C24;
-        }
-        .header-car-name {
-            float: {{ $floatName }};
-            font-size: 14px;
-            font-weight: bold;
-            margin-top: 4px;
-            color: #e0e0e0;
+        .header-logo-img {
+            height: 34px;
+            width: auto;
         }
         
         /* Content Container */
@@ -157,6 +144,15 @@
             text-align: {{ $textAlign }};
         }
 
+        /* Specifications & Features: kept as two independent sections with breathing room between them */
+        .feature-section {
+            margin-bottom: 35px;
+            page-break-inside: avoid;
+        }
+        .feature-section:last-child {
+            margin-bottom: 0;
+        }
+
         /* Features Table */
         .features-table {
             width: 100%;
@@ -205,8 +201,7 @@
     <!-- PAGE 1: Intro & Specs -->
     <div class="page">
         <div class="header-banner">
-            <div class="header-logo">GR <span>MOTORS</span></div>
-            <div class="header-car-name">{{ $fmt($carNameTrans) }} {{ $car->year }}</div>
+            <img src="{{ public_path('assets/images/logo.png') }}" class="header-logo-img" alt="GR Motors">
             <div class="clear"></div>
         </div>
         
@@ -273,40 +268,59 @@
     @if($car->features_list->count() > 0 || $car->specifications->count() > 0)
     <div class="page">
         <div class="header-banner">
-            <div class="header-logo">GR <span>MOTORS</span></div>
-            <div class="header-car-name">{{ $fmt($carNameTrans) }} {{ $car->year }}</div>
+            <img src="{{ public_path('assets/images/logo.png') }}" class="header-logo-img" alt="GR Motors">
             <div class="clear"></div>
         </div>
         
         <div class="content">
-            <div class="section-title">{{ $tr('المواصفات والمميزات', 'Features & Specifications') }}</div>
-            
-            <table class="features-table">
-                {{-- Merge Specifications and Features List into one list with locale translation and reshaping --}}
-                @php
-                    $allFeatures = collect();
-                    foreach($car->specifications as $spec) {
-                        $specName = method_exists($spec, 'getTranslation') ? ($spec->getTranslation('name', $locale, false) ?: $spec->name) : $spec->name;
-                        $allFeatures->push($fmt($specName));
-                    }
-                    foreach($car->features_list as $feat) {
-                        $featName = method_exists($feat, 'getTranslation') ? ($feat->getTranslation('name', $locale, false) ?: $feat->name) : $feat->name;
-                        $allFeatures->push($fmt($featName));
-                    }
-                    $chunks = $allFeatures->chunk(4);
-                @endphp
-                
-                @foreach($chunks as $chunk)
-                    <tr>
-                        @foreach($chunk as $item)
-                            <td><span class="feature-bullet">&#10003;</span> {{ $item }}</td>
+            @php
+                $specNames = $car->specifications->map(function($spec) use ($locale, $fmt) {
+                    $name = method_exists($spec, 'getTranslation') ? ($spec->getTranslation('name', $locale, false) ?: $spec->name) : $spec->name;
+                    return $fmt($name);
+                });
+                $featureNames = $car->features_list->map(function($feat) use ($locale, $fmt) {
+                    $name = method_exists($feat, 'getTranslation') ? ($feat->getTranslation('name', $locale, false) ?: $feat->name) : $feat->name;
+                    return $fmt($name);
+                });
+            @endphp
+
+            @if($specNames->count() > 0)
+                <div class="feature-section">
+                    <div class="section-title">{{ $tr('المواصفات', 'Specifications') }}</div>
+                    <table class="features-table">
+                        @foreach($specNames->chunk(4) as $chunk)
+                            <tr>
+                                @foreach($chunk as $item)
+                                    <td><span class="feature-bullet">&#10003;</span> {{ $item }}</td>
+                                @endforeach
+                                @for($i = $chunk->count(); $i < 4; $i++)
+                                    <td></td>
+                                @endfor
+                            </tr>
                         @endforeach
-                        @for($i = $chunk->count(); $i < 4; $i++)
-                            <td></td>
-                        @endfor
-                    </tr>
-                @endforeach
-            </table>
+                    </table>
+                </div>
+            @endif
+
+            @if($featureNames->count() > 0)
+                {{-- Force a fresh page for the features section when the specifications list is long,
+                     so the two lists never end up crammed together on the same page. --}}
+                <div class="feature-section" @if($specNames->count() > 8) style="page-break-before: always;" @endif>
+                    <div class="section-title">{{ $tr('المميزات', 'Features') }}</div>
+                    <table class="features-table">
+                        @foreach($featureNames->chunk(4) as $chunk)
+                            <tr>
+                                @foreach($chunk as $item)
+                                    <td><span class="feature-bullet">&#10003;</span> {{ $item }}</td>
+                                @endforeach
+                                @for($i = $chunk->count(); $i < 4; $i++)
+                                    <td></td>
+                                @endfor
+                            </tr>
+                        @endforeach
+                    </table>
+                </div>
+            @endif
         </div>
     </div>
     @endif
@@ -324,8 +338,7 @@
         @foreach($exteriorImages->chunk(2) as $index => $chunk)
             <div class="page">
                 <div class="header-banner">
-                    <div class="header-logo">GR <span>MOTORS</span></div>
-                    <div class="header-car-name">{{ $fmt($carNameTrans) }} {{ $car->year }}</div>
+                    <img src="{{ public_path('assets/images/logo.png') }}" class="header-logo-img" alt="GR Motors">
                     <div class="clear"></div>
                 </div>
                 
@@ -352,8 +365,7 @@
         @foreach($interiorImages->chunk(2) as $index => $chunk)
             <div class="page">
                 <div class="header-banner">
-                    <div class="header-logo">GR <span>MOTORS</span></div>
-                    <div class="header-car-name">{{ $fmt($carNameTrans) }} {{ $car->year }}</div>
+                    <img src="{{ public_path('assets/images/logo.png') }}" class="header-logo-img" alt="GR Motors">
                     <div class="clear"></div>
                 </div>
                 
