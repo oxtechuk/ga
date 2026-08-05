@@ -4773,6 +4773,61 @@ i.bi.bi-patch-check.fs-5 {
   gap: 20px;
 }
 
+/* Branch entries: same typographic language as the Quick Links / Services lists */
+.footer-branch-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.footer-branch-name {
+  margin-bottom: 0;
+  font-weight: 700;
+  color: #555;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  text-align: right;
+}
+
+.footer-branch-tag {
+  font-size: 11px;
+  font-weight: 800;
+  color: #EE1E26;
+  background: rgba(238, 30, 38, 0.08);
+  padding: 2px 10px;
+  border-radius: 20px;
+}
+
+.footer-branch-sub {
+  font-size: 13px;
+  color: #888;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  text-align: right;
+}
+
+.footer-branch-sub i {
+  font-size: 12px;
+  color: #ccc;
+}
+
+.footer-branch-sub a {
+  color: #888;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.footer-branch-sub a:hover {
+  color: #EE1E26;
+}
+
 .contact-premium-item {
   display: flex;
   align-items: center;
@@ -4807,33 +4862,6 @@ i.bi.bi-patch-check.fs-5 {
   border-radius: 50%;
   font-size: 18px;
   flex-shrink: 0;
-}
-
-.footer-branch-card { }
-
-.footer-branch-badge {
-  font-size: 11px;
-  margin-bottom: 4px;
-}
-
-.footer-branch-badge.bg-danger {
-  background: #EE1E26;
-  color: #fff;
-}
-
-.footer-branch-badge.bg-primary {
-  background: #0ea5e9;
-  color: #fff;
-}
-
-.footer-branch-info {
-  font-size: 14px;
-}
-
-.footer-branch-info i {
-  font-size: 15px;
-  width: 16px;
-  text-align: center;
 }
 
 /* 3. Footer Bottom */

@@ -612,60 +612,52 @@
                     <h4 class="footer-title-premium">{{ __('فروعنا وتواصلنا') }}</h4>
                     <div class="contact-premium-list">
                         {{-- Branch 1: Jeddah --}}
-                        <div class="footer-branch-card border-bottom pb-3 mb-3" style="border-color: rgba(0,0,0,0.08) !important;">
-                            <div class="d-flex align-items-center gap-2 mb-2">
-                                <span class="cp-icon" style="color: #EE1E26;"><i class="bi bi-geo-alt-fill"></i></span>
-                                <div>
-                                    <span class="badge bg-danger text-white footer-branch-badge">{{ __('الفرع الرئيسي') }}</span>
-                                    <strong class="d-block">{{ $globalSettings['branch_1_name_' . App::getLocale()] ?? ($globalSettings['branch_1_name_ar'] ?? __('فرع جدة — حي الجوهرة')) }}</strong>
-                                </div>
+                        <div class="footer-branch-item">
+                            <div class="footer-branch-name">
+                                <span class="dot"></span>
+                                {{ $globalSettings['branch_1_name_' . App::getLocale()] ?? ($globalSettings['branch_1_name_ar'] ?? __('فرع جدة — حي الجوهرة')) }}
+                                <span class="footer-branch-tag">{{ __('الفرع الرئيسي') }}</span>
                             </div>
-                            <div class="footer-branch-info">
-                                <div class="d-flex align-items-start gap-2 mb-1 text-muted">
-                                    <i class="bi bi-pin-map text-danger mt-1"></i>
-                                    <span>{{ $globalSettings['branch_1_address_' . App::getLocale()] ?? ($globalSettings['branch_1_address_ar'] ?? ($globalSettings['contact_address'] ?? __('جدة، حي الجوهرة، معارض السيارات، معرض جي آر'))) }}</span>
-                                </div>
-                                <div class="d-flex align-items-center gap-2 mb-1 text-muted">
-                                    <i class="bi bi-telephone text-danger"></i>
-                                    <a href="tel:{{ $globalSettings['branch_1_phone'] ?? ($globalSettings['contact_phone'] ?? '0549088126') }}" class="text-dark fw-bold text-decoration-none" dir="ltr">
-                                        {{ $globalSettings['branch_1_phone'] ?? ($globalSettings['contact_phone'] ?? '0549088126') }}
-                                    </a>
-                                </div>
-                                <div class="d-flex align-items-center gap-2 text-muted">
-                                    <i class="bi bi-clock text-danger"></i>
-                                    <span>{{ __('السبت – الخميس: 9:00 ص – 10:00 م') }}</span>
-                                </div>
+                            <div class="footer-branch-sub">
+                                <span>{{ $globalSettings['branch_1_address_' . App::getLocale()] ?? ($globalSettings['branch_1_address_ar'] ?? ($globalSettings['contact_address'] ?? __('جدة، حي الجوهرة، معارض السيارات، معرض جي آر'))) }}</span>
+                                <i class="bi bi-geo-alt"></i>
+                            </div>
+                            <div class="footer-branch-sub">
+                                <a href="tel:{{ $globalSettings['branch_1_phone'] ?? ($globalSettings['contact_phone'] ?? '0549088126') }}" dir="ltr">
+                                    {{ $globalSettings['branch_1_phone'] ?? ($globalSettings['contact_phone'] ?? '0549088126') }}
+                                </a>
+                                <i class="bi bi-telephone"></i>
+                            </div>
+                            <div class="footer-branch-sub">
+                                <span>{{ __('السبت – الخميس: 9:00 ص – 10:00 م') }}</span>
+                                <i class="bi bi-clock"></i>
                             </div>
                         </div>
 
                         {{-- Branch 2: Makkah --}}
-                        <div class="footer-branch-card border-bottom pb-3 mb-3" style="border-color: rgba(0,0,0,0.08) !important;">
-                            <div class="d-flex align-items-center gap-2 mb-2">
-                                <span class="cp-icon" style="color:#0ea5e9;"><i class="bi bi-geo-alt-fill"></i></span>
-                                <div>
-                                    <span class="badge bg-primary text-white footer-branch-badge">{{ __('فرع مكة المكرمة') }}</span>
-                                    <strong class="d-block">{{ $globalSettings['branch_2_name_' . App::getLocale()] ?? ($globalSettings['branch_2_name_ar'] ?? __('فرع مكة المكرمة — حي ولي العهد')) }}</strong>
-                                </div>
+                        <div class="footer-branch-item">
+                            <div class="footer-branch-name">
+                                <span class="dot"></span>
+                                {{ $globalSettings['branch_2_name_' . App::getLocale()] ?? ($globalSettings['branch_2_name_ar'] ?? __('فرع مكة المكرمة — حي ولي العهد')) }}
+                                <span class="footer-branch-tag">{{ __('فرع مكة المكرمة') }}</span>
                             </div>
-                            <div class="footer-branch-info">
-                                <div class="d-flex align-items-start gap-2 mb-1 text-muted">
-                                    <i class="bi bi-pin-map text-primary mt-1"></i>
-                                    <span>@if(App::getLocale() == 'en')
-                                        {{ $globalSettings['branch_2_address_en'] ?? 'Ibrahim Al-Khalil Road, Walyal Ahd Dist., Makkah, Saudi Arabia' }}
-                                    @else
-                                        {{ $globalSettings['branch_2_address_ar'] ?? __('مكة المكرمة، حي ولي العهد، طريق إبراهيم الخليل') }}
-                                    @endif</span>
-                                </div>
-                                <div class="d-flex align-items-center gap-2 mb-1 text-muted">
-                                    <i class="bi bi-telephone text-primary"></i>
-                                    <a href="tel:{{ $globalSettings['branch_2_phone'] ?? '0546376229' }}" class="text-dark fw-bold text-decoration-none" dir="ltr">
-                                        {{ $globalSettings['branch_2_phone'] ?? '0546376229' }}
-                                    </a>
-                                </div>
-                                <div class="d-flex align-items-center gap-2 text-muted">
-                                    <i class="bi bi-clock text-primary"></i>
-                                    <span>{{ __('السبت – الخميس: 9:00 ص – 10:00 م') }}</span>
-                                </div>
+                            <div class="footer-branch-sub">
+                                <span>@if(App::getLocale() == 'en')
+                                    {{ $globalSettings['branch_2_address_en'] ?? 'Ibrahim Al-Khalil Road, Walyal Ahd Dist., Makkah, Saudi Arabia' }}
+                                @else
+                                    {{ $globalSettings['branch_2_address_ar'] ?? __('مكة المكرمة، حي ولي العهد، طريق إبراهيم الخليل') }}
+                                @endif</span>
+                                <i class="bi bi-geo-alt"></i>
+                            </div>
+                            <div class="footer-branch-sub">
+                                <a href="tel:{{ $globalSettings['branch_2_phone'] ?? '0546376229' }}" dir="ltr">
+                                    {{ $globalSettings['branch_2_phone'] ?? '0546376229' }}
+                                </a>
+                                <i class="bi bi-telephone"></i>
+                            </div>
+                            <div class="footer-branch-sub">
+                                <span>{{ __('السبت – الخميس: 9:00 ص – 10:00 م') }}</span>
+                                <i class="bi bi-clock"></i>
                             </div>
                         </div>
 
