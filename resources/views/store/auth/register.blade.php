@@ -292,7 +292,7 @@
                 @include('store.partials.recaptcha')
 
                 <button type="submit" class="gr-btn-primary">
-                    {{ __('اشترك بالبريد الإلكتروني') }}
+                    {{ __('إنشاء حساب بالبريد الإلكتروني') }}
                 </button>
             </form>
 
