@@ -1,6 +1,6 @@
 @extends('store.layouts.app')
 @section('title', __('الرئيسية') . ' | ' . (is_array($globalSettings['site_name'] ?? null) ? ($globalSettings['site_name'][App::getLocale()] ?? ($globalSettings['site_name']['ar'] ?? 'GR Motors')) : ($globalSettings['site_name'] ?? 'GR Motors')))
-@section('meta_description', __('اكتشف مجموعتنا الحصرية من أفخم السيارات في العالم. نقدم لك تجربة قيادة لا تُنسى مع أرقى الموديلات والخدمات المتميزة.  '))
+@section('meta_description', __('اكتشف مجموعتنا الحصرية من أفخم السيارات في العالم. نقدم لك تجربة قيادة لا تُنسى مع أرقى الموديلات والخدمات المتميزة.'))
 
 @section('css')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
@@ -236,8 +236,10 @@
 
         @media (max-width: 991px) {
             .hero-slider-section {
-                height: 60vh;
-                min-height: 400px;
+                /* Closer to the video's native 16:9 ratio so object-fit: cover
+                   crops less horizontally instead of zooming into the center */
+                height: 48vh;
+                min-height: 320px;
             }
             .hero-bottom-controls {
                 flex-direction: column-reverse;
@@ -266,6 +268,9 @@
         }
 @media (max-width: 768px) {
     .swiper-pagination-hero {
+    display: none;
+}
+    .hero-nav-capsule {
     display: none;
 }
  .hero-bottom-controls {
@@ -1428,7 +1433,7 @@
                     <button class="car-card__btn text-center">{{ __('عرض') }}</button>
                     <div class="car-card__price-wrap">
                       <div class="car-card__price-label">{{ __('السعر') }}</div>
-                      <div class="car-card__price"><span>﷼</span> {{ is_numeric($item->price) ? number_format($item->price) : $item->price }}</div>
+                      <div class="car-card__price"><span>{!! __('ريال') !!}</span> {{ is_numeric($item->price) ? number_format($item->price) : $item->price }}</div>
                     </div>
                   </div>
                 </div>
@@ -1446,7 +1451,7 @@
             @if($hero->badge_text)
               <span class="car-hero__badge-top">{{ $hero->badge_text }}</span>
             @endif
-            <button class="car-hero__fav" aria-label="أضف إلى المفضلة">
+            <button class="car-hero__fav" aria-label="{{ __('أضف إلى المفضلة') }}">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
             </button>
             <div class="car-hero__content">
@@ -1485,7 +1490,7 @@
                 <a href="{{ $hero->link ?? '#' }}" class="car-hero__btn text-center">{{ __('التفاصيل') }}</a>
                 <div class="car-hero__price-wrap">
                   <div class="car-hero__price-label">{{ __('السعر يبدأ من') }}</div>
-                  <div class="car-hero__price"><span>﷼</span> {{ is_numeric($hero->price) ? number_format($hero->price) : $hero->price }}</div>
+                  <div class="car-hero__price"><span>{!! __('ريال') !!}</span> {{ is_numeric($hero->price) ? number_format($hero->price) : $hero->price }}</div>
                 </div>
               </div>
             </div>

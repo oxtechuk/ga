@@ -12,7 +12,7 @@ class Booking extends Model
         'user_id', 'car_id', 'assigned_to', 'client_name', 'client_phone', 'client_email',
         'down_payment', 'duration_years', 'interest_rate', 'monthly_installment',
         'total_price', 'notes', 'status', 'source', 'last_contacted_at',
-        'booking_type', 'location',
+        'booking_type', 'location', 'locale',
         // HyperPay Payment Fields
         'payment_status', 'payment_amount', 'payment_transaction_id',
         'payment_result_code', 'payment_result_description',
@@ -21,17 +21,17 @@ class Booking extends Model
 
     protected $casts = [
         'last_contacted_at' => 'datetime',
-        'payment_at'        => 'datetime',
-        'payment_amount'    => 'decimal:2',
+        'payment_at' => 'datetime',
+        'payment_amount' => 'decimal:2',
     ];
 
     const BOOKING_TYPES = ['test_drive', 'purchase', 'inquiry'];
 
     const PAYMENT_STATUSES = [
-        'none'    => ['label' => 'لم يدفع',       'color' => 'secondary'],
+        'none' => ['label' => 'لم يدفع',       'color' => 'secondary'],
         'pending' => ['label' => 'جاري الدفع',    'color' => 'warning'],
-        'paid'    => ['label' => 'مدفوع ✓',       'color' => 'success'],
-        'failed'  => ['label' => 'فشل الدفع',     'color' => 'danger'],
+        'paid' => ['label' => 'مدفوع ✓',       'color' => 'success'],
+        'failed' => ['label' => 'فشل الدفع',     'color' => 'danger'],
     ];
 
     const BOOKING_TYPES_LABELS = [
@@ -40,12 +40,26 @@ class Booking extends Model
         'inquiry' => 'استفسار',
     ];
 
+    const BOOKING_TYPES_LABELS_EN = [
+        'test_drive' => 'Test Drive',
+        'purchase' => 'Purchase',
+        'inquiry' => 'Inquiry',
+    ];
+
     const STATUSES = [
         'new' => ['label' => 'جديد',          'color' => 'primary'],
         'contacted' => ['label' => 'تم التواصل',     'color' => 'info'],
         'interested' => ['label' => 'مهتم',           'color' => 'warning'],
         'rejected' => ['label' => 'مرفوض',          'color' => 'danger'],
         'sold' => ['label' => 'تم البيع ✓',     'color' => 'success'],
+    ];
+
+    const STATUSES_EN = [
+        'new' => ['label' => 'New', 'color' => 'primary'],
+        'contacted' => ['label' => 'Contacted', 'color' => 'info'],
+        'interested' => ['label' => 'Interested', 'color' => 'warning'],
+        'rejected' => ['label' => 'Rejected', 'color' => 'danger'],
+        'sold' => ['label' => 'Sold ✓', 'color' => 'success'],
     ];
 
     public function user(): BelongsTo

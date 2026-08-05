@@ -287,6 +287,8 @@
                            required>
                 </div>
 
+                @include('store.partials.recaptcha')
+
                 <button type="submit" class="gr-btn-primary">
                     {{ __('اشترك بالبريد الإلكتروني') }}
                 </button>

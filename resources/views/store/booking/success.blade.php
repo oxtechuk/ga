@@ -54,11 +54,11 @@
                                 <i class="bi bi-credit-card-2-front-fill text-success fs-5"></i>
                             </div>
                             <div class="flex-grow-1">
-                                <div class="fw-bold text-success small mb-0">✅ تم تأكيد الدفع بنجاح</div>
+                                <div class="fw-bold text-success small mb-0">✅ {{ __('تم تأكيد الدفع بنجاح') }}</div>
                                 <div class="text-muted" style="font-size:12px;">
-                                    المبلغ المدفوع: <strong>{{ number_format($booking->payment_amount ?? 0) }} ريال</strong>
+                                    {{ __('المبلغ المدفوع:') }} <strong>{{ number_format($booking->payment_amount ?? 0) }} {!! __('ريال') !!}</strong>
                                     @if($booking->payment_transaction_id)
-                                        | رقم المعاملة: <code style="font-size:11px;">{{ $booking->payment_transaction_id }}</code>
+                                        | {{ __('رقم المعاملة:') }} <code style="font-size:11px;">{{ $booking->payment_transaction_id }}</code>
                                     @endif
                                 </div>
                             </div>

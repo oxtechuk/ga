@@ -458,6 +458,8 @@
                         <textarea id="cover_letter" name="cover_letter" class="form-control-premium" rows="5" placeholder="{{ __('اكتب نبذة مختصرة عن مؤهلاتك وخبراتك التي تجعلك مناسباً لفريقنا...') }}">{{ old('cover_letter') }}</textarea>
                     </div>
 
+                    @include('store.partials.recaptcha')
+
                     <button type="submit" class="btn-submit-premium">
                         <span>{{ __('إرسال طلب الانضمام') }}</span>
                         <i class="bi bi-send-fill"></i>

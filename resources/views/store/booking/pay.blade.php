@@ -1,6 +1,6 @@
-@extends('partials.Layouts.store-master')
-@section('title', 'الدفع الآمن | حجز سيارة')
-@section('meta_description', 'أدخل بيانات بطاقتك لإتمام عملية حجز السيارة بأمان')
+@extends('store.layouts.app')
+@section('title', __('الدفع الآمن') . ' | ' . __('حجز سيارة'))
+@section('meta_description', __('أدخل بيانات بطاقتك لإتمام عملية حجز السيارة بأمان'))
 
 @section('content')
 <div class="py-5" style="min-height:80vh; background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0f0f23 100%);">
@@ -14,8 +14,8 @@
                         style="width:70px;height:70px;background:rgba(244,164,23,0.15);border:2px solid #f4a417;">
                         <i class="bi bi-shield-lock-fill fs-2" style="color:#f4a417;"></i>
                     </div>
-                    <h2 class="fw-bold text-white mb-1">الدفع الآمن</h2>
-                    <p class="text-white-50 small">رسوم حجز السيارة — مدفوعاتك محمية بتشفير SSL</p>
+                    <h2 class="fw-bold text-white mb-1">{{ __('الدفع الآمن') }}</h2>
+                    <p class="text-white-50 small">{{ __('رسوم حجز السيارة — مدفوعاتك محمية بتشفير SSL') }}</p>
                 </div>
 
                 {{-- Booking Summary --}}
@@ -23,12 +23,12 @@
                     <div class="card-body p-4" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <p class="text-white-50 small mb-1">الحجز</p>
-                                <h6 class="text-white fw-bold mb-0">{{ $booking->car?->name ?? 'حجز سيارة' }}</h6>
+                                <p class="text-white-50 small mb-1">{{ __('الحجز') }}</p>
+                                <h6 class="text-white fw-bold mb-0">{{ $booking->car?->name ?? __('حجز سيارة') }}</h6>
                                 <p class="text-white-50 small mb-0">{{ $booking->client_name }}</p>
                             </div>
                             <div class="text-end">
-                                <p class="text-white-50 small mb-1">رسوم الحجز</p>
+                                <p class="text-white-50 small mb-1">{{ __('رسوم الحجز') }}</p>
                                 <h4 class="fw-bold mb-0" style="color:#f4a417;">
                                     {{ number_format($bookingFee) }}
                                     <small class="fs-6 text-white-50">{{ $currency }}</small>
@@ -56,7 +56,7 @@
 
                             {{-- Card Brand --}}
                             <div class="mb-4">
-                                <label class="form-label fw-bold small text-muted mb-2">نوع البطاقة</label>
+                                <label class="form-label fw-bold small text-muted mb-2">{{ __('نوع البطاقة') }}</label>
                                 <div class="d-flex gap-2">
                                     <label class="flex-fill" style="cursor:pointer;">
                                         <input type="radio" name="card_brand" value="VISA" class="d-none card-brand-radio" checked>
@@ -83,7 +83,7 @@
 
                             {{-- Card Number --}}
                             <div class="mb-3">
-                                <label class="form-label fw-bold small text-muted">رقم البطاقة</label>
+                                <label class="form-label fw-bold small text-muted">{{ __('رقم البطاقة') }}</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light border-0">
                                         <i class="bi bi-credit-card text-muted" id="cardIcon"></i>
@@ -103,10 +103,10 @@
 
                             {{-- Card Holder --}}
                             <div class="mb-3">
-                                <label class="form-label fw-bold small text-muted">اسم حامل البطاقة</label>
+                                <label class="form-label fw-bold small text-muted">{{ __('اسم حامل البطاقة') }}</label>
                                 <input type="text" name="card_holder"
                                     class="form-control bg-light border-0 py-2"
-                                    placeholder="الاسم كما هو مكتوب على البطاقة"
+                                    placeholder="{{ __('الاسم كما هو مكتوب على البطاقة') }}"
                                     dir="ltr"
                                     autocomplete="cc-name"
                                     required>
@@ -118,7 +118,7 @@
                             {{-- Expiry & CVV --}}
                             <div class="row g-3 mb-4">
                                 <div class="col-6">
-                                    <label class="form-label fw-bold small text-muted">تاريخ الانتهاء</label>
+                                    <label class="form-label fw-bold small text-muted">{{ __('تاريخ الانتهاء') }}</label>
                                     <input type="text" id="cardExpiry"
                                         class="form-control bg-light border-0 py-2 font-monospace text-center"
                                         placeholder="MM / YY"
@@ -129,14 +129,14 @@
                                     <input type="hidden" name="card_expiry_month" id="cardExpiryMonth">
                                     <input type="hidden" name="card_expiry_year" id="cardExpiryYear">
                                     @error('card_expiry_month')
-                                    <div class="text-danger small mt-1">تاريخ انتهاء غير صحيح</div>
+                                    <div class="text-danger small mt-1">{{ __('تاريخ انتهاء غير صحيح') }}</div>
                                     @enderror
                                 </div>
                                 <div class="col-6">
                                     <label class="form-label fw-bold small text-muted">
                                         CVV
                                         <button type="button" class="btn btn-link p-0 ms-1 text-muted small"
-                                            data-bs-toggle="tooltip" title="الرقم المكون من 3-4 أرقام على ظهر البطاقة">
+                                            data-bs-toggle="tooltip" title="{{ __('الرقم المكون من 3-4 أرقام على ظهر البطاقة') }}">
                                             <i class="bi bi-question-circle"></i>
                                         </button>
                                     </label>
@@ -165,14 +165,14 @@
                                 class="btn w-100 py-3 fw-bold rounded-3 text-white border-0 fs-6"
                                 style="background: linear-gradient(135deg, #f4a417, #e8920a);">
                                 <i class="bi bi-lock-fill me-2"></i>
-                                ادفع {{ number_format($bookingFee) }} {{ $currency }} وأكمل الحجز
+                                {{ __('ادفع :amount :currency وأكمل الحجز', ['amount' => number_format($bookingFee), 'currency' => $currency]) }}
                             </button>
 
                             {{-- Processing Overlay (يظهر عند الإرسال) --}}
                             <div id="processingOverlay" class="d-none text-center py-4">
                                 <div class="spinner-border text-warning mb-3" style="width:3rem;height:3rem;"></div>
-                                <p class="fw-bold text-dark mb-1">جاري معالجة الدفع...</p>
-                                <p class="text-muted small mb-0">لا تغلق هذه الصفحة أو تضغط زر الرجوع</p>
+                                <p class="fw-bold text-dark mb-1">{{ __('جاري معالجة الدفع...') }}</p>
+                                <p class="text-muted small mb-0">{{ __('لا تغلق هذه الصفحة أو تضغط زر الرجوع') }}</p>
                             </div>
 
                             {{-- Security Badges --}}
@@ -189,9 +189,9 @@
                 <div class="text-center mt-4">
                     <a href="{{ route('store.booking.success', $booking->id) }}"
                         class="text-white-50 small text-decoration-none"
-                        onclick="return confirm('هل تريد إكمال الحجز بدون دفع رسوم الحجز؟')">
+                        onclick="return confirm('{{ __('هل تريد إكمال الحجز بدون دفع رسوم الحجز؟') }}')">
                         <i class="bi bi-arrow-left me-1"></i>
-                        إكمال الحجز بدون دفع (الدفع اختياري)
+                        {{ __('إكمال الحجز بدون دفع (الدفع اختياري)') }}
                     </a>
                 </div>
 
@@ -277,7 +277,7 @@ function handlePaymentSubmit(e) {
     var year  = document.getElementById('cardExpiryYear').value;
     if (!month || !year || parseInt(month) < 1 || parseInt(month) > 12) {
         e.preventDefault();
-        alert('تاريخ انتهاء البطاقة غير صحيح');
+        alert('{{ __('تاريخ انتهاء البطاقة غير صحيح') }}');
         return false;
     }
 
@@ -297,7 +297,7 @@ function handlePaymentSubmit(e) {
             btn.style.display = '';
             overlay.classList.add('d-none');
             isSubmitting = false;
-            alert('انتهت مهلة الدفع. حاول مرة أخرى.');
+            alert('{{ __('انتهت مهلة الدفع. حاول مرة أخرى.') }}');
         }
     }, 30000);
 

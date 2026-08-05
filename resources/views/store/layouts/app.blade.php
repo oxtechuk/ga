@@ -34,7 +34,7 @@
             $siteName = $siteName[App::getLocale()] ?? ($siteName['ar'] ?? 'GR Motors');
         }
         $metaTitle = $globalSettings['meta_title'] ?? $siteName;
-        $metaDescription = $globalSettings['meta_description'] ?? __('GR Motors - معرض سيارات فاخر');
+        $metaDescription = $globalSettings['meta_description'] ?? __('GR Motors') . ' - ' . __('معرض سيارات فاخر');
         $metaKeywords = $globalSettings['meta_keywords'] ?? '';
     @endphp
     <title>@yield('title', $metaTitle)</title>
@@ -388,7 +388,7 @@
                         </a>
                         <div class="nav-dropdown-menu" id="aboutDropdownMenu">
                             <a href="{{ route('store.about') }}" class="{{ request()->routeIs('store.about') ? 'active' : '' }}">
-                                <i class="bi bi-info-circle me-2 text-danger"></i> {{ __('من نحن') }}
+                                {{ __('من نحن') }}
                             </a>
                             @php
                                 $locale = App::getLocale();
@@ -410,13 +410,12 @@
                                 }
                             @endphp
                             @if($portfolioUrl)
-                            <a href="{{ $portfolioUrl }}" target="_blank" download>
-                                <i class="bi bi-file-earmark-pdf me-2 text-danger"></i>
+                            <a href="{{ $portfolioUrl }}" target="_blank">
                                 {{ __('البرتفوليو') }}
                             </a>
                             @endif
                             <a href="{{ route('store.faq') }}" class="{{ request()->routeIs('store.faq') ? 'active' : '' }}">
-                                <i class="bi bi-question-circle me-2 text-danger"></i> {{ __('الأسئلة الشائعة') }}
+                                {{ __('الأسئلة الشائعة') }}
                             </a>
                         </div>
                     </div>
@@ -612,24 +611,62 @@
                 <div class="footer-premium-col contact-col">
                     <h4 class="footer-title-premium">{{ __('فروعنا وتواصلنا') }}</h4>
                     <div class="contact-premium-list">
-                        {{-- Branch 1: Riyadh --}}
-                        <div class="contact-premium-item border-bottom pb-2 mb-2" style="border-color: rgba(255,255,255,0.08) !important;">
-                            <div class="cp-info">
-                                <span class="cp-label text-danger fw-bold">{{ __('📍 فرع الرياض (الرئيسي)') }}</span>
-                                <strong>{{ $globalSettings['contact_address'] ?? __('طريق خريص / حي الشفاء') }}</strong>
-                                <div class="small text-muted" dir="ltr">{{ $globalSettings['contact_phone'] ?? '+966 054 908 8126' }}</div>
+                        {{-- Branch 1: Jeddah --}}
+                        <div class="footer-branch-card border-bottom pb-3 mb-3" style="border-color: rgba(0,0,0,0.08) !important;">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="cp-icon" style="color: #EE1E26;"><i class="bi bi-geo-alt-fill"></i></span>
+                                <div>
+                                    <span class="badge bg-danger text-white footer-branch-badge">{{ __('الفرع الرئيسي') }}</span>
+                                    <strong class="d-block">{{ $globalSettings['branch_1_name_' . App::getLocale()] ?? ($globalSettings['branch_1_name_ar'] ?? __('فرع جدة — حي الجوهرة')) }}</strong>
+                                </div>
                             </div>
-                            <div class="cp-icon" style="color: #EE1E26;"><i class="bi bi-geo-alt-fill"></i></div>
+                            <div class="footer-branch-info">
+                                <div class="d-flex align-items-start gap-2 mb-1 text-muted">
+                                    <i class="bi bi-pin-map text-danger mt-1"></i>
+                                    <span>{{ $globalSettings['branch_1_address_' . App::getLocale()] ?? ($globalSettings['branch_1_address_ar'] ?? ($globalSettings['contact_address'] ?? __('جدة، حي الجوهرة، معارض السيارات، معرض جي آر'))) }}</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 mb-1 text-muted">
+                                    <i class="bi bi-telephone text-danger"></i>
+                                    <a href="tel:{{ $globalSettings['branch_1_phone'] ?? ($globalSettings['contact_phone'] ?? '0549088126') }}" class="text-dark fw-bold text-decoration-none" dir="ltr">
+                                        {{ $globalSettings['branch_1_phone'] ?? ($globalSettings['contact_phone'] ?? '0549088126') }}
+                                    </a>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 text-muted">
+                                    <i class="bi bi-clock text-danger"></i>
+                                    <span>{{ __('السبت – الخميس: 9:00 ص – 10:00 م') }}</span>
+                                </div>
+                            </div>
                         </div>
 
-                        {{-- Branch 2: Jeddah --}}
-                        <div class="contact-premium-item border-bottom pb-2 mb-2" style="border-color: rgba(255,255,255,0.08) !important;">
-                            <div class="cp-info">
-                                <span class="cp-label text-info fw-bold">{{ __('📍 فرع جدة (الغربية)') }}</span>
-                                <strong>{{ __('طريق المدينة المنورة / حي البوادي') }}</strong>
-                                <div class="small text-muted" dir="ltr">+966 050 123 4567</div>
+                        {{-- Branch 2: Makkah --}}
+                        <div class="footer-branch-card border-bottom pb-3 mb-3" style="border-color: rgba(0,0,0,0.08) !important;">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="cp-icon" style="color:#0ea5e9;"><i class="bi bi-geo-alt-fill"></i></span>
+                                <div>
+                                    <span class="badge bg-primary text-white footer-branch-badge">{{ __('فرع مكة المكرمة') }}</span>
+                                    <strong class="d-block">{{ $globalSettings['branch_2_name_' . App::getLocale()] ?? ($globalSettings['branch_2_name_ar'] ?? __('فرع مكة المكرمة — حي ولي العهد')) }}</strong>
+                                </div>
                             </div>
-                            <div class="cp-icon" style="color:#0ea5e9;"><i class="bi bi-geo-alt-fill"></i></div>
+                            <div class="footer-branch-info">
+                                <div class="d-flex align-items-start gap-2 mb-1 text-muted">
+                                    <i class="bi bi-pin-map text-primary mt-1"></i>
+                                    <span>@if(App::getLocale() == 'en')
+                                        {{ $globalSettings['branch_2_address_en'] ?? 'Ibrahim Al-Khalil Road, Walyal Ahd Dist., Makkah, Saudi Arabia' }}
+                                    @else
+                                        {{ $globalSettings['branch_2_address_ar'] ?? __('مكة المكرمة، حي ولي العهد، طريق إبراهيم الخليل') }}
+                                    @endif</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 mb-1 text-muted">
+                                    <i class="bi bi-telephone text-primary"></i>
+                                    <a href="tel:{{ $globalSettings['branch_2_phone'] ?? '0546376229' }}" class="text-dark fw-bold text-decoration-none" dir="ltr">
+                                        {{ $globalSettings['branch_2_phone'] ?? '0546376229' }}
+                                    </a>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 text-muted">
+                                    <i class="bi bi-clock text-primary"></i>
+                                    <span>{{ __('السبت – الخميس: 9:00 ص – 10:00 م') }}</span>
+                                </div>
+                            </div>
                         </div>
 
                         {{-- Email & WhatsApp --}}

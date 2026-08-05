@@ -236,6 +236,48 @@
       <div class="specs__data">
         <h2 class="specs__title">{{ __('المواصفات التقنية') }}</h2>
         <div class="specs__grid">
+          <div class="specs__item">
+            <div class="specs__icon specs__icon--red"><i class="bi bi-speedometer2"></i></div>
+            <div class="specs__detail">
+              <span class="specs__label">{{ __('قوة المحرك') }}</span>
+              <span class="specs__value">{{ $car->specs['hp'] ?? '---' }}</span>
+            </div>
+          </div>
+          <div class="specs__item">
+            <div class="specs__icon specs__icon--red"><i class="bi bi-fuel-pump"></i></div>
+            <div class="specs__detail">
+              <span class="specs__label">{{ __('نوع الوقود') }}</span>
+              <span class="specs__value">{{ $car->specs['fuel'] ?? '---' }}</span>
+            </div>
+          </div>
+          <div class="specs__item">
+            <div class="specs__icon specs__icon--red"><i class="bi bi-gear"></i></div>
+            <div class="specs__detail">
+              <span class="specs__label">{{ __('ناقل الحركة') }}</span>
+              <span class="specs__value">{{ $car->specs['gearbox'] ?? '---' }}</span>
+            </div>
+          </div>
+          <div class="specs__item">
+            <div class="specs__icon specs__icon--red"><i class="bi bi-circle"></i></div>
+            <div class="specs__detail">
+              <span class="specs__label">{{ __('العجلات') }}</span>
+              <span class="specs__value">{{ $car->specs['wheels'] ?? '---' }}</span>
+            </div>
+          </div>
+          <div class="specs__item">
+            <div class="specs__icon specs__icon--red"><i class="bi bi-people"></i></div>
+            <div class="specs__detail">
+              <span class="specs__label">{{ __('عدد المقاعد') }}</span>
+              <span class="specs__value">{{ $car->specs['seats'] ?? '---' }}</span>
+            </div>
+          </div>
+          <div class="specs__item">
+            <div class="specs__icon specs__icon--red"><i class="bi bi-calendar-event"></i></div>
+            <div class="specs__detail">
+              <span class="specs__label">{{ __('سنة الصنع') }}</span>
+              <span class="specs__value">{{ $car->year ?: '---' }}</span>
+            </div>
+          </div>
           @foreach($car->specifications as $spec)
             <div class="specs__item">
               <div class="specs__icon specs__icon--red">
@@ -314,6 +356,7 @@
  </div>
 
  <style>
+.specs__label { display: block; font-size: 11px; font-weight: 700; color: #999; margin-bottom: 2px; }
 .product__badges-desktop {
         gap: 15px;
         display: flex;

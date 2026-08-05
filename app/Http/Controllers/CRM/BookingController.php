@@ -142,12 +142,14 @@ class BookingController extends Controller
         }
 
         // إرسال إيميل تحديث الحالة للعميل
-        if (!empty($booking->client_email)) {
+        if (! empty($booking->client_email)) {
             try {
                 app(MailConfigService::class)->applyDynamicMailConfig();
-                Mail::to($booking->client_email)->send(new BookingStatusUpdate($booking, $oldStatus, $request->status));
+                Mail::to($booking->client_email)
+                    ->locale($booking->locale ?? 'ar')
+                    ->send(new BookingStatusUpdate($booking, $oldStatus, $request->status));
             } catch (\Exception $e) {
-                Log::error('Status update email failed for booking #' . $booking->id . ': ' . $e->getMessage());
+                Log::error('Status update email failed for booking #'.$booking->id.': '.$e->getMessage());
             }
         }
 

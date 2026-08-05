@@ -14,12 +14,14 @@ class BookingStatusUpdate extends Mailable
     use Queueable, SerializesModels;
 
     public Booking $booking;
+
     public string $oldStatus;
+
     public string $newStatus;
 
     public function __construct(Booking $booking, string $oldStatus, string $newStatus)
     {
-        $this->booking   = $booking;
+        $this->booking = $booking;
         $this->oldStatus = $oldStatus;
         $this->newStatus = $newStatus;
     }
@@ -27,14 +29,16 @@ class BookingStatusUpdate extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: __('تحديث حالة طلبك') . ' #' . $this->booking->id . ' — GR Motors',
+            subject: __('تحديث حالة طلبك').' #'.$this->booking->id.' — GR Motors',
         );
     }
 
     public function content(): Content
     {
+        $isEnglish = $this->booking->locale === 'en';
+
         return new Content(
-            view: 'emails.booking_status_update',
+            view: $isEnglish ? 'emails.booking_status_update_en' : 'emails.booking_status_update',
         );
     }
 

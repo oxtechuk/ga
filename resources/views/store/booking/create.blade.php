@@ -72,12 +72,12 @@
               <div class="bk-car-card__price-row">
                 <div>
                   <div class="bk-car-card__price-label">{{ __('السعر الكلي') }}</div>
-                  <div class="bk-car-card__price">{{ number_format($car->cash_price) }} <span>﷼</span></div>
+                  <div class="bk-car-card__price">{{ number_format($car->cash_price) }} <span>{!! __('ريال') !!}</span></div>
                 </div>
                 @if($car->min_installment)
                 <div class="bk-car-card__installment">
                   <div class="bk-car-card__price-label">{{ __('أقل قسط شهري') }}</div>
-                  <div class="bk-car-card__monthly">{{ number_format($car->min_installment) }} <span>﷼/شهر</span></div>
+                  <div class="bk-car-card__monthly">{{ number_format($car->min_installment) }} <span>{!! __('ريال') !!}/{{ __('شهر') }}</span></div>
                 </div>
                 @endif
               </div>
@@ -436,13 +436,11 @@
                     id="duration_years"
                     class="bk-form__select"
                     required
-                    onchange="recalculate()"
+                    onchange="onDurationChange()"
                   >
-                    @foreach([1 => __('1 سنة'), 2 => __('2 سنتين'), 3 => __('3 سنوات'), 4 => __('4 سنوات'), 5 => __('5 سنوات')] as $val => $label)
-                      <option value="{{ $val }}" {{ old('duration_years', 3) == $val ? 'selected' : '' }}>
-                        {{ $label }}
-                      </option>
-                    @endforeach
+                    <option value="3" {{ old('duration_years', 3) == 3 ? 'selected' : '' }}>{{ __('3 سنوات') }}</option>
+                    <option value="5" {{ old('duration_years', 3) == 5 ? 'selected' : '' }}>{{ __('5 سنوات') }}</option>
+                    <option value="2" {{ old('duration_years', 3) == 2 ? 'selected' : '' }}>{{ __('نظام 50/50 (سنتان)') }}</option>
                   </select>
                   <i class="bi bi-chevron-down bk-select-wrap__arrow"></i>
                 </div>
@@ -549,6 +547,7 @@
               <i class="bi bi-info-circle-fill"></i>
               {{ __('بإرسال الطلب، توافق على معالجة بياناتك للتواصل معك وتقديم أفضل عرض سعر متاح.') }}
             </div>
+            @include('store.partials.recaptcha')
             <button type="submit" class="bk-form__submit" id="submitBtn">
               <span class="bk-form__submit-text">
                 <i class="bi bi-send-check-fill"></i>
@@ -644,6 +643,19 @@ function resetCalc() {
   document.getElementById('submitSub').textContent = '{{ __('سيتواصل معك فريقنا قريباً') }}';
 }
 
+// مدة التقسيط: عند اختيار نظام 50/50 يتم تعبئة المقدم تلقائياً بـ 50%
+function onDurationChange() {
+  const sel = document.getElementById('duration_years');
+  if (sel && sel.value === '2') {
+    const dp = Math.round(currentCarPrice * 50 / 100);
+    document.getElementById('down_payment').value = dp;
+    document.querySelectorAll('.bk-chip').forEach(c => {
+      c.classList.toggle('bk-chip--active', parseInt(c.textContent, 10) === 50);
+    });
+  }
+  recalculate();
+}
+
 // اقتراحات المقدم (10%, 20%, 30%)
 function updateQuickChips() {
   if (currentCarPrice <= 0) {
@@ -654,7 +666,7 @@ function updateQuickChips() {
   const chips = document.getElementById('quickChips');
   wrap.style.display = '';
   chips.innerHTML = '';
-  [10, 20, 30, 40].forEach(pct => {
+  [10, 20, 30, 40, 50].forEach(pct => {
     const val = Math.round(currentCarPrice * pct / 100);
     const btn = document.createElement('button');
     btn.type = 'button';

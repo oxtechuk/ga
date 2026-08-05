@@ -109,6 +109,8 @@
                                 style="resize:none;"></textarea>
                         </div>
 
+                        @include('store.partials.recaptcha')
+
                         <button type="submit" class="btn-submit-booking">
                             {{ __('إرسال طلب السيارة') }}
                         </button>
@@ -256,18 +258,19 @@
                         </div>
                     </div>
 
-                    {{-- مدة التمويل: 6 أو 12 شهر --}}
+                    {{-- مدة التمويل: 3 أو 5 سنوات أو نظام 50/50 --}}
                     <div class="range-group">
                         <div class="range-header">
                             <label>{{ __('مدة التمويل') }}</label>
-                            <span class="val text-primary"><span id="valTerm">12</span>
-                                <small>{{ __('شهر') }}</small></span>
+                            <span class="val text-primary"><span id="valTerm">3</span>
+                                <small id="valTermUnit">{{ __('سنوات') }}</small></span>
                         </div>
                         <div class="term-toggle" id="termToggle">
-                            <button type="button" class="term-btn" data-months="6">{{ __('6 شهور') }}</button>
-                            <button type="button" class="term-btn active" data-months="12">{{ __('سنة (12 شهر)') }}</button>
+                            <button type="button" class="term-btn active" data-months="36" data-plan="3" data-unit="{{ __('سنوات') }}">{{ __('3 سنوات') }}</button>
+                            <button type="button" class="term-btn" data-months="60" data-plan="5" data-unit="{{ __('سنوات') }}">{{ __('5 سنوات') }}</button>
+                            <button type="button" class="term-btn" data-months="24" data-plan="50/50" data-unit="{{ __('سنتان') }}" data-fifty="1">{{ __('نظام 50/50 (سنتان)') }}</button>
                         </div>
-                        <input type="hidden" id="carTerm" value="12">
+                        <input type="hidden" id="carTerm" value="36">
                     </div>
 
                     {{-- عوامل تعديل النسبة (من لوحة التحكم) --}}
@@ -319,7 +322,7 @@
                                     tabindex="0">
                                     <div class="d-flex align-items-center justify-content-center gap-8 mb-4">
                                         <i class="bi bi-bank2 text-warning"></i>
-                                        <span style="font-weight: 700; color: #fff;">{{ $bank->name }}</span>
+                                        <span style="font-weight: 700; color: #fff;">{{ __($bank->name) }}</span>
                                     </div>
                                     <div style="font-size: 11px; color: rgba(255,255,255,0.6);">
                                         {{ __('نسبة:') }} {{ number_format($bank->annual_rate, 2) }}%</div>
@@ -1019,8 +1022,11 @@
             const dpAmount = (dpPercent / 100) * price;
             valDpAmount.innerText = formatNumber(dpAmount);
 
-            const term = parseInt(carTerm.value, 10) || 12;
-            valTerm.innerText = term;
+            const term = parseInt(carTerm.value, 10) || 36;
+            const activeTermBtn = document.querySelector('#termToggle .term-btn.active');
+            valTerm.innerText = activeTermBtn ? (activeTermBtn.dataset.plan || Math.round(term / 12)) : Math.round(term / 12);
+            const termUnitEl = document.getElementById('valTermUnit');
+            if (termUnitEl && activeTermBtn) termUnitEl.innerText = activeTermBtn.dataset.unit || '{{ __('شهر') }}';
 
             const maxDp = document.getElementById('maxDpDisplay');
             if (maxDp) maxDp.innerText = formatNumber(price * 0.8);
@@ -1066,6 +1072,9 @@
                 document.querySelectorAll('#termToggle .term-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 carTerm.value = btn.getAttribute('data-months');
+                if (btn.hasAttribute('data-fifty')) {
+                    carDp.value = 50;
+                }
                 calculate();
             });
         });

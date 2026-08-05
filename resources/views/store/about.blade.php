@@ -469,7 +469,7 @@
               <div>
                 <span class="badge bg-danger text-white mb-1" style="font-size: 11px;">{{ __('الفرع الرئيسي') }}</span>
                 <h3 class="h5 fw-bold mb-0 text-dark">
-                  {{ $globalSettings['branch_1_name_' . App::getLocale()] ?? ($globalSettings['branch_1_name_ar'] ?? __('الفرع الرئيسي — الرياض')) }}
+                  {{ $globalSettings['branch_1_name_' . App::getLocale()] ?? ($globalSettings['branch_1_name_ar'] ?? __('فرع جدة — حي الجوهرة')) }}
                 </h3>
               </div>
             </div>
@@ -478,7 +478,7 @@
               <div class="d-flex align-items-start gap-2 mb-2 text-muted">
                 <i class="bi bi-pin-map text-danger mt-1 fs-5"></i>
                 <span class="fw-semibold text-dark">
-                  {{ $globalSettings['branch_1_address_' . App::getLocale()] ?? ($globalSettings['branch_1_address_ar'] ?? ($globalSettings['contact_address'] ?? __('الرياض - طريق الشفاء'))) }}
+                  {{ $globalSettings['branch_1_address_' . App::getLocale()] ?? ($globalSettings['branch_1_address_ar'] ?? ($globalSettings['contact_address'] ?? __('جدة، حي الجوهرة، معارض السيارات، معرض جي آر'))) }}
                 </span>
               </div>
               <div class="d-flex align-items-center gap-2 mb-2 text-muted">
@@ -497,10 +497,10 @@
           <!-- Map Iframe Branch 1 -->
           <div class="branch-grid2-map-wrap">
             <iframe
-              src="{{ $globalSettings['branch_1_map'] ?? 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3624.675!2d46.6753!3d24.7136!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjHCsDQyJzQ5LjAiTiA0NsKwNDAnMzEuMSJF!5e0!3m2!1sar!2ssa!4v1700000000000!5m2!1sar!2ssa' }}"
+              src="{{ $globalSettings['branch_1_map'] ?? ('https://maps.google.com/maps?q=' . rawurlencode(__('معارض السيارات الجوهرة جدة')) . '&z=16&output=embed') }}"
               allowfullscreen=""
               loading="lazy"
-              title="{{ __('فرع الرياض') }}">
+              title="{{ __('فرع جدة') }}">
             </iframe>
           </div>
         </div>
@@ -509,7 +509,7 @@
         <div class="branch-grid2-box">
           <div>
             <div class="d-flex align-items-center gap-3 mb-3">
-            
+
               <div>
                 <span class="badge bg-primary text-white mb-1" style="font-size: 11px; color: white;">{{ __('فرع مكة المكرمة') }}</span>
                 <h3 class="h5 fw-bold mb-0 text-dark">
@@ -523,9 +523,9 @@
                 <i class="bi bi-pin-map text-primary mt-1 fs-5"></i>
                 <span class="fw-semibold text-dark">
                   @if(App::getLocale() == 'en')
-                    {{ $globalSettings['branch_2_address_en'] ?? '7RF9+WXP Walyal Ahd Dist., Makkah, Saudi Arabia' }}
+                    {{ $globalSettings['branch_2_address_en'] ?? 'Ibrahim Al-Khalil Road, Walyal Ahd Dist., Makkah, Saudi Arabia' }}
                   @else
-                    {{ $globalSettings['branch_2_address_ar'] ?? 'المملكة العربية السعودية، مكة المكرمة - حي ولي العهد (7RF9+WXP)' }}
+                    {{ $globalSettings['branch_2_address_ar'] ?? __('مكة المكرمة، حي ولي العهد، طريق إبراهيم الخليل') }}
                   @endif
                 </span>
               </div>
@@ -554,7 +554,6 @@
         </div>
       </div>
     </section>
-
     <style>
     /* ===== FORCED GRID 2 BRANCHES CSS ===== */
     .branches-2col-grid {
@@ -630,7 +629,7 @@
                         <img loading="lazy" src="{{ asset('storage/' . $testimonial->review_image) }}" alt="Review Screenshot" class="testimonial-review-img">
                       </div>
                     @endif
-                    
+
                     <div class="testimonial-footer-v2">
                       <div class="author-avatar-v2">
                         @if($testimonial->image)
@@ -658,7 +657,7 @@
               @endforeach
             </div>
           </div>
-          
+
           {{-- Custom Navigation --}}
           <div class="swiper-button-next-testimonials swiper-nav-custom d-none d-lg-flex">
             <i class="bi bi-chevron-{{ App::getLocale() == 'ar' ? 'left' : 'right' }}"></i>
@@ -666,7 +665,7 @@
           <div class="swiper-button-prev-testimonials swiper-nav-custom d-none d-lg-flex">
             <i class="bi bi-chevron-{{ App::getLocale() == 'ar' ? 'right' : 'left' }}"></i>
           </div>
-          
+
           {{-- Pagination --}}
           <div class="swiper-pagination-testimonials mt-40 d-flex justify-content-center gap-2"></div>
         </div>

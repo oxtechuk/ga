@@ -23,14 +23,16 @@ class BookingConfirmation extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: __('تأكيد طلبك') . ' #' . $this->booking->id . ' — GR Motors',
+            subject: __('تأكيد طلبك').' #'.$this->booking->id.' — GR Motors',
         );
     }
 
     public function content(): Content
     {
+        $isEnglish = $this->booking->locale === 'en';
+
         return new Content(
-            view: 'emails.booking_confirmation',
+            view: $isEnglish ? 'emails.booking_confirmation_en' : 'emails.booking_confirmation',
         );
     }
 

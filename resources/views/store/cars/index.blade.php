@@ -861,7 +861,7 @@
           @foreach($types as $key => $label)
             <a href="{{ route('store.cars.index', array_merge(request()->except('page'), ['type' => $key])) }}"
                class="filter-tabs__btn {{ request('type') == $key ? 'filter-tabs__btn--active' : '' }}">
-               {{ $label }}
+               {{ __($label) }}
             </a>
           @endforeach
         </div>

@@ -1,5 +1,5 @@
-@extends('partials.Layouts.store-master')
-@section('title', 'الدفع قيد المعالجة | حجز سيارة')
+@extends('store.layouts.app')
+@section('title', __('الدفع قيد المعالجة') . ' | ' . __('حجز سيارة'))
 
 @section('content')
 <div class="py-5" style="min-height:80vh; background: linear-gradient(135deg, #0a1628 0%, #162040 50%, #0a1628 100%);">
@@ -15,8 +15,8 @@
                             <i class="bi bi-hourglass-split text-warning" style="font-size:3rem;"></i>
                         </div>
                     </div>
-                    <h2 class="fw-bold text-white mb-2">الدفع قيد المعالجة</h2>
-                    <p class="text-white-50">طلب الدفع مُرسل بنجاح وهو الآن قيد المراجعة من البنك.</p>
+                    <h2 class="fw-bold text-white mb-2">{{ __('الدفع قيد المعالجة') }}</h2>
+                    <p class="text-white-50">{{ __('طلب الدفع مُرسل بنجاح وهو الآن قيد المراجعة من البنك.') }}</p>
                 </div>
 
                 {{-- Info Card --}}
@@ -24,13 +24,13 @@
                     <div class="card-body p-4" style="background:rgba(255,193,7,0.08);border:1px solid rgba(255,193,7,0.3);">
                         <h6 class="text-warning fw-bold mb-3">
                             <i class="bi bi-info-circle-fill me-2"></i>
-                            ما يحدث الآن
+                            {{ __('ما يحدث الآن') }}
                         </h6>
                         <ul class="text-white-50 small mb-0 ps-3">
-                            <li class="mb-2">طلب الدفع مُرسل إلى HyperPay وهو تحت المراجعة</li>
-                            <li class="mb-2">سيتم تحديث حالة الدفع تلقائياً عند اكتمال المراجعة</li>
-                            <li class="mb-2">ستصلك رسالة تأكيد خلال دقائق</li>
-                            <li>حجزك محفوظ بالكامل بغض النظر عن نتيجة الدفع</li>
+                            <li class="mb-2">{{ __('طلب الدفع مُرسل إلى HyperPay وهو تحت المراجعة') }}</li>
+                            <li class="mb-2">{{ __('سيتم تحديث حالة الدفع تلقائياً عند اكتمال المراجعة') }}</li>
+                            <li class="mb-2">{{ __('ستصلك رسالة تأكيد خلال دقائق') }}</li>
+                            <li>{{ __('حجزك محفوظ بالكامل بغض النظر عن نتيجة الدفع') }}</li>
                         </ul>
                     </div>
                 </div>
@@ -40,16 +40,16 @@
                     <div class="card-body p-4" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);">
                         <div class="row g-2">
                             <div class="col-6">
-                                <p class="text-white-50 small mb-1">رقم الحجز</p>
+                                <p class="text-white-50 small mb-1">{{ __('رقم الحجز') }}</p>
                                 <p class="text-white fw-bold mb-0">#{{ $booking->id }}</p>
                             </div>
                             <div class="col-6">
-                                <p class="text-white-50 small mb-1">حالة الدفع</p>
-                                <span class="badge bg-warning text-dark">قيد المعالجة</span>
+                                <p class="text-white-50 small mb-1">{{ __('حالة الدفع') }}</p>
+                                <span class="badge bg-warning text-dark">{{ __('قيد المعالجة') }}</span>
                             </div>
                             @if($booking->payment_transaction_id)
                             <div class="col-12">
-                                <p class="text-white-50 small mb-1">رقم المعاملة</p>
+                                <p class="text-white-50 small mb-1">{{ __('رقم المعاملة') }}</p>
                                 <p class="text-white-50 small mb-0 font-monospace">{{ $booking->payment_transaction_id }}</p>
                             </div>
                             @endif
@@ -63,12 +63,12 @@
                         class="btn py-3 fw-bold rounded-3 text-white border-0 fs-6"
                         style="background: linear-gradient(135deg, #f4a417, #e8920a);">
                         <i class="bi bi-house me-2"></i>
-                        العودة للرئيسية
+                        {{ __('العودة للرئيسية') }}
                     </a>
                     <a href="{{ route('store.booking.success', $booking->id) }}"
                         class="btn btn-outline-light py-3 rounded-3 fs-6">
                         <i class="bi bi-receipt me-2"></i>
-                        عرض تفاصيل الحجز
+                        {{ __('عرض تفاصيل الحجز') }}
                     </a>
                 </div>
             </div>

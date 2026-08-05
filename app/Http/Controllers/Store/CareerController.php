@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
+use App\Mail\JobApplicationReceived;
 use App\Models\JobApplication;
 use App\Models\Setting;
-use App\Mail\JobApplicationReceived;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 
@@ -25,6 +25,7 @@ class CareerController extends Controller
             'job_title' => 'required|string|max:255',
             'resume' => 'required|file|mimes:pdf,doc,docx|max:10240', // Max 10MB
             'cover_letter' => 'nullable|string|max:3000',
+            'g-recaptcha-response' => [new \App\Rules\Recaptcha],
         ]);
 
         // Upload resume file
@@ -42,8 +43,8 @@ class CareerController extends Controller
         ]);
 
         // Fetch HR email or fallback to contact email
-        $hrEmail = Setting::where('key', 'hr_email')->first()?->value 
-            ?? Setting::where('key', 'contact_email')->first()?->value 
+        $hrEmail = Setting::where('key', 'hr_email')->first()?->value
+            ?? Setting::where('key', 'contact_email')->first()?->value
             ?? 'hr@grmotors.com';
 
         // Send Email
@@ -51,7 +52,7 @@ class CareerController extends Controller
             Mail::to($hrEmail)->send(new JobApplicationReceived($application));
         } catch (\Exception $e) {
             // Log or ignore email failure to not block application submission
-            logger()->error('Failed to send job application email: ' . $e->getMessage());
+            logger()->error('Failed to send job application email: '.$e->getMessage());
         }
 
         return back()->with('success', __('تم تقديم طلبك بنجاح! سنتواصل معك في حال مطابقة مؤهلاتك لمتطلبات الوظيفة.'));

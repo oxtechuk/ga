@@ -179,6 +179,10 @@
                                 <label class="form-label">{{ __('عدد المقاعد') }}</label>
                                 <input type="number" name="specs[seats]" class="form-control" placeholder="{{ __('5') }}" value="{{ old('specs.seats') }}">
                             </div>
+                            <div class="col-md-3">
+                                <label class="form-label">{{ __('العجلات') }}</label>
+                                <input type="text" name="specs[wheels]" class="form-control" placeholder="{{ __('19 بوصة') }}" value="{{ old('specs.wheels') }}">
+                            </div>
                         </div>
                             <div class="col-12">
                                 <div class="d-flex justify-content-between align-items-center mb-3">

@@ -36,6 +36,11 @@
                                     </button>
                                 </li>
                                 <li class="nav-item" role="presentation">
+                                    <button class="nav-link fw-bold py-3 rounded-3" id="locations-tab" data-bs-toggle="tab" data-bs-target="#locations" type="button" role="tab">
+                                        <i class="bi bi-geo-alt me-2"></i> {{ __('الفروع والمواقع') }}
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
                                     <button class="nav-link fw-bold py-3 rounded-3" id="bento-tab" data-bs-toggle="tab" data-bs-target="#bento" type="button" role="tab">
                                         <i class="bi bi-grid-3x3-gap me-2"></i> {{ __('المعرض الرئيسي') }}
                                     </button>
@@ -334,7 +339,7 @@
                                                     <i class="bi bi-plus-lg me-1"></i> {{ __('إضافة رابط جديد') }}
                                                 </button>
                                             </div>
-                                            
+
                                             <div id="social-container" class="d-flex flex-column gap-3">
                                                 @foreach($socialMedia as $idx => $social)
                                                 <div class="social-row d-flex align-items-center gap-2 p-3 bg-light rounded-4 border border-light-subtle" id="social-row-{{ $idx }}">
@@ -355,23 +360,103 @@
                                                 </div>
                                                 @endforeach
                                             </div>
-                                            
+
                                             <div id="no-social-msg" class="text-center py-4 bg-light rounded-4 border border-dashed {{ count($socialMedia) > 0 ? 'd-none' : '' }}">
                                                 <i class="bi bi-diagram-3 fs-2 text-muted opacity-50 mb-2 d-block"></i>
                                                 <span class="text-muted small">{{ __('لم يتم إضافة حسابات تواصل اجتماعي بعد.') }}</span>
                                             </div>
-                                            
+
                                             <div class="mt-3 p-3 bg-light rounded-3 text-muted small">
                                                 <i class="bi bi-info-circle-fill me-1 text-primary"></i>
-                                                {{ __('استخدم كلاسات Bootstrap Icons للأيقونات. مثال:') }} 
-                                                <code class="ms-1 px-2 py-1 bg-white rounded">bi-facebook</code>, 
-                                                <code class="ms-1 px-2 py-1 bg-white rounded">bi-twitter-x</code>, 
-                                                <code class="ms-1 px-2 py-1 bg-white rounded">bi-instagram</code>, 
-                                                <code class="ms-1 px-2 py-1 bg-white rounded">bi-snapchat</code>, 
+                                                {{ __('استخدم كلاسات Bootstrap Icons للأيقونات. مثال:') }}
+                                                <code class="ms-1 px-2 py-1 bg-white rounded">bi-facebook</code>,
+                                                <code class="ms-1 px-2 py-1 bg-white rounded">bi-twitter-x</code>,
+                                                <code class="ms-1 px-2 py-1 bg-white rounded">bi-instagram</code>,
+                                                <code class="ms-1 px-2 py-1 bg-white rounded">bi-snapchat</code>,
                                                 <code class="ms-1 px-2 py-1 bg-white rounded">bi-tiktok</code>.
                                                 <a href="https://icons.getbootstrap.com/" target="_blank" class="ms-2 text-primary text-decoration-none"><i class="bi bi-box-arrow-up-right me-1"></i>{{ __('تصفح الأيقونات') }}</a>
                                             </div>
                                         </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Tab 4: Branches & Locations --}}
+                        <div class="tab-pane fade" id="locations" role="tabpanel">
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="card border-0 shadow-sm rounded-4 h-100">
+                                        <div class="card-header bg-white border-0 pt-4 px-4">
+                                            <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-geo-alt me-2 text-danger"></i>{{ __('الفرع الرئيسي (جدة)') }}</h6>
+                                        </div>
+                                        <div class="card-body p-4 pt-2">
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold small text-muted">{{ __('اسم الفرع (بالعربية)') }}</label>
+                                                <input type="text" name="branch_1_name_ar" class="form-control bg-light border-0 shadow-none py-2" value="{{ $settings['branch_1_name_ar'] ?? '' }}" placeholder="{{ __('فرع جدة — حي الجوهرة') }}">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold small text-muted">{{ __('اسم الفرع (بالإنجليزية)') }}</label>
+                                                <input type="text" name="branch_1_name_en" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" value="{{ $settings['branch_1_name_en'] ?? '' }}" placeholder="Jeddah Branch — Al Jawhara">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold small text-muted">{{ __('العنوان (بالعربية)') }}</label>
+                                                <textarea name="branch_1_address_ar" class="form-control bg-light border-0 shadow-none" rows="2" placeholder="{{ __('جدة، حي الجوهرة، معارض السيارات، معرض جي آر') }}">{{ $settings['branch_1_address_ar'] ?? '' }}</textarea>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold small text-muted">{{ __('العنوان (بالإنجليزية)') }}</label>
+                                                <input type="text" name="branch_1_address_en" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" value="{{ $settings['branch_1_address_en'] ?? '' }}" placeholder="Al Jawhara Dist., Car Showrooms, Jeddah">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold small text-muted">{{ __('رقم الهاتف') }}</label>
+                                                <input type="text" name="branch_1_phone" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" value="{{ $settings['branch_1_phone'] ?? '' }}" placeholder="05xxxxxxxx">
+                                            </div>
+                                            <div>
+                                                <label class="form-label fw-bold small text-muted">{{ __('رابط الخريطة (Embed URL)') }}</label>
+                                                <input type="url" name="branch_1_map" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" value="{{ $settings['branch_1_map'] ?? '' }}" placeholder="https://www.google.com/maps/embed...">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="card border-0 shadow-sm rounded-4 h-100">
+                                        <div class="card-header bg-white border-0 pt-4 px-4">
+                                            <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-geo-alt me-2 text-primary"></i>{{ __('فرع مكة المكرمة') }}</h6>
+                                        </div>
+                                        <div class="card-body p-4 pt-2">
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold small text-muted">{{ __('اسم الفرع (بالعربية)') }}</label>
+                                                <input type="text" name="branch_2_name_ar" class="form-control bg-light border-0 shadow-none py-2" value="{{ $settings['branch_2_name_ar'] ?? '' }}" placeholder="{{ __('فرع مكة المكرمة — حي ولي العهد') }}">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold small text-muted">{{ __('اسم الفرع (بالإنجليزية)') }}</label>
+                                                <input type="text" name="branch_2_name_en" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" value="{{ $settings['branch_2_name_en'] ?? '' }}" placeholder="Makkah Branch — Walyal Ahd">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold small text-muted">{{ __('العنوان (بالعربية)') }}</label>
+                                                <textarea name="branch_2_address_ar" class="form-control bg-light border-0 shadow-none" rows="2" placeholder="{{ __('مكة المكرمة، حي ولي العهد، طريق إبراهيم الخليل') }}">{{ $settings['branch_2_address_ar'] ?? '' }}</textarea>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold small text-muted">{{ __('العنوان (بالإنجليزية)') }}</label>
+                                                <input type="text" name="branch_2_address_en" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" value="{{ $settings['branch_2_address_en'] ?? '' }}" placeholder="Ibrahim Al-Khalil Road, Walyal Ahd Dist., Makkah">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold small text-muted">{{ __('رقم الهاتف') }}</label>
+                                                <input type="text" name="branch_2_phone" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" value="{{ $settings['branch_2_phone'] ?? '' }}" placeholder="05xxxxxxxx">
+                                            </div>
+                                            <div>
+                                                <label class="form-label fw-bold small text-muted">{{ __('رابط الخريطة (Embed URL)') }}</label>
+                                                <input type="url" name="branch_2_map" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" value="{{ $settings['branch_2_map'] ?? '' }}" placeholder="https://www.google.com/maps/embed...">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="mt-3 p-3 bg-info-subtle text-info rounded-3 small">
+                                        <i class="bi bi-info-circle-fill me-1"></i>
+                                        {{ __('تظهر الفروع مع خرائطها في صفحة (من نحن). لعرض الموقع على الخريطة: افتح خرائط جوجل > شارك > تضمين خريطة، ثم انسخ رابط iframe (العنوان الذي يبدأ بـ https://www.google.com/maps/embed...). إذا تركت الحقل فارغاً سيظهر الموقع تلقائياً حسب العنوان المكتوب.') }}
                                     </div>
                                 </div>
                             </div>
@@ -535,7 +620,7 @@
                                         </div>
                                         @endforeach
                                     </div>
-                                    
+
                                     <div id="no-slides-msg" class="text-center py-5 bg-light rounded-4 border border-dashed mt-3 {{ count($heroSlides) > 0 ? 'd-none' : '' }}">
                                         <i class="bi bi-images fs-1 text-muted opacity-25 d-block mb-2"></i>
                                         <span class="text-muted">{{ __('لا توجد شرائح حالياً. اضغط على "إضافة شريحة جديدة" للبدء.') }}</span>
@@ -1017,13 +1102,13 @@ function addHeroSlide() {
     const container = document.getElementById('hero-slides-container');
     const items = document.querySelectorAll('.hero-slide-item');
     const idx = items.length > 0 ? parseInt(items[items.length - 1].id.split('-').pop()) + 1 : 0;
-    
+
     document.getElementById('no-slides-msg').classList.add('d-none');
-    
+
     const div = document.createElement('div');
     div.className = 'hero-slide-item card border border-light-subtle rounded-4 shadow-sm';
     div.id = 'hero-slide-' + idx;
-    
+
     div.innerHTML = `
         <div class="card-body p-3">
             <div class="d-flex justify-content-between align-items-center mb-3">
@@ -1077,12 +1162,12 @@ let socialCount = {{ count($socialMedia) }};
 function addSocialRow() {
     const idx = socialCount++;
     document.getElementById('no-social-msg').classList.add('d-none');
-    
+
     const container = document.getElementById('social-container');
     const div = document.createElement('div');
     div.className = 'social-row d-flex align-items-center gap-2 p-3 bg-light rounded-4 border border-light-subtle';
     div.id = 'social-row-' + idx;
-    
+
     div.innerHTML = `
         <div class="input-group w-auto">
             <span class="input-group-text bg-white border-0 text-muted"><i class="bi bi-bootstrap"></i></span>
@@ -1111,11 +1196,11 @@ function removeSocialRow(idx) {
 
 function clearSystemCache(btn) {
     if(!confirm("{{ __('هل أنت متأكد من رغبتك في مسح الكاش؟') }}")) return;
-    
+
     const originalText = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>{{ __('جاري المسح...') }}';
-    
+
     fetch('{{ route("crm.settings.clear-cache") }}', {
         method: 'POST',
         headers: {

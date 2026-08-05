@@ -15,6 +15,7 @@ class CustomerAuthController extends Controller
         if (Auth::check()) {
             return redirect()->route('store.account.orders');
         }
+
         return view('store.auth.login');
     }
 
@@ -36,18 +37,20 @@ class CustomerAuthController extends Controller
                 'email' => $inputValue,
                 'password' => $request->password,
             ];
-            
+
             if (Auth::attempt($credentials, $request->boolean('remember'))) {
                 $request->session()->regenerate();
+
                 return redirect()->intended(route('store.account.orders'))
                     ->with('success', __('تم تسجيل الدخول بنجاح'));
             }
         } else {
             $phone = preg_replace('/[^\d+]/', '', $inputValue);
-            
+
             if (Auth::attempt(['phone' => $inputValue, 'password' => $request->password], $request->boolean('remember')) ||
                 Auth::attempt(['phone' => $phone, 'password' => $request->password], $request->boolean('remember'))) {
                 $request->session()->regenerate();
+
                 return redirect()->intended(route('store.account.orders'))
                     ->with('success', __('تم تسجيل الدخول بنجاح'));
             }
@@ -63,6 +66,7 @@ class CustomerAuthController extends Controller
         if (Auth::check()) {
             return redirect()->route('store.account.orders');
         }
+
         return view('store.auth.register');
     }
 
@@ -74,11 +78,12 @@ class CustomerAuthController extends Controller
         if ($isEmail) {
             // Validate as email
             $request->merge(['email' => $inputValue]);
-            
+
             $request->validate([
                 'name' => ['required', 'string', 'max:255'],
                 'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
                 'password' => ['required', 'string', 'min:6', 'confirmed'],
+                'g-recaptcha-response' => [new \App\Rules\Recaptcha],
             ], [
                 'name.required' => __('يرجى إدخال الاسم بالكامل'),
                 'email.required' => __('يرجى إدخال البريد الإلكتروني'),
@@ -87,7 +92,7 @@ class CustomerAuthController extends Controller
                 'password.min' => __('كلمة السر يجب أن لا تقل عن 6 أحرف'),
                 'password.confirmed' => __('تأكيد كلمة السر غير مطابق'),
             ]);
-            
+
             $phone = null;
             $email = $inputValue;
         } else {
@@ -96,6 +101,7 @@ class CustomerAuthController extends Controller
                 'name' => ['required', 'string', 'max:255'],
                 'phone' => ['required', 'string', 'max:20', 'unique:users,phone'],
                 'password' => ['required', 'string', 'min:6', 'confirmed'],
+                'g-recaptcha-response' => [new \App\Rules\Recaptcha],
             ], [
                 'name.required' => __('يرجى إدخال الاسم بالكامل'),
                 'phone.required' => __('يرجى إدخال رقم الموبايل'),
@@ -104,7 +110,7 @@ class CustomerAuthController extends Controller
                 'password.min' => __('كلمة السر يجب أن لا تقل عن 6 أحرف'),
                 'password.confirmed' => __('تأكيد كلمة السر غير مطابق'),
             ]);
-            
+
             $phone = preg_replace('/[^\d+]/', '', $inputValue);
             $email = null;
         }
