@@ -49,7 +49,9 @@
 .gr-auth-logo {
     max-height: 75px;
     margin-bottom: 20px;
-    filter: brightness(0) invert(1);
+    background: #fff;
+    padding: 8px 12px;
+    border-radius: 8px;
 }
 
 .gr-auth-brand-name {
