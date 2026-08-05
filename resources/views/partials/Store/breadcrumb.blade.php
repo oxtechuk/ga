@@ -11,11 +11,6 @@
             @yield('breadcrumb-content')
         @else
             <h1 class="breadcrumb__title">@yield('breadcrumb-title')</h1>
-            <div class="breadcrumb__links">
-                <a href="{{ route('store.home') }}">{{ __('الرئيسية') }}</a>
-                <span class="breadcrumb__separator"><i class="bi bi-chevron-{{ App::getLocale() == 'en' ? 'right' : 'left' }}"></i></span>
-                <span class="breadcrumb__link--active">@yield('breadcrumb-title')</span>
-            </div>
         @endif
     </div>
     

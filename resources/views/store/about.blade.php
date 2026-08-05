@@ -54,7 +54,7 @@
   }
 
   @media (max-width: 576px) {
-    .hero-stats-row { grid-template-columns: repeat(1, 1fr); }
+    .hero-stats-row { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   }
 
   .stat-exact-card {
