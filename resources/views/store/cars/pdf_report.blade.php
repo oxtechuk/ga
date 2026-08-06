@@ -203,7 +203,7 @@
 
         <div class="content">
             <div class="title-box">
-                <h1>{{ $carNameTrans }} {{ $car->year }}</h1>
+                <h1>{{ $fmt($carNameTrans) }} {{ $car->year }}</h1>
             </div>
 
             @php
