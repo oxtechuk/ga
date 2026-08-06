@@ -51,16 +51,13 @@
             page-break-after: avoid;
         }
         
-        /* Header Banner */
-        .header-banner {
-            background-color: #0b1a30;
-            padding: 14px 30px;
-            height: 34px;
-            border-bottom: 4px solid #ED1C24;
-            text-align: {{ $floatLogo }};
+        /* Logo Header */
+        .logo-header {
+            padding: 20px 30px 10px;
+            text-align: center;
         }
         .header-logo-img {
-            height: 34px;
+            height: 42px;
             width: auto;
         }
         
@@ -200,9 +197,8 @@
 
     <!-- PAGE 1: Intro & Specs -->
     <div class="page">
-        <div class="header-banner">
+        <div class="logo-header">
             <img src="{{ public_path('assets/images/logo.png') }}" class="header-logo-img" alt="GR Motors">
-            <div class="clear"></div>
         </div>
         
         <div class="content">
@@ -267,9 +263,8 @@
     <!-- PAGE 2: Features -->
     @if($car->features_list->count() > 0 || $car->specifications->count() > 0)
     <div class="page">
-        <div class="header-banner">
+        <div class="logo-header">
             <img src="{{ public_path('assets/images/logo.png') }}" class="header-logo-img" alt="GR Motors">
-            <div class="clear"></div>
         </div>
         
         <div class="content">
@@ -337,9 +332,8 @@
     @if($exteriorImages->count() > 0)
         @foreach($exteriorImages->chunk(2) as $index => $chunk)
             <div class="page">
-                <div class="header-banner">
+                <div class="logo-header">
                     <img src="{{ public_path('assets/images/logo.png') }}" class="header-logo-img" alt="GR Motors">
-                    <div class="clear"></div>
                 </div>
                 
                 <div class="content" style="padding: 20px 40px 10px;">
@@ -364,9 +358,8 @@
     @if($interiorImages->count() > 0)
         @foreach($interiorImages->chunk(2) as $index => $chunk)
             <div class="page">
-                <div class="header-banner">
+                <div class="logo-header">
                     <img src="{{ public_path('assets/images/logo.png') }}" class="header-logo-img" alt="GR Motors">
-                    <div class="clear"></div>
                 </div>
                 
                 <div class="content" style="padding: 20px 40px 10px;">
