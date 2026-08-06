@@ -10,10 +10,10 @@
         @hasSection('breadcrumb-content')
             @yield('breadcrumb-content')
         @else
-            <h1 class="breadcrumb__title">@yield('breadcrumb-title')</h1>
+{{--            <h1 class="breadcrumb__title">@yield('breadcrumb-title')</h1>--}}
         @endif
     </div>
-    
+
     {{-- Wave Decoration --}}
     <div class="breadcrumb__wave">
         <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
