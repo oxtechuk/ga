@@ -529,10 +529,134 @@
                                         </div>
                                     </div>
                                 </div>
-                                                              </div>
-                                                         </div>
-                                                     </div>
-                                                 </div>
+
+                        {{-- Tab 5: Hero Section (Slider) --}}
+                        <div class="tab-pane fade" id="hero" role="tabpanel">
+                            <input type="hidden" name="hero_slides_submitted" value="1">
+                            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                                <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                                    <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-images text-danger me-2"></i>{{ __('شرائح الهيرو (Hero Slider)') }}</h6>
+                                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="addHeroSlide()">
+                                        <i class="bi bi-plus-lg me-1"></i> {{ __('إضافة شريحة جديدة') }}
+                                    </button>
+                                </div>
+                                <div class="card-body p-4 pt-2">
+                                    <p class="text-muted small mb-4">{{ __('قم بإدارة الشرائح الإعلانية التي تظهر في الواجهة الرئيسية للموقع. يفضل استخدام صور أو فيديوهات عالية الجودة بأبعاد عرضية (مثل 1920x1080).') }}</p>
+
+                                    <div id="hero-slides-container" class="d-flex flex-column gap-4">
+                                        @php
+                                            $heroSlides = [];
+                                            if (isset($settings['hero_slides'])) {
+                                                $heroSlides = is_array($settings['hero_slides']) ? $settings['hero_slides'] : (json_decode($settings['hero_slides'], true) ?: []);
+                                            }
+                                        @endphp
+
+                                        @foreach($heroSlides as $idx => $slide)
+                                        <div class="hero-slide-item card border border-light-subtle rounded-4 shadow-sm" id="hero-slide-{{ $idx }}">
+                                            <div class="card-body p-3">
+                                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                                    <h6 class="fw-bold mb-0 text-muted"><i class="bi bi-arrows-move me-2 cursor-move"></i>{{ __('شريحة') }} <span class="slide-index">{{ $idx + 1 }}</span></h6>
+                                                    <button type="button" class="btn btn-sm btn-light text-danger rounded-circle p-2" onclick="removeHeroSlide({{ $idx }})" title="{{ __('حذف الشريحة') }}">
+                                                        <i class="bi bi-trash-fill"></i>
+                                                    </button>
+                                                </div>
+                                                <div class="row g-4">
+                                                    {{-- Arabic Content --}}
+                                                    <div class="col-md-6 border-end pe-md-4">
+                                                        <div class="p-2 mb-3 bg-light rounded-3 fw-bold small text-dark d-flex align-items-center gap-2">
+                                                            <span class="badge bg-danger">AR</span> {{ __('المحتوى بالعربية (Arabic Content)') }}
+                                                        </div>
+                                                        
+                                                        <div class="mb-3">
+                                                            <label class="form-label fw-bold small text-muted">{{ __('صورة أو فيديو الشريحة (بالعربية)') }}</label>
+                                                            <input type="hidden" name="hero_slides[{{ $idx }}][image_path_ar]" value="{{ $slide['image_ar'] ?? $slide['image'] ?? '' }}">
+                                                            @php
+                                                                $imgAr = $slide['image_ar'] ?? $slide['image'] ?? null;
+                                                            @endphp
+                                                            @if($imgAr)
+                                                                <div class="mb-2 rounded-3 overflow-hidden border bg-dark d-flex align-items-center justify-content-center" style="height:100px;">
+                                                                    @if(in_array(strtolower(pathinfo($imgAr, PATHINFO_EXTENSION)), ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv']))
+                                                                        <video class="w-100 h-100" style="object-fit:cover;" muted playsinline controls>
+                                                                            <source src="{{ asset('storage/' . $imgAr) }}">
+                                                                        </video>
+                                                                    @else
+                                                                        <img src="{{ asset('storage/' . $imgAr) }}" class="w-100 h-100" style="object-fit:cover;">
+                                                                    @endif
+                                                                </div>
+                                                            @endif
+                                                            <input type="file" name="hero_slides[{{ $idx }}][image_ar]" class="form-control bg-light border-0 shadow-none text-sm" accept="image/*,video/*">
+                                                        </div>
+
+                                                        <div class="mb-3">
+                                                            <label class="form-label fw-bold small text-muted">{{ __('رابط يوتيوب (بالعربية - اختياري)') }}</label>
+                                                            <div class="input-group">
+                                                                <span class="input-group-text bg-light border-0"><i class="bi bi-youtube text-danger"></i></span>
+                                                                <input type="url" name="hero_slides[{{ $idx }}][youtube_link_ar]" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" value="{{ $slide['youtube_link_ar'] ?? $slide['youtube_link'] ?? '' }}" placeholder="https://www.youtube.com/watch?v=...">
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="mb-3">
+                                                            <label class="form-label fw-bold small text-muted">{{ __('رابط الشريحة (بالعربية)') }}</label>
+                                                            <div class="input-group">
+                                                                <span class="input-group-text bg-light border-0"><i class="bi bi-link-45deg"></i></span>
+                                                                <input type="url" name="hero_slides[{{ $idx }}][link_ar]" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" value="{{ $slide['link_ar'] ?? $slide['link'] ?? '' }}" placeholder="https://grmotors.sa/cars">
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="mb-0">
+                                                            <label class="form-label fw-bold small text-muted">{{ __('نص الزر (بالعربية)') }}</label>
+                                                            <input type="text" name="hero_slides[{{ $idx }}][button_text_ar]" class="form-control bg-light border-0 shadow-none py-2" value="{{ $slide['button_text_ar'] ?? $slide['button_text'] ?? __('اكتشف السيارات') }}" placeholder="{{ __('مثال: اكتشف العروض') }}">
+                                                        </div>
+                                                    </div>
+
+                                                    {{-- English Content --}}
+                                                    <div class="col-md-6 ps-md-4">
+                                                        <div class="p-2 mb-3 bg-light rounded-3 fw-bold small text-dark d-flex align-items-center gap-2">
+                                                            <span class="badge bg-primary">EN</span> {{ __('المحتوى بالإنجليزية (English Content)') }}
+                                                        </div>
+
+                                                        <div class="mb-3">
+                                                            <label class="form-label fw-bold small text-muted">{{ __('صورة أو فيديو الشريحة (بالإنجليزية)') }}</label>
+                                                            <input type="hidden" name="hero_slides[{{ $idx }}][image_path_en]" value="{{ $slide['image_en'] ?? '' }}">
+                                                            @php
+                                                                $imgEn = $slide['image_en'] ?? null;
+                                                            @endphp
+                                                            @if($imgEn)
+                                                                <div class="mb-2 rounded-3 overflow-hidden border bg-dark d-flex align-items-center justify-content-center" style="height:100px;">
+                                                                    @if(in_array(strtolower(pathinfo($imgEn, PATHINFO_EXTENSION)), ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv']))
+                                                                        <video class="w-100 h-100" style="object-fit:cover;" muted playsinline controls>
+                                                                            <source src="{{ asset('storage/' . $imgEn) }}">
+                                                                        </video>
+                                                                    @else
+                                                                        <img src="{{ asset('storage/' . $imgEn) }}" class="w-100 h-100" style="object-fit:cover;">
+                                                                    @endif
+                                                                </div>
+                                                            @endif
+                                                            <input type="file" name="hero_slides[{{ $idx }}][image_en]" class="form-control bg-light border-0 shadow-none text-sm" accept="image/*,video/*">
+                                                        </div>
+
+                                                        <div class="mb-3">
+                                                            <label class="form-label fw-bold small text-muted">{{ __('رابط يوتيوب (بالإنجليزية - اختياري)') }}</label>
+                                                            <div class="input-group">
+                                                                <span class="input-group-text bg-light border-0"><i class="bi bi-youtube text-danger"></i></span>
+                                                                <input type="url" name="hero_slides[{{ $idx }}][youtube_link_en]" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" value="{{ $slide['youtube_link_en'] ?? '' }}" placeholder="https://www.youtube.com/watch?v=...">
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="mb-3">
+                                                            <label class="form-label fw-bold small text-muted">{{ __('رابط الشريحة (بالإنجليزية)') }}</label>
+                                                            <div class="input-group">
+                                                                <span class="input-group-text bg-light border-0"><i class="bi bi-link-45deg"></i></span>
+                                                                <input type="url" name="hero_slides[{{ $idx }}][link_en]" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" value="{{ $slide['link_en'] ?? '' }}" placeholder="https://grmotors.sa/en/cars">
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="mb-0">
+                                                            <label class="form-label fw-bold small text-muted">{{ __('نص الزر (بالإنجليزية)') }}</label>
+                                                            <input type="text" name="hero_slides[{{ $idx }}][button_text_en]" class="form-control bg-light border-0 shadow-none py-2" value="{{ $slide['button_text_en'] ?? '' }}" placeholder="e.g.: Explore Offers">
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                         @endforeach

@@ -27,7 +27,13 @@
 /* RTL Banner Side (Right) */
 .gr-auth-banner {
     flex: 1;
-    background-color: #fff;
+    background: repeating-linear-gradient(
+        -45deg,
+        #1c1c1c,
+        #1c1c1c 12px,
+        #111111 12px,
+        #111111 24px
+    );
     display: flex;
     align-items: center;
     justify-content: center;
@@ -217,8 +223,7 @@
                 <a href="{{ route('store.home') }}">
                     <img src="{{ asset('assets/images/logo.png') }}" alt="GR Motors" class="gr-auth-logo">
                 </a>
-                <h3 class="gr-auth-brand-name">{{ __('مجموعة جي آر للسيارات') }}</h3>
-                <p class="gr-auth-brand-sub">GR Motors Group</p>
+              
             </div>
         </div>
 
@@ -237,11 +242,11 @@
 
                 <div class="gr-form-group">
                     <label>{{ __('الاسم بالكامل') }}</label>
-                    <input type="text"
-                           name="name"
-                           class="gr-form-control"
-                           placeholder="{{ __('اسمك الكريم') }}"
-                           value="{{ old('name') }}"
+                    <input type="text" 
+                           name="name" 
+                           class="gr-form-control" 
+                           placeholder="{{ __('اسمك الكريم') }}" 
+                           value="{{ old('name') }}" 
                            required autofocus>
                     @error('name')
                         <div class="gr-error-text">{{ $message }}</div>
@@ -250,12 +255,12 @@
 
                 <div class="gr-form-group">
                     <label>{{ __('البريد الإلكتروني أو رقم الموبايل') }}</label>
-                    <input type="text"
-                           name="phone"
-                           class="gr-form-control"
-                           placeholder="name@example.com"
-                           value="{{ old('phone') }}"
-                           dir="auto"
+                    <input type="text" 
+                           name="phone" 
+                           class="gr-form-control" 
+                           placeholder="name@example.com" 
+                           value="{{ old('phone') }}" 
+                           dir="auto" 
                            required>
                     @error('phone')
                         <div class="gr-error-text">{{ $message }}</div>
@@ -264,10 +269,10 @@
 
                 <div class="gr-form-group">
                     <label>{{ __('كلمة المرور') }}</label>
-                    <input type="password"
-                           name="password"
-                           class="gr-form-control"
-                           placeholder=""
+                    <input type="password" 
+                           name="password" 
+                           class="gr-form-control" 
+                           placeholder="" 
                            required>
                     @error('password')
                         <div class="gr-error-text">{{ $message }}</div>
@@ -276,10 +281,10 @@
 
                 <div class="gr-form-group">
                     <label>{{ __('تأكيد كلمة المرور') }}</label>
-                    <input type="password"
-                           name="password_confirmation"
-                           class="gr-form-control"
-                           placeholder=""
+                    <input type="password" 
+                           name="password_confirmation" 
+                           class="gr-form-control" 
+                           placeholder="" 
                            required>
                 </div>
 
