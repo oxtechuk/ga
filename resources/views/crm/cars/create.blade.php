@@ -183,8 +183,7 @@
                                 <label class="form-label">{{ __('العجلات') }}</label>
                                 <input type="text" name="specs[wheels]" class="form-control" placeholder="{{ __('19 بوصة') }}" value="{{ old('specs.wheels') }}">
                             </div>
-                        </div>
-                            <div class="col-12">
+                            <div class="col-12 mt-3">
                                 <div class="d-flex justify-content-between align-items-center mb-3">
                                     <label class="form-label mb-0 fw-bold">{{ __('المواصفات') }}</label>
                                     <div class="btn-group btn-group-sm">
