@@ -529,6 +529,8 @@
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
 
                         {{-- Tab 5: Hero Section (Slider) --}}
                         <div class="tab-pane fade" id="hero" role="tabpanel">
