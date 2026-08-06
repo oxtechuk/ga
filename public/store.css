@@ -4674,7 +4674,7 @@ i.bi.bi-patch-check.fs-5 {
 }
 
 .footer-premium-col {
-  text-align: right;
+  text-align: start;
 }
 
 .footer-logo img {
@@ -4719,13 +4719,13 @@ i.bi.bi-patch-check.fs-5 {
   color: #111;
   margin-bottom: 30px;
   position: relative;
-  padding-right: 15px;
+  padding-inline-start: 15px;
 }
 
 .footer-title-premium::after {
   content: '';
   position: absolute;
-  right: 0;
+  inset-inline-start: 0;
   top: 0;
   width: 3px;
   height: 100%;
@@ -4747,7 +4747,7 @@ i.bi.bi-patch-check.fs-5 {
   font-size: 15px;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 10px;
 }
 
@@ -4787,10 +4787,10 @@ i.bi.bi-patch-check.fs-5 {
   font-size: 15px;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 10px;
   flex-wrap: wrap;
-  text-align: right;
+  text-align: start;
 }
 
 .footer-branch-tag {
@@ -4808,9 +4808,9 @@ i.bi.bi-patch-check.fs-5 {
   font-weight: 600;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 8px;
-  text-align: right;
+  text-align: start;
 }
 
 .footer-branch-sub i {
@@ -4831,12 +4831,12 @@ i.bi.bi-patch-check.fs-5 {
 .contact-premium-item {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 15px;
 }
 
 .cp-info {
-  text-align: right;
+  text-align: start;
 }
 
 .cp-label {

@@ -236,10 +236,12 @@
 
         @media (max-width: 991px) {
             .hero-slider-section {
-                /* Closer to the video's native 16:9 ratio so object-fit: cover
-                   crops less horizontally instead of zooming into the center */
-                height: 48vh;
-                min-height: 320px;
+                /* Match the video's native 16:9 ratio so object-fit: cover has
+                   almost nothing to crop, instead of zooming into the center */
+                height: auto;
+                aspect-ratio: 16 / 9;
+                min-height: 220px;
+                max-height: 60vh;
             }
             .hero-bottom-controls {
                 flex-direction: column-reverse;
@@ -1190,7 +1192,9 @@
                                      and this photo shows instead of a black box. --}}
                                 <div class="hero-slide-bg" style="background-image: url('{{ asset('assets/images/cars/hero-car.png') }}'); background-color:#111;">
                                     <div class="video-container-wrapper">
-                                        <video autoplay loop muted playsinline class="video-direct"
+                                        <video autoplay loop muted playsinline preload="auto"
+                                               poster="{{ asset('assets/images/cars/hero-car.png') }}"
+                                               class="video-direct"
                                                onerror="this.closest('.video-container-wrapper').style.display='none';">
                                             <source src="{{ asset('storage/' . $filePath) }}" type="video/{{ $ext == 'mov' ? 'quicktime' : $ext }}">
                                         </video>

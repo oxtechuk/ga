@@ -586,11 +586,11 @@
                 <div class="footer-premium-col">
                     <h4 class="footer-title-premium">{{ __('روابط سريعة') }}</h4>
                     <ul class="footer-links-premium">
-                        <li><a href="{{ route('store.home') }}">{{ __('الرئيسية') }} <i class="bi bi-arrow-left"></i></a></li>
-                        <li><a href="{{ route('store.cars.index') }}">{{ __('السيارات') }} <i class="bi bi-arrow-left"></i></a></li>
-                        <li><a href="{{ route('store.offers.index') }}">{{ __('الإعلانات') }} <i class="bi bi-arrow-left"></i></a></li>
-                        <li><a href="#">{{ __('آراء العملاء') }} <i class="bi bi-arrow-left"></i></a></li>
-                        <li><a href="{{ route('store.careers.create') }}">{{ __('انضم لفريق وظائف') }} <i class="bi bi-arrow-left"></i></a></li>
+                        <li><a href="{{ route('store.home') }}">{{ __('الرئيسية') }} <i class="bi bi-arrow-{{ App::getLocale()=='ar' ? 'left' : 'right' }}"></i></a></li>
+                        <li><a href="{{ route('store.cars.index') }}">{{ __('السيارات') }} <i class="bi bi-arrow-{{ App::getLocale()=='ar' ? 'left' : 'right' }}"></i></a></li>
+                        <li><a href="{{ route('store.offers.index') }}">{{ __('الإعلانات') }} <i class="bi bi-arrow-{{ App::getLocale()=='ar' ? 'left' : 'right' }}"></i></a></li>
+                        <li><a href="#">{{ __('آراء العملاء') }} <i class="bi bi-arrow-{{ App::getLocale()=='ar' ? 'left' : 'right' }}"></i></a></li>
+                        <li><a href="{{ route('store.careers.create') }}">{{ __('انضم لفريق وظائف') }} <i class="bi bi-arrow-{{ App::getLocale()=='ar' ? 'left' : 'right' }}"></i></a></li>
                     </ul>
                 </div>
 

@@ -27,13 +27,7 @@
 /* RTL Banner Side (Right) */
 .gr-auth-banner {
     flex: 1;
-    background: repeating-linear-gradient(
-        -45deg,
-        #1c1c1c,
-        #1c1c1c 12px,
-        #111111 12px,
-        #111111 24px
-    );
+    background-color:#fff;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -243,12 +237,12 @@
 
                 <div class="gr-form-group">
                     <label>{{ __('البريد الإلكتروني أو رقم الموبايل') }}</label>
-                    <input type="text" 
-                           name="phone" 
-                           class="gr-form-control" 
-                           placeholder="name@example.com" 
-                           value="{{ old('phone') }}" 
-                           dir="auto" 
+                    <input type="text"
+                           name="phone"
+                           class="gr-form-control"
+                           placeholder="name@example.com"
+                           value="{{ old('phone') }}"
+                           dir="auto"
                            required autofocus>
                     @error('phone')
                         <div class="gr-error-text">{{ $message }}</div>
@@ -257,10 +251,10 @@
 
                 <div class="gr-form-group">
                     <label>{{ __('كلمة المرور') }}</label>
-                    <input type="password" 
-                           name="password" 
-                           class="gr-form-control" 
-                           placeholder="" 
+                    <input type="password"
+                           name="password"
+                           class="gr-form-control"
+                           placeholder=""
                            required>
                     @error('password')
                         <div class="gr-error-text">{{ $message }}</div>

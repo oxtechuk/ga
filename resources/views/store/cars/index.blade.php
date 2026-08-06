@@ -572,14 +572,15 @@
 }
 
 .brand-card-count {
-  background: #f1f3f7;
-  color: #666;
-  font-size: 13px;
-  font-weight: 800;
-  padding: 4px 14px;
-  border-radius: 20px;
-  min-width: 45px;
-  text-align: center;
+    background: #f1f3f7;
+    color: #666;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 4px 4px;
+    border-radius: 20px;
+    min-width: 45px;
+    text-align: center;
+    margin: 0px 5px;
 }
 
 /* Checked State */
@@ -729,7 +730,7 @@
   .d-flex.d-md-none {
     display: flex !important;
   }
-  
+
   /* Mobile Sidebar Drawer */
   .sidebar-overlay {
     display: none;
@@ -742,7 +743,7 @@
   .sidebar-overlay.active {
     display: block;
   }
-  
+
   .sidebar {
     position: fixed;
     top: 0;
@@ -760,7 +761,7 @@
   .sidebar.open {
     right: 0;
   }
-  
+
   html[dir="ltr"] .sidebar {
     right: auto;
     left: -320px;
@@ -872,7 +873,7 @@
           <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
           <div class="explore__layout">
-          
+
           {{-- Mobile Filter Button (visible only on mobile) --}}
           <div class="d-block d-md-none mb-3" style="grid-column: 1 / -1;">
               <button type="button" class="btn btn-outline-danger w-100 py-3 fw-bold" id="mobileFilterBtn" style="border-radius: 12px; border-width: 2px;">
@@ -991,7 +992,7 @@
                     <i class="bi bi-arrow-left-right"></i>
                     {{ __('أضف للمقارنة') }}
                   </div>
-                  
+
                   @if($car->activeOffer)
                     <div class="car-card__offer-badge">
                       <i class="bi bi-tag-fill"></i>
@@ -1027,7 +1028,7 @@
                       <i class="bi bi-people"></i>
                     </li>
                     @endif
-                    
+
                     @if(isset($car->specs['fuel']))
                     <li class="car-card__spec">
                       <span>{{ $car->specs['fuel'] }}</span>
@@ -1071,9 +1072,9 @@
               </div>
             @endforelse
           </div>
-        
 
-          
+
+
         </div>
 
         <!-- Pagination -->
@@ -1081,8 +1082,8 @@
             {{ $cars->links() }}
         </div>
 
-          
-  
+
+
       </form>
     </div>
   </section>
@@ -1094,7 +1095,7 @@
         <div class="decision-card-premium">
             <h2 class="decision-title-v2">{{ __('هل وجدت السيارة المناسبة؟') }}</h2>
             <p class="decision-subtitle-v2">{{ __('تواصل معنا الآن لحجز موعد تجربة القيادة') }}</p>
-            
+
             <div class="decision-cta-group-v2">
                 <a href="https://wa.me/{{ $globalSettings['contact_whatsapp'] ?? '966500000000' }}" target="_blank" class="btn-decision-v2 btn-red-grad">
                     {{ __('تواصل معنا لنساعدك') }}
@@ -1106,7 +1107,7 @@
         </div>
     </div>
 </section>
-   
+
 
 
 @endsection
