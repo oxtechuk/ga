@@ -1163,14 +1163,21 @@
                     @foreach($heroSlides as $slide)
                         <div class="swiper-slide">
                             @php
-                                $youtubeLink = $slide['youtube_link'] ?? '';
+                                $locale = App::getLocale();
+                                $youtubeLink = ($locale === 'en' && !empty($slide['youtube_link_en']))
+                                    ? $slide['youtube_link_en']
+                                    : ($slide['youtube_link_ar'] ?? $slide['youtube_link'] ?? '');
+
+                                $filePath = ($locale === 'en' && !empty($slide['image_en']))
+                                    ? $slide['image_en']
+                                    : ($slide['image_ar'] ?? $slide['image'] ?? '');
+
                                 $youtubeId = null;
                                 if ($youtubeLink) {
                                     preg_match('%(?:youtube(?:-nocookie)?\.com/(?:[^/]+/.+/|(?:v|e(?:mbed)?)/|.*[?&]v=)|youtu\.be/)([^"&?/ ]{11})%i', $youtubeLink, $ytMatch);
                                     $youtubeId = $ytMatch[1] ?? null;
                                 }
                                 
-                                $filePath = $slide['image'] ?? '';
                                 $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
                                 $isVideo = in_array($ext, ['mp4', 'webm', 'ogg', 'mov', 'avi', 'wmv']);
                             @endphp

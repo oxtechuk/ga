@@ -197,45 +197,70 @@ class GeneralSettingController extends Controller
             $slidesData = $request->input('hero_slides', []);
 
             foreach ($slidesData as $index => $slide) {
-                $imagePath = $slide['image_path'] ?? null;
+                $imagePathAr = $slide['image_path_ar'] ?? $slide['image_path'] ?? $slide['image'] ?? null;
+                $imagePathEn = $slide['image_path_en'] ?? $slide['image_en'] ?? null;
 
-                // Check if a new file is uploaded for this slide
-                if ($request->hasFile("hero_slides.{$index}.image")) {
-                    $path = $request->file("hero_slides.{$index}.image")->store('settings/hero', 'public');
-                    // Delete old image if exists
-                    if ($imagePath && \Storage::disk('public')->exists($imagePath)) {
-                        \Storage::disk('public')->delete($imagePath);
+                // Check for new Arabic file upload
+                if ($request->hasFile("hero_slides.{$index}.image_ar")) {
+                    $path = $request->file("hero_slides.{$index}.image_ar")->store('settings/hero', 'public');
+                    if ($imagePathAr && \Storage::disk('public')->exists($imagePathAr)) {
+                        \Storage::disk('public')->delete($imagePathAr);
                     }
-                    $imagePath = $path;
+                    $imagePathAr = $path;
+                } elseif ($request->hasFile("hero_slides.{$index}.image")) {
+                    $path = $request->file("hero_slides.{$index}.image")->store('settings/hero', 'public');
+                    if ($imagePathAr && \Storage::disk('public')->exists($imagePathAr)) {
+                        \Storage::disk('public')->delete($imagePathAr);
+                    }
+                    $imagePathAr = $path;
                 }
 
-                // If we have an image path (either new or existing) OR a youtube_link, we add the slide
-                if ($imagePath || ! empty($slide['youtube_link'])) {
-                    $linkAr = $slide['link_ar'] ?? $slide['link'] ?? '';
-                    $linkEn = $slide['link_en'] ?? '';
-                    $btnTextAr = $slide['button_text_ar'] ?? $slide['button_text'] ?? __('اكتشف السيارات');
-                    $btnTextEn = $slide['button_text_en'] ?? '';
+                // Check for new English file upload
+                if ($request->hasFile("hero_slides.{$index}.image_en")) {
+                    $path = $request->file("hero_slides.{$index}.image_en")->store('settings/hero', 'public');
+                    if ($imagePathEn && \Storage::disk('public')->exists($imagePathEn)) {
+                        \Storage::disk('public')->delete($imagePathEn);
+                    }
+                    $imagePathEn = $path;
+                }
 
+                $linkAr = $slide['link_ar'] ?? $slide['link'] ?? '';
+                $linkEn = $slide['link_en'] ?? '';
+                $btnTextAr = $slide['button_text_ar'] ?? $slide['button_text'] ?? __('اكتشف السيارات');
+                $btnTextEn = $slide['button_text_en'] ?? '';
+                $ytLinkAr = $slide['youtube_link_ar'] ?? $slide['youtube_link'] ?? '';
+                $ytLinkEn = $slide['youtube_link_en'] ?? '';
+
+                if ($imagePathAr || $imagePathEn || ! empty($ytLinkAr) || ! empty($ytLinkEn)) {
                     $newSlides[] = [
-                        'image' => $imagePath,
+                        'image' => $imagePathAr ?: $imagePathEn,
+                        'image_ar' => $imagePathAr,
+                        'image_en' => $imagePathEn,
                         'link' => $linkAr ?: $linkEn,
                         'link_ar' => $linkAr,
                         'link_en' => $linkEn,
                         'button_text' => $btnTextAr ?: $btnTextEn,
                         'button_text_ar' => $btnTextAr,
                         'button_text_en' => $btnTextEn,
-                        'youtube_link' => $slide['youtube_link'] ?? '',
+                        'youtube_link' => $ytLinkAr ?: $ytLinkEn,
+                        'youtube_link_ar' => $ytLinkAr,
+                        'youtube_link_en' => $ytLinkEn,
                     ];
                 }
             }
 
-            // Clean up deleted slides (files that are on disk but not in the new slides)
-            $newPaths = array_column($newSlides, 'image');
+            // Clean up deleted slide images from disk
+            $newPathsAr = array_filter(array_column($newSlides, 'image_ar'));
+            $newPathsEn = array_filter(array_column($newSlides, 'image_en'));
+            $allNewPaths = array_merge($newPathsAr, $newPathsEn);
+
             foreach ($existingSlides as $oldSlide) {
-                $oldPath = $oldSlide['image'] ?? null;
-                if ($oldPath && ! in_array($oldPath, $newPaths)) {
-                    if (\Storage::disk('public')->exists($oldPath)) {
-                        \Storage::disk('public')->delete($oldPath);
+                foreach (['image', 'image_ar', 'image_en'] as $key) {
+                    $oldPath = $oldSlide[$key] ?? null;
+                    if ($oldPath && ! in_array($oldPath, $allNewPaths)) {
+                        if (\Storage::disk('public')->exists($oldPath)) {
+                            \Storage::disk('public')->delete($oldPath);
+                        }
                     }
                 }
             }
