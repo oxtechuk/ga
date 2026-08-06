@@ -50,20 +50,17 @@
         .page:last-child {
             page-break-after: avoid;
         }
-        
-        /* Header Banner */
-        .header-banner {
-            background-color: #0b1a30;
-            padding: 14px 30px;
-            height: 34px;
-            border-bottom: 4px solid #ED1C24;
-            text-align: {{ $floatLogo }};
+
+        /* Logo Header */
+        .logo-header {
+            padding: 20px 30px 10px;
+            text-align: center;
         }
         .header-logo-img {
-            height: 34px;
+            height: 42px;
             width: auto;
         }
-        
+
         /* Content Container */
         .content {
             padding: 30px 40px;
@@ -82,7 +79,7 @@
             font-size: 22px;
             margin: 0;
             color: #0f172a;
-            font-weight: 800;
+            font-weight: bold;
         }
 
         /* Main Image */
@@ -125,7 +122,7 @@
         .specs-value {
             color: #0f172a;
             text-align: {{ $isAr ? 'left' : 'right' }};
-            font-weight: 500;
+            font-weight: normal;
         }
         .specs-table tr:nth-child(even) {
             background-color: #f8fafc;
@@ -190,7 +187,7 @@
             height: 100%;
             object-fit: cover;
         }
-        
+
         .clear {
             clear: both;
         }
@@ -200,16 +197,15 @@
 
     <!-- PAGE 1: Intro & Specs -->
     <div class="page">
-        <div class="header-banner">
+        <div class="logo-header">
             <img src="{{ public_path('assets/images/logo.png') }}" class="header-logo-img" alt="GR Motors">
-            <div class="clear"></div>
         </div>
-        
+
         <div class="content">
             <div class="title-box">
                 <h1>{{ $fmt($carNameTrans) }} {{ $car->year }}</h1>
             </div>
-            
+
             @php
                 $thumbnailAbsolute = $pdfService->getCleanImagePath((string)$car->thumbnail);
             @endphp
@@ -222,7 +218,7 @@
             <table class="specs-table">
                 <tr>
                     <td class="specs-label">{{ $tr('الماركة', 'Make') }}</td>
-                    <td class="specs-value">{{ $brandNameTrans ? $fmt($brandNameTrans) : ($isAr ? 'غير محدد' : 'N/A') }}</td>
+                    <td class="specs-value">{{ $brandNameTrans ? $fmt($brandNameTrans) : $fmt($isAr ? 'غير محدد' : 'N/A') }}</td>
                 </tr>
                 <tr>
                     <td class="specs-label">{{ $tr('الموديل', 'Model') }}</td>
@@ -234,7 +230,7 @@
                 </tr>
                 <tr>
                     <td class="specs-label">{{ $tr('نوع الهيكل', 'Body Type') }}</td>
-                    <td class="specs-value">{{ $catNameTrans ? $fmt($catNameTrans) : ($isAr ? 'غير محدد' : 'N/A') }}</td>
+                    <td class="specs-value">{{ $catNameTrans ? $fmt($catNameTrans) : $fmt($isAr ? 'غير محدد' : 'N/A') }}</td>
                 </tr>
                 @if(isset($car->specs['fuel']) && !empty($car->specs['fuel']))
                 <tr>
@@ -261,17 +257,56 @@
                 </tr>
                 @endif
             </table>
+
+            <div class="feature-section">
+                <div class="section-title">{{ $tr('المواصفات الفنية', 'Technical Specifications') }}</div>
+                <table class="specs-table">
+                    @if(isset($car->specs['hp']) && !empty($car->specs['hp']))
+                    <tr>
+                        <td class="specs-label">{{ $tr('قوة المحرك', 'Engine Power') }}</td>
+                        <td class="specs-value">{{ $fmt($car->specs['hp'] . ($isAr ? ' حصان' : ' HP')) }}</td>
+                    </tr>
+                    @endif
+                    @if(isset($car->specs['fuel']) && !empty($car->specs['fuel']))
+                    <tr>
+                        <td class="specs-label">{{ $tr('نوع الوقود', 'Fuel Type') }}</td>
+                        <td class="specs-value">{{ $fmt($car->specs['fuel']) }}</td>
+                    </tr>
+                    @endif
+                    @if(isset($car->specs['gearbox']) && !empty($car->specs['gearbox']))
+                    <tr>
+                        <td class="specs-label">{{ $tr('ناقل الحركة', 'Gearbox') }}</td>
+                        <td class="specs-value">{{ $fmt($car->specs['gearbox']) }}</td>
+                    </tr>
+                    @endif
+                    @if(isset($car->specs['wheels']) && !empty($car->specs['wheels']))
+                    <tr>
+                        <td class="specs-label">{{ $tr('العجلات', 'Wheels') }}</td>
+                        <td class="specs-value">{{ $fmt($car->specs['wheels']) }}</td>
+                    </tr>
+                    @endif
+                    @if(isset($car->specs['seats']) && !empty($car->specs['seats']))
+                    <tr>
+                        <td class="specs-label">{{ $tr('عدد المقاعد', 'Seats') }}</td>
+                        <td class="specs-value">{{ $fmt($car->specs['seats'] . ($isAr ? ' مقاعد' : ' Seats')) }}</td>
+                    </tr>
+                    @endif
+                    <tr>
+                        <td class="specs-label">{{ $tr('سنة الصنع', 'Year') }}</td>
+                        <td class="specs-value">{{ $car->year }}</td>
+                    </tr>
+                </table>
+            </div>
         </div>
     </div>
 
     <!-- PAGE 2: Features -->
     @if($car->features_list->count() > 0 || $car->specifications->count() > 0)
     <div class="page">
-        <div class="header-banner">
+        <div class="logo-header">
             <img src="{{ public_path('assets/images/logo.png') }}" class="header-logo-img" alt="GR Motors">
-            <div class="clear"></div>
         </div>
-        
+
         <div class="content">
             @php
                 $specNames = $car->specifications->map(function($spec) use ($locale, $fmt) {
@@ -337,11 +372,10 @@
     @if($exteriorImages->count() > 0)
         @foreach($exteriorImages->chunk(2) as $index => $chunk)
             <div class="page">
-                <div class="header-banner">
+                <div class="logo-header">
                     <img src="{{ public_path('assets/images/logo.png') }}" class="header-logo-img" alt="GR Motors">
-                    <div class="clear"></div>
                 </div>
-                
+
                 <div class="content" style="padding: 20px 40px 10px;">
                     <div class="pdf-gallery-vertical">
                         @foreach($chunk as $img)
@@ -364,11 +398,10 @@
     @if($interiorImages->count() > 0)
         @foreach($interiorImages->chunk(2) as $index => $chunk)
             <div class="page">
-                <div class="header-banner">
+                <div class="logo-header">
                     <img src="{{ public_path('assets/images/logo.png') }}" class="header-logo-img" alt="GR Motors">
-                    <div class="clear"></div>
                 </div>
-                
+
                 <div class="content" style="padding: 20px 40px 10px;">
                     <div class="pdf-gallery-vertical">
                         @foreach($chunk as $img)
