@@ -548,7 +548,10 @@
   align-items: center;
   gap: 12px;
   flex: 1;
-  justify-content: flex-{{ App::getLocale() == 'ar' ? 'end' : 'start' }};
+  /* space-between (instead of packing name+logo together) pins the logo to
+     the same edge on every row, so logos line up in one column regardless
+     of how long each brand name is */
+  justify-content: space-between;
 }
 
 .brand-card-name {
