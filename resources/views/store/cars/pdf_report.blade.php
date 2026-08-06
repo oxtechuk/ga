@@ -79,7 +79,7 @@
             font-size: 22px;
             margin: 0;
             color: #0f172a;
-            font-weight: 800;
+            font-weight: bold;
         }
 
         /* Main Image */
@@ -122,7 +122,7 @@
         .specs-value {
             color: #0f172a;
             text-align: {{ $isAr ? 'left' : 'right' }};
-            font-weight: 500;
+            font-weight: normal;
         }
         .specs-table tr:nth-child(even) {
             background-color: #f8fafc;
@@ -218,7 +218,7 @@
             <table class="specs-table">
                 <tr>
                     <td class="specs-label">{{ $tr('الماركة', 'Make') }}</td>
-                    <td class="specs-value">{{ $brandNameTrans ? $fmt($brandNameTrans) : ($isAr ? 'غير محدد' : 'N/A') }}</td>
+                    <td class="specs-value">{{ $brandNameTrans ? $fmt($brandNameTrans) : $fmt($isAr ? 'غير محدد' : 'N/A') }}</td>
                 </tr>
                 <tr>
                     <td class="specs-label">{{ $tr('الموديل', 'Model') }}</td>
@@ -230,7 +230,7 @@
                 </tr>
                 <tr>
                     <td class="specs-label">{{ $tr('نوع الهيكل', 'Body Type') }}</td>
-                    <td class="specs-value">{{ $catNameTrans ? $fmt($catNameTrans) : ($isAr ? 'غير محدد' : 'N/A') }}</td>
+                    <td class="specs-value">{{ $catNameTrans ? $fmt($catNameTrans) : $fmt($isAr ? 'غير محدد' : 'N/A') }}</td>
                 </tr>
                 @if(isset($car->specs['fuel']) && !empty($car->specs['fuel']))
                 <tr>
