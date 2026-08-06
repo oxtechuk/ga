@@ -50,7 +50,7 @@
         .page:last-child {
             page-break-after: avoid;
         }
-        
+
         /* Logo Header */
         .logo-header {
             padding: 20px 30px 10px;
@@ -60,7 +60,7 @@
             height: 42px;
             width: auto;
         }
-        
+
         /* Content Container */
         .content {
             padding: 30px 40px;
@@ -187,7 +187,7 @@
             height: 100%;
             object-fit: cover;
         }
-        
+
         .clear {
             clear: both;
         }
@@ -200,12 +200,12 @@
         <div class="logo-header">
             <img src="{{ public_path('assets/images/logo.png') }}" class="header-logo-img" alt="GR Motors">
         </div>
-        
+
         <div class="content">
             <div class="title-box">
-                <h1>{{ $fmt($carNameTrans) }} {{ $car->year }}</h1>
+                <h1>{{ $carNameTrans }} {{ $car->year }}</h1>
             </div>
-            
+
             @php
                 $thumbnailAbsolute = $pdfService->getCleanImagePath((string)$car->thumbnail);
             @endphp
@@ -266,7 +266,7 @@
         <div class="logo-header">
             <img src="{{ public_path('assets/images/logo.png') }}" class="header-logo-img" alt="GR Motors">
         </div>
-        
+
         <div class="content">
             @php
                 $specNames = $car->specifications->map(function($spec) use ($locale, $fmt) {
@@ -335,7 +335,7 @@
                 <div class="logo-header">
                     <img src="{{ public_path('assets/images/logo.png') }}" class="header-logo-img" alt="GR Motors">
                 </div>
-                
+
                 <div class="content" style="padding: 20px 40px 10px;">
                     <div class="pdf-gallery-vertical">
                         @foreach($chunk as $img)
@@ -361,7 +361,7 @@
                 <div class="logo-header">
                     <img src="{{ public_path('assets/images/logo.png') }}" class="header-logo-img" alt="GR Motors">
                 </div>
-                
+
                 <div class="content" style="padding: 20px 40px 10px;">
                     <div class="pdf-gallery-vertical">
                         @foreach($chunk as $img)
