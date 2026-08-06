@@ -6,13 +6,7 @@
 @endphp
 
 <section class="breadcrumb__section" style="{{ $bgStyle }}">
-    <div class="container breadcrumb__container">
-        @hasSection('breadcrumb-content')
-            @yield('breadcrumb-content')
-        @else
-            <h1 class="breadcrumb__title">@yield('breadcrumb-title')</h1>
-        @endif
-    </div>
+  
     
     {{-- Wave Decoration --}}
     <div class="breadcrumb__wave">

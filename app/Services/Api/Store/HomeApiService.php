@@ -30,6 +30,13 @@ final class HomeApiService
 
         $heroSlides = array_map(function (array $slide): array {
             $slide['image'] = $this->resolveImage($slide['image'] ?? null);
+            $locale = app()->getLocale();
+            $slide['link'] = ($locale === 'en' && !empty($slide['link_en']))
+                ? $slide['link_en']
+                : ($slide['link_ar'] ?? $slide['link'] ?? '');
+            $slide['button_text'] = ($locale === 'en' && !empty($slide['button_text_en']))
+                ? $slide['button_text_en']
+                : ($slide['button_text_ar'] ?? $slide['button_text'] ?? __('اكتشف السيارات'));
 
             return $slide;
         }, $data['heroSlides'] ?? []);

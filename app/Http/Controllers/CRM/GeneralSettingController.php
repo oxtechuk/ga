@@ -211,10 +211,19 @@ class GeneralSettingController extends Controller
 
                 // If we have an image path (either new or existing) OR a youtube_link, we add the slide
                 if ($imagePath || ! empty($slide['youtube_link'])) {
+                    $linkAr = $slide['link_ar'] ?? $slide['link'] ?? '';
+                    $linkEn = $slide['link_en'] ?? '';
+                    $btnTextAr = $slide['button_text_ar'] ?? $slide['button_text'] ?? __('اكتشف السيارات');
+                    $btnTextEn = $slide['button_text_en'] ?? '';
+
                     $newSlides[] = [
                         'image' => $imagePath,
-                        'link' => $slide['link'] ?? '',
-                        'button_text' => $slide['button_text'] ?? __('اكتشف السيارات'),
+                        'link' => $linkAr ?: $linkEn,
+                        'link_ar' => $linkAr,
+                        'link_en' => $linkEn,
+                        'button_text' => $btnTextAr ?: $btnTextEn,
+                        'button_text_ar' => $btnTextAr,
+                        'button_text_en' => $btnTextEn,
                         'youtube_link' => $slide['youtube_link'] ?? '',
                     ];
                 }

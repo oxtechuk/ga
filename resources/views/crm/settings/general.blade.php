@@ -602,17 +602,28 @@
                                                                      <input type="url" name="hero_slides[{{ $idx }}][youtube_link]" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" value="{{ $slide['youtube_link'] ?? '' }}" placeholder="https://www.youtube.com/watch?v=...">
                                                                  </div>
                                                              </div>
-                                                             <div class="col-12">
-                                                                 <label class="form-label fw-bold small text-muted">{{ __('رابط الشريحة (URL)') }}</label>
-                                                                 <div class="input-group">
-                                                                     <span class="input-group-text bg-light border-0"><i class="bi bi-link-45deg"></i></span>
-                                                                     <input type="url" name="hero_slides[{{ $idx }}][link]" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" value="{{ $slide['link'] ?? '' }}" placeholder="https://...">
-                                                                 </div>
-                                                             </div>
-                                                             <div class="col-12">
-                                                                 <label class="form-label fw-bold small text-muted">{{ __('نص الزر') }}</label>
-                                                                 <input type="text" name="hero_slides[{{ $idx }}][button_text]" class="form-control bg-light border-0 shadow-none py-2" value="{{ $slide['button_text'] ?? __('اكتشف السيارات') }}" placeholder="{{ __('مثال: اكتشف العروض') }}">
-                                                             </div>
+                                                             <div class="col-md-6">
+                                                                  <label class="form-label fw-bold small text-muted">{{ __('رابط الشريحة (بالعربية - URL)') }}</label>
+                                                                  <div class="input-group">
+                                                                      <span class="input-group-text bg-light border-0"><i class="bi bi-link-45deg"></i></span>
+                                                                      <input type="url" name="hero_slides[{{ $idx }}][link_ar]" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" value="{{ $slide['link_ar'] ?? $slide['link'] ?? '' }}" placeholder="https://grmotors.sa/cars">
+                                                                  </div>
+                                                              </div>
+                                                              <div class="col-md-6">
+                                                                  <label class="form-label fw-bold small text-muted">{{ __('رابط الشريحة (بالإنجليزية - URL)') }}</label>
+                                                                  <div class="input-group">
+                                                                      <span class="input-group-text bg-light border-0"><i class="bi bi-link-45deg"></i></span>
+                                                                      <input type="url" name="hero_slides[{{ $idx }}][link_en]" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" value="{{ $slide['link_en'] ?? '' }}" placeholder="https://grmotors.sa/en/cars">
+                                                                  </div>
+                                                              </div>
+                                                              <div class="col-md-6">
+                                                                  <label class="form-label fw-bold small text-muted">{{ __('نص الزر (بالعربية)') }}</label>
+                                                                  <input type="text" name="hero_slides[{{ $idx }}][button_text_ar]" class="form-control bg-light border-0 shadow-none py-2" value="{{ $slide['button_text_ar'] ?? $slide['button_text'] ?? __('اكتشف السيارات') }}" placeholder="{{ __('مثال: اكتشف العروض') }}">
+                                                              </div>
+                                                              <div class="col-md-6">
+                                                                  <label class="form-label fw-bold small text-muted">{{ __('نص الزر (بالإنجليزية)') }}</label>
+                                                                  <input type="text" name="hero_slides[{{ $idx }}][button_text_en]" class="form-control bg-light border-0 shadow-none py-2" value="{{ $slide['button_text_en'] ?? '' }}" placeholder="e.g.: Explore Offers">
+                                                              </div>
                                                          </div>
                                                      </div>
                                                  </div>
@@ -1131,16 +1142,27 @@ function addHeroSlide() {
                                 <input type="url" name="hero_slides[${idx}][youtube_link]" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" placeholder="https://www.youtube.com/watch?v=...">
                             </div>
                         </div>
-                        <div class="col-12">
-                            <label class="form-label fw-bold small text-muted">{{ __('رابط الشريحة (URL)') }}</label>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">{{ __('رابط الشريحة (بالعربية - URL)') }}</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light border-0"><i class="bi bi-link-45deg"></i></span>
-                                <input type="url" name="hero_slides[${idx}][link]" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" placeholder="https://...">
+                                <input type="url" name="hero_slides[${idx}][link_ar]" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" placeholder="https://grmotors.sa/cars">
                             </div>
                         </div>
-                        <div class="col-12">
-                            <label class="form-label fw-bold small text-muted">{{ __('نص الزر') }}</label>
-                            <input type="text" name="hero_slides[${idx}][button_text]" class="form-control bg-light border-0 shadow-none py-2" value="{{ __('اكتشف السيارات') }}" placeholder="{{ __('مثال: اكتشف العروض') }}">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">{{ __('رابط الشريحة (بالإنجليزية - URL)') }}</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0"><i class="bi bi-link-45deg"></i></span>
+                                <input type="url" name="hero_slides[${idx}][link_en]" class="form-control bg-light border-0 shadow-none py-2 text-start" dir="ltr" placeholder="https://grmotors.sa/en/cars">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">{{ __('نص الزر (بالعربية)') }}</label>
+                            <input type="text" name="hero_slides[${idx}][button_text_ar]" class="form-control bg-light border-0 shadow-none py-2" value="{{ __('اكتشف السيارات') }}" placeholder="{{ __('مثال: اكتشف العروض') }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">{{ __('نص الزر (بالإنجليزية)') }}</label>
+                            <input type="text" name="hero_slides[${idx}][button_text_en]" class="form-control bg-light border-0 shadow-none py-2" placeholder="e.g.: Explore Offers">
                         </div>
                     </div>
                 </div>

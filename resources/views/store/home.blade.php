@@ -1219,8 +1219,17 @@
                 {{-- Dynamic CTA Button --}}
                 <div class="hero-cta-container">
                     @foreach($heroSlides as $idx => $slide)
-                        <a href="{{ $slide['link'] ?? '#' }}" class="hero-cta-btn {{ $idx === 0 ? 'active' : '' }}" data-index="{{ $idx }}">
-                            {{ $slide['button_text'] ?? __('اكتشف السيارات') }}
+                        @php
+                            $locale = App::getLocale();
+                            $slideLink = ($locale === 'en' && !empty($slide['link_en'])) 
+                                ? $slide['link_en'] 
+                                : ($slide['link_ar'] ?? $slide['link'] ?? '#');
+                            $slideBtnText = ($locale === 'en' && !empty($slide['button_text_en'])) 
+                                ? $slide['button_text_en'] 
+                                : ($slide['button_text_ar'] ?? $slide['button_text'] ?? __('اكتشف السيارات'));
+                        @endphp
+                        <a href="{{ $slideLink }}" class="hero-cta-btn {{ $idx === 0 ? 'active' : '' }}" data-index="{{ $idx }}">
+                            {{ $slideBtnText }}
                         </a>
                     @endforeach
                 </div>
