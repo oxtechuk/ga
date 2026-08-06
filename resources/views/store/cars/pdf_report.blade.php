@@ -257,6 +257,46 @@
                 </tr>
                 @endif
             </table>
+
+            <div class="feature-section">
+                <div class="section-title">{{ $tr('المواصفات الفنية', 'Technical Specifications') }}</div>
+                <table class="specs-table">
+                    @if(isset($car->specs['hp']) && !empty($car->specs['hp']))
+                    <tr>
+                        <td class="specs-label">{{ $tr('قوة المحرك', 'Engine Power') }}</td>
+                        <td class="specs-value">{{ $fmt($car->specs['hp'] . ($isAr ? ' حصان' : ' HP')) }}</td>
+                    </tr>
+                    @endif
+                    @if(isset($car->specs['fuel']) && !empty($car->specs['fuel']))
+                    <tr>
+                        <td class="specs-label">{{ $tr('نوع الوقود', 'Fuel Type') }}</td>
+                        <td class="specs-value">{{ $fmt($car->specs['fuel']) }}</td>
+                    </tr>
+                    @endif
+                    @if(isset($car->specs['gearbox']) && !empty($car->specs['gearbox']))
+                    <tr>
+                        <td class="specs-label">{{ $tr('ناقل الحركة', 'Gearbox') }}</td>
+                        <td class="specs-value">{{ $fmt($car->specs['gearbox']) }}</td>
+                    </tr>
+                    @endif
+                    @if(isset($car->specs['wheels']) && !empty($car->specs['wheels']))
+                    <tr>
+                        <td class="specs-label">{{ $tr('العجلات', 'Wheels') }}</td>
+                        <td class="specs-value">{{ $fmt($car->specs['wheels']) }}</td>
+                    </tr>
+                    @endif
+                    @if(isset($car->specs['seats']) && !empty($car->specs['seats']))
+                    <tr>
+                        <td class="specs-label">{{ $tr('عدد المقاعد', 'Seats') }}</td>
+                        <td class="specs-value">{{ $fmt($car->specs['seats'] . ($isAr ? ' مقاعد' : ' Seats')) }}</td>
+                    </tr>
+                    @endif
+                    <tr>
+                        <td class="specs-label">{{ $tr('سنة الصنع', 'Year') }}</td>
+                        <td class="specs-value">{{ $car->year }}</td>
+                    </tr>
+                </table>
+            </div>
         </div>
     </div>
 
