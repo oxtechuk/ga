@@ -844,7 +844,7 @@
   <!-- ===================== EXPLORE SECTION ===================== -->
   <section class="explore">
     <div class="explore__container">
-      <h2 class="explore__title">{!! $hero['title'] !!}</h2>
+{{--      <h2 class="explore__title">{!! $hero['title'] !!}</h2>--}}
 
       <!-- Search Bar -->
       <form action="{{ route('store.cars.index') }}" method="GET" id="filterForm">
