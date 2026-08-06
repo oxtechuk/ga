@@ -552,6 +552,7 @@
                                         @endphp
 
                                         @foreach($heroSlides as $idx => $slide)
+                                        @php $slide = is_array($slide) ? $slide : []; @endphp
                                         <div class="hero-slide-item card border border-light-subtle rounded-4 shadow-sm" id="hero-slide-{{ $idx }}">
                                             <div class="card-body p-3">
                                                 <div class="d-flex justify-content-between align-items-center mb-3">
