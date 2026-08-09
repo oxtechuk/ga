@@ -24,6 +24,7 @@ class CustomerAuthController extends Controller
         $request->validate([
             'phone' => ['required', 'string'],
             'password' => ['required', 'string'],
+            'g-recaptcha-response' => [new \App\Rules\Recaptcha],
         ], [
             'phone.required' => __('يرجى إدخال البريد الإلكتروني أو رقم الموبايل'),
             'password.required' => __('يرجى إدخال كلمة السر'),

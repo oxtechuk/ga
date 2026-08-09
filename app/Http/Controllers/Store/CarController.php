@@ -92,10 +92,15 @@ class CarController extends Controller
     public function downloadPdf($id)
     {
         $car = Car::with(['brand', 'category', 'specifications', 'features_list', 'images'])->findOrFail($id);
+        $filename = \Illuminate\Support\Str::slug($car->name ?: 'car') . '-specs.pdf';
 
-        // If custom spec_file is uploaded in CRM, serve it
-        if ($car->spec_file && \Storage::disk('public')->exists($car->spec_file)) {
-            return response()->download(storage_path('app/public/' . $car->spec_file));
+        // If custom spec_file is uploaded in CRM, serve it as PDF
+        if (!empty($car->spec_file) && \Storage::disk('public')->exists($car->spec_file)) {
+            $filePath = storage_path('app/public/' . $car->spec_file);
+            return response()->download($filePath, $filename, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            ]);
         }
 
         $pdfService = app(\App\Services\CarPdfService::class);
@@ -115,9 +120,12 @@ class CarController extends Controller
 
         $pdf->setPaper('a4', 'portrait')->setOption('isRemoteEnabled', true);
 
-        $filename = \Illuminate\Support\Str::slug($car->name) . '-specs.pdf';
-
-        return $pdf->download($filename);
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, $filename, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ]);
     }
 
     public function comingSoonShowroom()

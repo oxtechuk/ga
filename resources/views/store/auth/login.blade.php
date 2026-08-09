@@ -265,6 +265,8 @@
                     @enderror
                 </div>
 
+                @include('store.partials.recaptcha')
+
                 <button type="submit" class="gr-btn-primary">
                     {{ __('تسجيل الدخول') }}
                 </button>
