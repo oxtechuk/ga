@@ -93,15 +93,18 @@ class CarPdfService
             }
         }
 
-        if ($localPath && file_exists($localPath)) {
+        if ($localPath && file_exists($localPath) && is_readable($localPath)) {
             try {
-                $mime = @mime_content_type($localPath) ?: 'image/jpeg';
-                $data = @file_get_contents($localPath);
-                if ($data !== false) {
-                    return 'data:' . $mime . ';base64,' . base64_encode($data);
+                $info = @getimagesize($localPath);
+                if ($info !== false && !empty($info['mime'])) {
+                    $mime = $info['mime'];
+                    $data = @file_get_contents($localPath);
+                    if ($data !== false) {
+                        return 'data:' . $mime . ';base64,' . base64_encode($data);
+                    }
                 }
             } catch (\Throwable $e) {
-                return $localPath;
+                return null;
             }
         }
 

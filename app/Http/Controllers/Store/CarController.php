@@ -147,20 +147,22 @@ class CarController extends Controller
                 ->setOption('fontDir', $fontDir)
                 ->setOption('fontCache', $fontDir)
                 ->setOption('tempDir', $tempDir)
+                ->setOption('chroot', [public_path(), storage_path(), base_path(), sys_get_temp_dir()])
                 ->setOption('isRemoteEnabled', true)
-                ->setOption('isHtml5ParserEnabled', true);
+                ->setOption('isHtml5ParserEnabled', true)
+                ->setOption('isFontSubsettingEnabled', true);
 
             $output = $pdf->output();
 
             return response($output, 200, [
                 'Content-Type' => 'application/pdf',
-                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+                'Content-Disposition' => 'inline; filename="' . $filename . '"',
                 'Content-Length' => strlen($output),
-                'Cache-Control' => 'private, no-transform, no-store, must-revalidate',
+                'Cache-Control' => 'public, must-revalidate, max-age=0',
             ]);
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error('Car PDF Download Error: ' . $e->getMessage());
-            return response('Error generating PDF: ' . $e->getMessage(), 500);
+            return response()->view('store.cars.pdf_report', ['car' => $car, 'pdfService' => $pdfService]);
         }
     }
 
