@@ -91,6 +91,9 @@ class CarController extends Controller
 
     public function downloadPdf($id)
     {
+        @ini_set('memory_limit', '512M');
+        @set_time_limit(120);
+
         $car = Car::with(['brand', 'category', 'specifications', 'features_list', 'images'])->findOrFail($id);
         $filename = \Illuminate\Support\Str::slug($car->name ?: 'car') . '-specs.pdf';
 
@@ -99,33 +102,34 @@ class CarController extends Controller
             $filePath = storage_path('app/public/' . $car->spec_file);
             return response()->download($filePath, $filename, [
                 'Content-Type' => 'application/pdf',
-                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
             ]);
         }
 
         $pdfService = app(\App\Services\CarPdfService::class);
 
-        $pdf = null;
-        if (class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
-            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('store.cars.pdf_report', ['car' => $car, 'pdfService' => $pdfService]);
-        } elseif (class_exists(\Barryvdh\DomPDF\Facade\PDF::class)) {
-            $pdf = \Barryvdh\DomPDF\Facade\PDF::loadView('store.cars.pdf_report', ['car' => $car, 'pdfService' => $pdfService]);
-        } elseif (app()->bound('dompdf.wrapper')) {
-            $pdf = app('dompdf.wrapper')->loadView('store.cars.pdf_report', ['car' => $car, 'pdfService' => $pdfService]);
+        try {
+            $pdf = null;
+            if (class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
+                $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('store.cars.pdf_report', ['car' => $car, 'pdfService' => $pdfService]);
+            } elseif (class_exists(\Barryvdh\DomPDF\Facade\PDF::class)) {
+                $pdf = \Barryvdh\DomPDF\Facade\PDF::loadView('store.cars.pdf_report', ['car' => $car, 'pdfService' => $pdfService]);
+            } elseif (app()->bound('dompdf.wrapper')) {
+                $pdf = app('dompdf.wrapper')->loadView('store.cars.pdf_report', ['car' => $car, 'pdfService' => $pdfService]);
+            }
+
+            if (!$pdf) {
+                abort(500, __('حزمة إنشاء PDF غير مثبتة على السيرفر'));
+            }
+
+            $pdf->setPaper('a4', 'portrait')
+                ->setOption('isRemoteEnabled', true)
+                ->setOption('isHtml5ParserEnabled', true);
+
+            return $pdf->download($filename);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Car PDF Download Error: ' . $e->getMessage());
+            return response()->view('store.cars.pdf_report', ['car' => $car, 'pdfService' => $pdfService]);
         }
-
-        if (!$pdf) {
-            abort(500, __('حزمة إنشاء PDF غير مثبتة على السيرفر'));
-        }
-
-        $pdf->setPaper('a4', 'portrait')->setOption('isRemoteEnabled', true);
-
-        return response()->streamDownload(function () use ($pdf) {
-            echo $pdf->output();
-        }, $filename, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
-        ]);
     }
 
     public function comingSoonShowroom()

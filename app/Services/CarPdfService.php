@@ -67,20 +67,29 @@ class CarPdfService
             return null;
         }
 
-        // Strip url prefixes if any
-        $path = str_replace(url('storage') . '/', '', $path);
-        $path = str_replace(asset('storage') . '/', '', $path);
-        $path = ltrim($path, '/');
-
-        // Strip 'storage/' prefix if present
-        if (str_starts_with($path, 'storage/')) {
-            $path = substr($path, 8);
+        // If path is already a valid absolute file path on disk
+        if (file_exists($path)) {
+            return $path;
         }
 
-        $absolutePath = Storage::disk('public')->path($path);
+        // Strip http/https domain if present
+        $clean = preg_replace('#^https?://[^/]+/#i', '', $path);
+        $clean = ltrim($clean, '/');
 
+        // Strip storage/ prefix if present
+        if (str_starts_with($clean, 'storage/')) {
+            $clean = substr($clean, 8);
+        }
+
+        $absolutePath = Storage::disk('public')->path($clean);
         if (file_exists($absolutePath)) {
             return $absolutePath;
+        }
+
+        // Check relative to public directory (e.g. assets/images/logo.png)
+        $publicPath = public_path(ltrim($clean, '/'));
+        if (file_exists($publicPath)) {
+            return $publicPath;
         }
 
         return null;
