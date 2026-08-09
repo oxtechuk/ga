@@ -18,6 +18,7 @@
     $carNameTrans = method_exists($car, 'getTranslation') ? ($car->getTranslation('name', $locale, false) ?: $car->name) : $car->name;
     $brandNameTrans = $car->brand ? (method_exists($car->brand, 'getTranslation') ? ($car->brand->getTranslation('name', $locale, false) ?: $car->brand->name) : $car->brand->name) : '';
     $catNameTrans = $car->category ? (method_exists($car->category, 'getTranslation') ? ($car->category->getTranslation('name', $locale, false) ?: $car->category->name) : $car->category->name) : '';
+    $logoBase64 = $pdfService->getCleanImagePath('assets/images/logo.png');
 
     // Construct full car title matching template
     $yearVal = $car->year ?: 2026;
@@ -351,7 +352,9 @@
         <table class="header-bar-table">
             <tr>
                 <td class="header-logo-cell">
-                    <img src="{{ public_path('assets/images/logo.png') }}" class="header-logo-img" alt="Logo">
+                    @if($logoBase64)
+                        <img src="{{ $logoBase64 }}" class="header-logo-img" alt="Logo">
+                    @endif
                 </td>
                 <td class="header-title-cell">
                     {{ $fmt($headerTitleStr) }}
@@ -397,7 +400,9 @@
         <table class="header-bar-table">
             <tr>
                 <td class="header-logo-cell">
-                    <img src="{{ public_path('assets/images/logo.png') }}" class="header-logo-img" alt="Logo">
+                    @if($logoBase64)
+                        <img src="{{ $logoBase64 }}" class="header-logo-img" alt="Logo">
+                    @endif
                 </td>
                 <td class="header-title-cell">
                     {{ $fmt($headerTitleStr) }}
@@ -444,7 +449,9 @@
                 <table class="header-bar-table">
                     <tr>
                         <td class="header-logo-cell">
-                            <img src="{{ public_path('assets/images/logo.png') }}" class="header-logo-img" alt="Logo">
+                            @if($logoBase64)
+                                <img src="{{ $logoBase64 }}" class="header-logo-img" alt="Logo">
+                            @endif
                         </td>
                         <td class="header-title-cell">
                             {{ $fmt($headerTitleStr) }}
@@ -477,7 +484,9 @@
                 <table class="header-bar-table">
                     <tr>
                         <td class="header-logo-cell">
-                            <img src="{{ public_path('assets/images/logo.png') }}" class="header-logo-img" alt="Logo">
+                            @if($logoBase64)
+                                <img src="{{ $logoBase64 }}" class="header-logo-img" alt="Logo">
+                            @endif
                         </td>
                         <td class="header-title-cell">
                             {{ $fmt($headerTitleStr) }}

@@ -56,7 +56,7 @@ class CarPdfService
     }
 
     /**
-     * Resolve the absolute local path for a stored image.
+     * Resolve and return Base64 Data URI or absolute path for an image.
      *
      * @param string|null $path
      * @return string|null
@@ -67,29 +67,42 @@ class CarPdfService
             return null;
         }
 
+        $localPath = null;
+
         // If path is already a valid absolute file path on disk
         if (file_exists($path)) {
-            return $path;
+            $localPath = $path;
+        } else {
+            // Strip http/https domain if present
+            $clean = preg_replace('#^https?://[^/]+/#i', '', $path);
+            $clean = ltrim($clean, '/');
+
+            // Strip storage/ prefix if present
+            if (str_starts_with($clean, 'storage/')) {
+                $clean = substr($clean, 8);
+            }
+
+            $absolutePath = Storage::disk('public')->path($clean);
+            if (file_exists($absolutePath)) {
+                $localPath = $absolutePath;
+            } else {
+                $publicPath = public_path(ltrim($clean, '/'));
+                if (file_exists($publicPath)) {
+                    $localPath = $publicPath;
+                }
+            }
         }
 
-        // Strip http/https domain if present
-        $clean = preg_replace('#^https?://[^/]+/#i', '', $path);
-        $clean = ltrim($clean, '/');
-
-        // Strip storage/ prefix if present
-        if (str_starts_with($clean, 'storage/')) {
-            $clean = substr($clean, 8);
-        }
-
-        $absolutePath = Storage::disk('public')->path($clean);
-        if (file_exists($absolutePath)) {
-            return $absolutePath;
-        }
-
-        // Check relative to public directory (e.g. assets/images/logo.png)
-        $publicPath = public_path(ltrim($clean, '/'));
-        if (file_exists($publicPath)) {
-            return $publicPath;
+        if ($localPath && file_exists($localPath)) {
+            try {
+                $mime = @mime_content_type($localPath) ?: 'image/jpeg';
+                $data = @file_get_contents($localPath);
+                if ($data !== false) {
+                    return 'data:' . $mime . ';base64,' . base64_encode($data);
+                }
+            } catch (\Throwable $e) {
+                return $localPath;
+            }
         }
 
         return null;
