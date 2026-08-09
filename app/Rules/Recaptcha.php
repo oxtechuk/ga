@@ -37,8 +37,17 @@ class Recaptcha implements ValidationRule
                 'remoteip' => request()->ip(),
             ]);
 
-            if (! $response->successful() || ! ($response->json('success') === true)) {
+            $json = $response->json();
+
+            if (! $response->successful() || empty($json['success'])) {
                 $fail(__('يرجى تأكيد أنك لست روبوتاً.'));
+                return;
+            }
+
+            // If v3 score is returned, check safety threshold
+            if (isset($json['score']) && $json['score'] < 0.3) {
+                Log::warning('reCAPTCHA v3 low score: ' . $json['score']);
+                $fail(__('فشل التحقق من الأمان، يرجى المحاولة مرة أخرى.'));
             }
         } catch (\Throwable $e) {
             Log::error('reCAPTCHA verification failed: '.$e->getMessage());

@@ -94,7 +94,12 @@ class CarController extends Controller
         @ini_set('memory_limit', '512M');
         @set_time_limit(120);
 
-        $car = Car::with(['brand', 'category', 'specifications', 'features_list', 'images'])->findOrFail($id);
+        $car = Car::with(['brand', 'category', 'specifications', 'features_list', 'images'])
+            ->where('id', $id)
+            ->orWhere('slug->ar', $id)
+            ->orWhere('slug->en', $id)
+            ->firstOrFail();
+
         $filename = \Illuminate\Support\Str::slug($car->name ?: 'car') . '-specs.pdf';
 
         // If custom spec_file is uploaded in CRM, serve it as PDF
@@ -103,6 +108,23 @@ class CarController extends Controller
             return response()->download($filePath, $filename, [
                 'Content-Type' => 'application/pdf',
             ]);
+        }
+
+        // Writable Directory Fallbacks for Fonts & Temp
+        $fontDir = storage_path('fonts');
+        if (!file_exists($fontDir)) {
+            @mkdir($fontDir, 0777, true);
+        }
+        if (!is_writable($fontDir)) {
+            $fontDir = sys_get_temp_dir();
+        }
+
+        $tempDir = storage_path('app/temp');
+        if (!file_exists($tempDir)) {
+            @mkdir($tempDir, 0777, true);
+        }
+        if (!is_writable($tempDir)) {
+            $tempDir = sys_get_temp_dir();
         }
 
         $pdfService = app(\App\Services\CarPdfService::class);
@@ -122,13 +144,23 @@ class CarController extends Controller
             }
 
             $pdf->setPaper('a4', 'portrait')
+                ->setOption('fontDir', $fontDir)
+                ->setOption('fontCache', $fontDir)
+                ->setOption('tempDir', $tempDir)
                 ->setOption('isRemoteEnabled', true)
                 ->setOption('isHtml5ParserEnabled', true);
 
-            return $pdf->download($filename);
+            $output = $pdf->output();
+
+            return response($output, 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+                'Content-Length' => strlen($output),
+                'Cache-Control' => 'private, no-transform, no-store, must-revalidate',
+            ]);
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error('Car PDF Download Error: ' . $e->getMessage());
-            return response()->view('store.cars.pdf_report', ['car' => $car, 'pdfService' => $pdfService]);
+            return response('Error generating PDF: ' . $e->getMessage(), 500);
         }
     }
 

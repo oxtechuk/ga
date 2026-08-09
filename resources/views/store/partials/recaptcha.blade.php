@@ -1,11 +1,23 @@
 @if($siteKey = config('services.recaptcha.site_key'))
-    <div class="store-recaptcha-wrap" style="margin: 16px 0;">
-        <div class="g-recaptcha" data-sitekey="{{ $siteKey }}"></div>
-        @error('g-recaptcha-response')
-            <span style="display: block; margin-top: 6px; color: #EE1E26; font-size: 13px; font-weight: 700;">{{ $message }}</span>
-        @enderror
-    </div>
+    <input type="hidden" name="g-recaptcha-response" class="g-recaptcha-token-field" value="">
+    @error('g-recaptcha-response')
+        <div class="text-danger mt-1 font-semibold text-sm" style="color: #dc2626; font-size: 0.85rem; margin-top: 6px;">{{ $message }}</div>
+    @enderror
+
     @once
-        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+        <script src="https://www.google.com/recaptcha/api.js?render={{ $siteKey }}"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                if (typeof grecaptcha !== 'undefined') {
+                    grecaptcha.ready(function() {
+                        grecaptcha.execute('{{ $siteKey }}', {action: 'submit'}).then(function(token) {
+                            document.querySelectorAll('.g-recaptcha-token-field').forEach(function(input) {
+                                input.value = token;
+                            });
+                        });
+                    });
+                }
+            });
+        </script>
     @endonce
 @endif
