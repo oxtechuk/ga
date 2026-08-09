@@ -4,6 +4,9 @@
     $dir = $isAr ? 'rtl' : 'ltr';
     $textAlign = $isAr ? 'right' : 'left';
 
+    $fontPlain = public_path('assets/fonts/Bahij_TheSansArabic-Plain.ttf');
+    $fontSemiBold = public_path('assets/fonts/Bahij_TheSansArabic-SemiBold.ttf');
+
     // Helper closure to format & reshape text if Arabic
     $fmt = function(?string $text) use ($isAr) {
         if (empty($text)) return '';
@@ -37,17 +40,17 @@
 
     // Key Specs list for Page 1 table
     $keySpecs = [
-        ['label' => $tr('الحالة', 'Condition'), 'value' => !empty($car->availability_status) ? ucfirst($car->availability_status) : $tr('جديد', 'New')],
-        ['label' => $tr('نوع الهيكل', 'Body'), 'value' => $catNameTrans ?: ($car->type ? ucfirst($car->type) : 'SUV')],
-        ['label' => $tr('الماركة', 'Make'), 'value' => $brandNameTrans ?: 'Toyota'],
+        ['label' => $tr('الحالة', 'Condition'), 'value' => !empty($car->availability_status) ? ($isAr ? $fmt($car->availability_status) : ucfirst($car->availability_status)) : $tr('جديد', 'New')],
+        ['label' => $tr('نوع الهيكل', 'Body'), 'value' => $catNameTrans ? $fmt($catNameTrans) : ($car->type ? ucfirst($car->type) : 'SUV')],
+        ['label' => $tr('الماركة', 'Make'), 'value' => $brandNameTrans ? $fmt($brandNameTrans) : 'Toyota'],
         ['label' => $tr('الموديل', 'Model'), 'value' => $car->model ?: 'RAV4'],
         ['label' => $tr('ممشى السيارة', 'Mileage'), 'value' => isset($car->specs['mileage']) ? $car->specs['mileage'] : (isset($car->specs['odometer']) ? $car->specs['odometer'] : '0 KM')],
-        ['label' => $tr('نوع الوقود', 'Fuel type'), 'value' => isset($car->specs['fuel']) ? $car->specs['fuel'] : (isset($car->specs['fuel_type']) ? $car->specs['fuel_type'] : 'Hybrid')],
+        ['label' => $tr('نوع الوقود', 'Fuel type'), 'value' => isset($car->specs['fuel']) ? $fmt($car->specs['fuel']) : (isset($car->specs['fuel_type']) ? $fmt($car->specs['fuel_type']) : $tr('هجين', 'Hybrid'))],
         ['label' => $tr('المحرك', 'Engine'), 'value' => isset($car->specs['engine']) ? $car->specs['engine'] : (isset($car->specs['hp']) ? $car->specs['hp'] : '2.5')],
         ['label' => $tr('سنة الصنع', 'Year'), 'value' => (string)($car->year ?: 2026)],
-        ['label' => $tr('اللون الخارجي', 'Exterior Color'), 'value' => $car->color ?: (isset($car->colors[0]['name']) ? $car->colors[0]['name'] : $tr('رمادي', 'Grey'))],
-        ['label' => $tr('اللون الداخلي', 'Interior Color'), 'value' => isset($car->specs['interior_color']) ? $car->specs['interior_color'] : (isset($car->specs['interior']) ? $car->specs['interior'] : $tr('أسود', 'Black'))],
-        ['label' => $tr('ناقل الحركة', 'Transmission'), 'value' => isset($car->specs['gearbox']) ? $car->specs['gearbox'] : (isset($car->specs['transmission']) ? $car->specs['transmission'] : $tr('أوتوماتيك', 'Automatic'))],
+        ['label' => $tr('اللون الخارجي', 'Exterior Color'), 'value' => $car->color ? $fmt($car->color) : (isset($car->colors[0]['name']) ? $fmt($car->colors[0]['name']) : $tr('رمادي', 'Grey'))],
+        ['label' => $tr('اللون الداخلي', 'Interior Color'), 'value' => isset($car->specs['interior_color']) ? $fmt($car->specs['interior_color']) : (isset($car->specs['interior']) ? $fmt($car->specs['interior']) : $tr('أسود', 'Black'))],
+        ['label' => $tr('ناقل الحركة', 'Transmission'), 'value' => isset($car->specs['gearbox']) ? $fmt($car->specs['gearbox']) : (isset($car->specs['transmission']) ? $fmt($car->specs['transmission']) : $tr('أوتوماتيك', 'Automatic'))],
         ['label' => $tr('نظام الدفع', 'Drive'), 'value' => isset($car->specs['drive']) ? $car->specs['drive'] : (isset($car->specs['drive_type']) ? $car->specs['drive_type'] : 'AWD')],
         ['label' => $tr('الفئة', 'Trim'), 'value' => isset($car->specs['trim']) ? $car->specs['trim'] : ($car->type ? ucfirst($car->type) : 'Adventure')],
     ];
@@ -60,7 +63,7 @@
                     if (strcasecmp($ex['label'], $spVal['label']) === 0) { $exists = true; break; }
                 }
                 if (!$exists) {
-                    $keySpecs[] = ['label' => $spVal['label'], 'value' => $spVal['value']];
+                    $keySpecs[] = ['label' => $tr($spVal['label'], $spVal['label']), 'value' => $tr($spVal['value'], $spVal['value'])];
                 }
             }
         }
@@ -119,16 +122,37 @@
 
     if (!empty($allFeatureItems)) {
         foreach ($allFeatureItems as $item) {
-            $lower = strtolower($item);
-            if (preg_match('/' . implode('|', array_map('preg_quote', $interiorKeywords)) . '/i', $lower)) {
-                $categorizedFeatures['interior']['items'][] = $item;
-            } elseif (preg_match('/' . implode('|', array_map('preg_quote', $exteriorKeywords)) . '/i', $lower)) {
-                $categorizedFeatures['exterior']['items'][] = $item;
-            } elseif (preg_match('/' . implode('|', array_map('preg_quote', $safetyKeywords)) . '/i', $lower)) {
-                $categorizedFeatures['safety']['items'][] = $item;
-            } else {
-                $categorizedFeatures['extra']['items'][] = $item;
+            $lower = mb_strtolower($item);
+            $matched = false;
+
+            foreach ($interiorKeywords as $kw) {
+                if ($kw !== '' && mb_stripos($lower, $kw) !== false) {
+                    $categorizedFeatures['interior']['items'][] = $item;
+                    $matched = true;
+                    break;
+                }
             }
+            if ($matched) continue;
+
+            foreach ($exteriorKeywords as $kw) {
+                if ($kw !== '' && mb_stripos($lower, $kw) !== false) {
+                    $categorizedFeatures['exterior']['items'][] = $item;
+                    $matched = true;
+                    break;
+                }
+            }
+            if ($matched) continue;
+
+            foreach ($safetyKeywords as $kw) {
+                if ($kw !== '' && mb_stripos($lower, $kw) !== false) {
+                    $categorizedFeatures['safety']['items'][] = $item;
+                    $matched = true;
+                    break;
+                }
+            }
+            if ($matched) continue;
+
+            $categorizedFeatures['extra']['items'][] = $item;
         }
     }
 
@@ -142,49 +166,62 @@
 
     if (!$hasAnyFeatures) {
         $categorizedFeatures['interior']['items'] = [
-            'Air Conditioner', 'AM/FM Player', 'Android Auto', 'Bluetooth',
-            'Center Console', 'Cooling Seats', 'Cruiser Control', 'Cup Holder',
-            'Electric Seat', 'Glove Box', 'Infotainment Screen', 'Keyless Entry',
-            'Leather Seats', 'Manual-Adjustable Seats', 'Navigation', 'Power seats',
-            'Power Windows', 'Push Start', 'USB/ Type C'
+            $tr('تكييف هواء', 'Air Conditioner'), $tr('مشغل AM/FM', 'AM/FM Player'), 'Android Auto', 'Bluetooth',
+            $tr('كونسول وسطي', 'Center Console'), $tr('مقاعد تبريد', 'Cooling Seats'), $tr('مثبت السرعة', 'Cruiser Control'), $tr('حامل أكواب', 'Cup Holder'),
+            $tr('مقعد كهربائي', 'Electric Seat'), $tr('درج الرف', 'Glove Box'), $tr('شاشة معلومات وترفيه', 'Infotainment Screen'), $tr('دخول بدون مفتاح', 'Keyless Entry'),
+            $tr('مقاعد جلدية', 'Leather Seats'), $tr('مقاعد قابلة للتعديل يدوياً', 'Manual-Adjustable Seats'), $tr('نظام الملاحة', 'Navigation'), $tr('مقاعد كهربائية', 'Power seats'),
+            $tr('زجاج كهربائي', 'Power Windows'), $tr('زر تشغيل المحرك', 'Push Start'), 'USB/ Type C'
         ];
         $categorizedFeatures['exterior']['items'] = [
-            'Alloy Wheels', 'Full LED headlights', 'LED Head Light', 'LED Tail Light',
-            'Power Mirrors', 'Rear Spoiler', 'Roof Rails', 'Sunroof',
-            'Telescopic Steering Wheel'
+            $tr('جنوط ألومنيوم', 'Alloy Wheels'), $tr('مصابيح LED بالكامل', 'Full LED headlights'), $tr('مصابيح أمامية LED', 'LED Head Light'), $tr('مصابيح خلفية LED', 'LED Tail Light'),
+            $tr('مرايا كهربائية', 'Power Mirrors'), $tr('جناح خلفي', 'Rear Spoiler'), $tr('عوارض سقف', 'Roof Rails'), $tr('فتحة سقف', 'Sunroof'),
+            $tr('عجلة قيادة تلسكوبية', 'Telescopic Steering Wheel')
         ];
         $categorizedFeatures['safety']['items'] = [
-            'ABS', 'Adaptive Cruise Control', 'Airbags', 'Anti-Lock Braking System (ABS)',
-            'Blind Spot Monitoring', 'Driver and front-passenger advanced airbags',
-            'Electronic Brakeforce Distribution (EBD)', 'Electronic Stability Control (ESC)',
-            'Lane Departure Warning Radar', 'Lane Keeping Assist radar-based adaptive systems',
-            'Parking Sensor Rear Camera', 'Proximity sensors', 'Traction Control System (TCS)'
+            'ABS', $tr('مثبت سرعة متكيف', 'Adaptive Cruise Control'), $tr('وسائد هوائية', 'Airbags'), $tr('نظام منع إغلاق المكابح', 'Anti-Lock Braking System (ABS)'),
+            $tr('مراقبة النقطة العمياء', 'Blind Spot Monitoring'), $tr('وسائد هوائية أمامية متقدمة', 'Driver and front-passenger advanced airbags'),
+            $tr('توزيع قوة الفرامل إلكترونياً (EBD)', 'Electronic Brakeforce Distribution (EBD)'), $tr('نظام الثبات الإلكتروني (ESC)', 'Electronic Stability Control (ESC)'),
+            $tr('رادار تحذير المغادرة من المسار', 'Lane Departure Warning Radar'), $tr('نظام الحفاظ على المسار', 'Lane Keeping Assist radar-based adaptive systems'),
+            $tr('حساسات ركن مع كاميرا خلفية', 'Parking Sensor Rear Camera'), $tr('حساسات تقارب', 'Proximity sensors'), $tr('نظام التحكم في السحب (TCS)', 'Traction Control System (TCS)')
         ];
         $categorizedFeatures['extra']['items'] = [
-            '12V Power Outlet', 'Apply Carplay', 'Automatic Emergency Braking', 'Central locking',
-            'Child Lock', 'Daytime Running Light', 'Digital Instrumental Cluster', 'Hill Descent Control',
-            'Multiple Drive Modes', 'Power Lock', 'Power-Adjustable', 'Seamless Entry'
+            $tr('منفذ طاقة 12 فولت', '12V Power Outlet'), 'Apple CarPlay', $tr('فرملة الطوارئ التلقائية', 'Automatic Emergency Braking'), $tr('قفل مركزي', 'Central locking'),
+            $tr('قفل حماية الأطفال', 'Child Lock'), $tr('إضاءة نهارية', 'Daytime Running Light'), $tr('عدادات رقمية', 'Digital Instrumental Cluster'), $tr('نظام المساعدة في النزول', 'Hill Descent Control'),
+            $tr('أنماط قيادة متعددة', 'Multiple Drive Modes'), $tr('قفل كهربائي', 'Power Lock'), $tr('قابل للتعديل كهربائياً', 'Power-Adjustable'), $tr('دخول سلس', 'Seamless Entry')
         ];
     }
 @endphp
 <!DOCTYPE html>
-<html lang="{{ $locale }}" dir="{{ $dir }}">
+<html lang="{{ $locale }}">
 <head>
     <meta charset="UTF-8">
     <title>{{ $headerTitleStr }} - Spec Sheet</title>
     <style>
+        @font-face {
+            font-family: 'BahijTheSans';
+            src: url('{{ $fontPlain }}') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'BahijTheSans';
+            src: url('{{ $fontSemiBold }}') format('truetype');
+            font-weight: bold;
+            font-style: normal;
+        }
+
         @page {
             margin: 0px;
             size: A4 portrait;
         }
         body {
-            font-family: 'DejaVu Sans', 'Helvetica Neue', 'Arial', sans-serif;
+            font-family: 'BahijTheSans', 'DejaVu Sans', 'Helvetica Neue', 'Arial', sans-serif;
             color: #1e293b;
             line-height: 1.4;
             margin: 0px;
             padding: 0px;
             background-color: #ffffff;
-            direction: {{ $dir }};
+            direction: ltr;
             text-align: {{ $textAlign }};
         }
         .page {
@@ -210,17 +247,29 @@
             padding: 10px 24px;
             vertical-align: middle;
         }
-        .header-logo-cell {
+        .header-logo-cell-left {
             width: 25%;
-            text-align: {{ $isAr ? 'right' : 'left' }};
+            text-align: left;
         }
-        .header-title-cell {
+        .header-title-cell-right {
             width: 75%;
-            text-align: {{ $isAr ? 'left' : 'right' }};
+            text-align: right;
             color: #ffffff;
             font-size: 13.5px;
             font-weight: bold;
             letter-spacing: 0.2px;
+        }
+        .header-title-cell-left {
+            width: 75%;
+            text-align: left;
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: bold;
+            letter-spacing: 0.2px;
+        }
+        .header-logo-cell-right {
+            width: 25%;
+            text-align: right;
         }
         .header-logo-img {
             height: 24px;
@@ -282,16 +331,13 @@
             padding: 8px 10px;
             font-size: 12.5px;
         }
-        .specs-label {
-            font-weight: bold;
-            color: #0f172a;
-            width: 35%;
-            text-align: {{ $textAlign }};
+        .specs-col-left {
+            width: 50%;
+            text-align: left;
         }
-        .specs-value {
-            color: #334155;
-            width: 65%;
-            text-align: {{ $textAlign }};
+        .specs-col-right {
+            width: 50%;
+            text-align: right;
         }
 
         /* Categorized Features Sections (Page 2) */
@@ -351,14 +397,25 @@
         <!-- Dark Top Header Bar -->
         <table class="header-bar-table">
             <tr>
-                <td class="header-logo-cell">
-                    @if($logoBase64)
-                        <img src="{{ $logoBase64 }}" class="header-logo-img" alt="Logo">
-                    @endif
-                </td>
-                <td class="header-title-cell">
-                    {{ $fmt($headerTitleStr) }}
-                </td>
+                @if($isAr)
+                    <td class="header-logo-cell-left">
+                        @if($logoBase64)
+                            <img src="{{ $logoBase64 }}" class="header-logo-img" alt="Logo">
+                        @endif
+                    </td>
+                    <td class="header-title-cell-right">
+                        {{ $fmt($headerTitleStr) }}
+                    </td>
+                @else
+                    <td class="header-title-cell-left">
+                        {{ $headerTitleStr }}
+                    </td>
+                    <td class="header-logo-cell-right">
+                        @if($logoBase64)
+                            <img src="{{ $logoBase64 }}" class="header-logo-img" alt="Logo">
+                        @endif
+                    </td>
+                @endif
             </tr>
         </table>
 
@@ -385,8 +442,15 @@
                 @foreach($keySpecs as $spec)
                     @if(!empty($spec['value']))
                     <tr>
-                        <td class="specs-label">{{ $fmt($spec['label']) }}</td>
-                        <td class="specs-value">{{ $fmt($spec['value']) }}</td>
+                        @if($isAr)
+                            {{-- Arabic Layout: Left = Value, Right = Label --}}
+                            <td class="specs-col-left" style="color: #334155;">{{ $fmt($spec['value']) }}</td>
+                            <td class="specs-col-right" style="font-weight: bold; color: #0f172a;">{{ $fmt($spec['label']) }}</td>
+                        @else
+                            {{-- English Layout: Left = Label, Right = Value --}}
+                            <td class="specs-col-left" style="font-weight: bold; color: #0f172a;">{{ $spec['label'] }}</td>
+                            <td class="specs-col-right" style="color: #334155;">{{ $spec['value'] }}</td>
+                        @endif
                     </tr>
                     @endif
                 @endforeach
@@ -399,14 +463,25 @@
         <!-- Dark Top Header Bar -->
         <table class="header-bar-table">
             <tr>
-                <td class="header-logo-cell">
-                    @if($logoBase64)
-                        <img src="{{ $logoBase64 }}" class="header-logo-img" alt="Logo">
-                    @endif
-                </td>
-                <td class="header-title-cell">
-                    {{ $fmt($headerTitleStr) }}
-                </td>
+                @if($isAr)
+                    <td class="header-logo-cell-left">
+                        @if($logoBase64)
+                            <img src="{{ $logoBase64 }}" class="header-logo-img" alt="Logo">
+                        @endif
+                    </td>
+                    <td class="header-title-cell-right">
+                        {{ $fmt($headerTitleStr) }}
+                    </td>
+                @else
+                    <td class="header-title-cell-left">
+                        {{ $headerTitleStr }}
+                    </td>
+                    <td class="header-logo-cell-right">
+                        @if($logoBase64)
+                            <img src="{{ $logoBase64 }}" class="header-logo-img" alt="Logo">
+                        @endif
+                    </td>
+                @endif
             </tr>
         </table>
 
@@ -418,13 +493,16 @@
                     <div class="category-divider"></div>
                     <table class="features-grid">
                         @foreach(array_chunk($cData['items'], 4) as $chunk)
+                            @php
+                                $rowItems = array_pad($chunk, 4, '');
+                                if ($isAr) {
+                                    $rowItems = array_reverse($rowItems);
+                                }
+                            @endphp
                             <tr>
-                                @foreach($chunk as $featItem)
+                                @foreach($rowItems as $featItem)
                                     <td>{{ $fmt($featItem) }}</td>
                                 @endforeach
-                                @for($i = count($chunk); $i < 4; $i++)
-                                    <td></td>
-                                @endfor
                             </tr>
                         @endforeach
                     </table>
@@ -448,14 +526,25 @@
             <div class="page">
                 <table class="header-bar-table">
                     <tr>
-                        <td class="header-logo-cell">
-                            @if($logoBase64)
-                                <img src="{{ $logoBase64 }}" class="header-logo-img" alt="Logo">
-                            @endif
-                        </td>
-                        <td class="header-title-cell">
-                            {{ $fmt($headerTitleStr) }}
-                        </td>
+                        @if($isAr)
+                            <td class="header-logo-cell-left">
+                                @if($logoBase64)
+                                    <img src="{{ $logoBase64 }}" class="header-logo-img" alt="Logo">
+                                @endif
+                            </td>
+                            <td class="header-title-cell-right">
+                                {{ $fmt($headerTitleStr) }}
+                            </td>
+                        @else
+                            <td class="header-title-cell-left">
+                                {{ $headerTitleStr }}
+                            </td>
+                            <td class="header-logo-cell-right">
+                                @if($logoBase64)
+                                    <img src="{{ $logoBase64 }}" class="header-logo-img" alt="Logo">
+                                @endif
+                            </td>
+                        @endif
                     </tr>
                 </table>
 
@@ -483,14 +572,25 @@
             <div class="page">
                 <table class="header-bar-table">
                     <tr>
-                        <td class="header-logo-cell">
-                            @if($logoBase64)
-                                <img src="{{ $logoBase64 }}" class="header-logo-img" alt="Logo">
-                            @endif
-                        </td>
-                        <td class="header-title-cell">
-                            {{ $fmt($headerTitleStr) }}
-                        </td>
+                        @if($isAr)
+                            <td class="header-logo-cell-left">
+                                @if($logoBase64)
+                                    <img src="{{ $logoBase64 }}" class="header-logo-img" alt="Logo">
+                                @endif
+                            </td>
+                            <td class="header-title-cell-right">
+                                {{ $fmt($headerTitleStr) }}
+                            </td>
+                        @else
+                            <td class="header-title-cell-left">
+                                {{ $headerTitleStr }}
+                            </td>
+                            <td class="header-logo-cell-right">
+                                @if($logoBase64)
+                                    <img src="{{ $logoBase64 }}" class="header-logo-img" alt="Logo">
+                                @endif
+                            </td>
+                        @endif
                     </tr>
                 </table>
 
@@ -514,4 +614,3 @@
 
 </body>
 </html>
-

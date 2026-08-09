@@ -162,7 +162,7 @@ class CarController extends Controller
             ]);
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error('Car PDF Download Error: ' . $e->getMessage());
-            return response()->view('store.cars.pdf_report', ['car' => $car, 'pdfService' => $pdfService]);
+            abort(500, __('حدث خطأ أثناء إنشاء ملف PDF. يرجى المحاولة لاحقاً.'));
         }
     }
 
