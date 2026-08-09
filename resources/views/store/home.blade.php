@@ -236,58 +236,57 @@
 
         @media (max-width: 991px) {
             .hero-slider-section {
-                /* Match the video's native 16:9 ratio so object-fit: cover has
-                   almost nothing to crop, instead of zooming into the center */
                 height: auto;
                 aspect-ratio: 16 / 9;
                 min-height: 220px;
                 max-height: 60vh;
             }
+        }
+        @media (max-width: 768px) {
+            .hero-slider-section {
+                overflow: visible !important;
+                margin-bottom: 25px !important;
+            }
+            .swiper-pagination-hero,
+            .hero-nav-capsule {
+                display: none !important;
+            }
             .hero-bottom-controls {
-                flex-direction: column-reverse;
-                align-items: center;
-                justify-content: center;
-                gap: 20px;
-                bottom: 30px;
-                padding: 0 20px;
-                width: 100%;
+                position: absolute !important;
+                top: auto !important;
+                bottom: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                transform: translateY(50%) !important;
+                z-index: 100 !important;
+                display: flex !important;
+                justify-content: center !important;
+                align-items: center !important;
+                padding: 0 !important;
+                pointer-events: auto !important;
+                width: 100% !important;
             }
             .hero-cta-container {
-                justify-content: center;
-                width: 100%;
-                margin: 0;
+                justify-content: center !important;
+                width: 100 !important;
+                width: 100% !important;
+                display: flex !important;
+                margin: 0 !important;
                 position: relative !important;
-                bottom: auto !important;
-                left: auto !important;
-                transform: none !important;
+                pointer-events: auto !important;
             }
             .hero-cta-btn {
-                padding: 12px 30px;
-                font-size: 15px;
-                justify-content: center;
-                width: auto;
+                position: relative !important;
+                z-index: 100 !important;
+                pointer-events: auto !important;
+                margin: 0 auto !important;
+                padding: 12px 32px !important;
+                font-size: 15px !important;
+                justify-content: center !important;
+                width: auto !important;
+                box-shadow: 0 10px 30px rgba(238, 30, 38, 0.6) !important;
             }
         }
-@media (max-width: 768px) {
-    .swiper-pagination-hero {
-    display: none;
-}
-    .hero-nav-capsule {
-    display: none;
-}
- .hero-bottom-controls {
-            position: absolute;
-            top: 55%;
-            left: 0;
-            right: 0;
-            z-index: 10;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            padding: 0 5%;
-            pointer-events: none;
-        }
-}
         /* ====================================================
            3. ADVANCED SEARCH FILTER SECTION
         ==================================================== */
