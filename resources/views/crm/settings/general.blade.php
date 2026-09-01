@@ -229,7 +229,10 @@
                                             <input type="file" name="breadcrumb_bg" class="form-control bg-light border-0 shadow-none">
                                             <div class="mt-3 p-3 bg-info-subtle text-info rounded-3 text-start small">
                                                 <i class="bi bi-info-circle-fill me-1"></i>
-                                                {{ __('تظهر هذه الصورة كخلفية لاسم الصفحة في صفحات (من نحن، العروض، المدونة، إلخ).') }}
+                                                <strong>{{ __('المقاس الموصى به:') }}</strong> 1920 × 500 {{ __('بكسل') }} (أو 1920 × 600 {{ __('بكسل') }}).<br>
+                                                <span class="text-muted d-block mt-1">
+                                                    {{ __('• للحصول على أفضل ظهور على الجوال والكمبيوتر في تصميم واحد: اجعل النصوص والشعارات الأساسية في المنتصف (Safe Zone بعرض 1000px تقريباً) وتجنب وضع نصوص مهمة في أسفل 100px لوجود تموج الموجة البيضاء.') }}
+                                                </span>
                                             </div>
                                         </div>
                                     </div>

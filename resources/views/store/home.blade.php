@@ -1185,9 +1185,10 @@
                                 <div class="hero-slide-bg">
                                     <div class="video-container-wrapper">
                                         <iframe class="video-iframe" 
-                                                src="https://www.youtube.com/embed/{{ $youtubeId }}?autoplay=1&mute=1&loop=1&playlist={{ $youtubeId }}&controls=0&showinfo=0&rel=0&enablejsapi=1&iv_load_policy=3&origin={{ urlencode(request()->getSchemeAndHttpHost()) }}" 
+                                                src="https://www.youtube.com/embed/{{ $youtubeId }}?autoplay=1&mute=1&loop=1&playlist={{ $youtubeId }}&controls=0&showinfo=0&rel=0&enablejsapi=1&playsinline=1&iv_load_policy=3&disablekb=1&fs=0&origin={{ urlencode(request()->getSchemeAndHttpHost()) }}" 
                                                 frameborder="0" 
-                                                allow="autoplay; encrypted-media">
+                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                                allowfullscreen>
                                         </iframe>
                                     </div>
                                     <div class="hero-gradient-overlay"></div>
@@ -1198,7 +1199,7 @@
                                      and this photo shows instead of a black box. --}}
                                 <div class="hero-slide-bg" style="background-image: url('{{ asset('assets/images/cars/hero-car.png') }}'); background-color:#111;">
                                     <div class="video-container-wrapper">
-                                        <video autoplay loop muted playsinline preload="auto"
+                                        <video autoplay loop muted playsinline webkit-playsinline preload="auto"
                                                poster="{{ asset('assets/images/cars/hero-car.png') }}"
                                                class="video-direct"
                                                onerror="this.closest('.video-container-wrapper').style.display='none';">
@@ -2428,18 +2429,7 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
                 },
                 on: {
                     init: function () {
-                        // Play video/iframe in the active slide on init
-                        const activeSlide = this.slides[this.activeIndex];
-                        if (activeSlide) {
-                            const video = activeSlide.querySelector('video');
-                            if (video) {
-                                video.play().catch(e => console.log('Autoplay prevented:', e));
-                            }
-                            const iframe = activeSlide.querySelector('iframe');
-                            if (iframe) {
-                                iframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
-                            }
-                        }
+                        playSlideMedia(this.slides[this.activeIndex]);
                     },
                     slideChange: function () {
                         const activeIndex = this.realIndex;
@@ -2450,34 +2440,55 @@ linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
                             }
                         });
 
-                        // Pause all videos and YouTube iframes in Swiper first
+                        // Pause all videos and YouTube iframes
                         this.slides.forEach(slide => {
                             const video = slide.querySelector('video');
                             if (video) {
                                 video.pause();
                             }
                             const iframe = slide.querySelector('iframe');
-                            if (iframe) {
+                            if (iframe && iframe.contentWindow) {
                                 iframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
                             }
                         });
 
-                        // Play video/iframe in the current active slide
-                        const activeSlide = this.slides[this.activeIndex];
-                        if (activeSlide) {
-                            const video = activeSlide.querySelector('video');
-                            if (video) {
-                                video.currentTime = 0;
-                                video.play().catch(e => console.log('Autoplay prevented:', e));
-                            }
-                            const iframe = activeSlide.querySelector('iframe');
-                            if (iframe) {
-                                iframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
-                            }
-                        }
+                        // Play media in the new active slide
+                        playSlideMedia(this.slides[this.activeIndex]);
                     }
                 }
             });
+
+            function playSlideMedia(slide) {
+                if (!slide) return;
+                const video = slide.querySelector('video');
+                if (video) {
+                    video.muted = true;
+                    video.defaultMuted = true;
+                    video.playsInline = true;
+                    const p = video.play();
+                    if (p !== undefined) {
+                        p.catch(() => {});
+                    }
+                }
+                const iframe = slide.querySelector('iframe');
+                if (iframe && iframe.contentWindow) {
+                    iframe.contentWindow.postMessage('{"event":"command","func":"mute","args":""}', '*');
+                    iframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+                }
+            }
+
+            // Unblock iOS Safari Low Power Mode / Gesture requirement on first touch
+            const unlockHeroMedia = () => {
+                if (heroSwiper) {
+                    playSlideMedia(heroSwiper.slides[heroSwiper.activeIndex]);
+                }
+                window.removeEventListener('touchstart', unlockHeroMedia);
+                window.removeEventListener('click', unlockHeroMedia);
+                window.removeEventListener('scroll', unlockHeroMedia);
+            };
+            window.addEventListener('touchstart', unlockHeroMedia, { once: true, passive: true });
+            window.addEventListener('click', unlockHeroMedia, { once: true, passive: true });
+            window.addEventListener('scroll', unlockHeroMedia, { once: true, passive: true });
         }
 
     </script>

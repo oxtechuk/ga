@@ -14,8 +14,8 @@
     };
 
     // Translations helper
-    $tr = function(string $ar, string $en) use ($isAr, $fmt) {
-        return $isAr ? $fmt($ar) : $en;
+    $tr = function(string $ar, string $en) use ($isAr) {
+        return $isAr ? $ar : $en;
     };
 
     $carNameTrans = method_exists($car, 'getTranslation') ? ($car->getTranslation('name', $locale, false) ?: $car->name) : $car->name;
@@ -40,17 +40,17 @@
 
     // Key Specs list for Page 1 table
     $keySpecs = [
-        ['label' => $tr('الحالة', 'Condition'), 'value' => !empty($car->availability_status) ? ($isAr ? $fmt($car->availability_status) : ucfirst($car->availability_status)) : $tr('جديد', 'New')],
-        ['label' => $tr('نوع الهيكل', 'Body'), 'value' => $catNameTrans ? $fmt($catNameTrans) : ($car->type ? ucfirst($car->type) : 'SUV')],
-        ['label' => $tr('الماركة', 'Make'), 'value' => $brandNameTrans ? $fmt($brandNameTrans) : 'Toyota'],
+        ['label' => $tr('الحالة', 'Condition'), 'value' => !empty($car->availability_status) ? $car->availability_status : $tr('جديد', 'New')],
+        ['label' => $tr('نوع الهيكل', 'Body'), 'value' => $catNameTrans ?: ($car->type ? ucfirst($car->type) : 'SUV')],
+        ['label' => $tr('الماركة', 'Make'), 'value' => $brandNameTrans ?: 'Toyota'],
         ['label' => $tr('الموديل', 'Model'), 'value' => $car->model ?: 'RAV4'],
         ['label' => $tr('ممشى السيارة', 'Mileage'), 'value' => isset($car->specs['mileage']) ? $car->specs['mileage'] : (isset($car->specs['odometer']) ? $car->specs['odometer'] : '0 KM')],
-        ['label' => $tr('نوع الوقود', 'Fuel type'), 'value' => isset($car->specs['fuel']) ? $fmt($car->specs['fuel']) : (isset($car->specs['fuel_type']) ? $fmt($car->specs['fuel_type']) : $tr('هجين', 'Hybrid'))],
+        ['label' => $tr('نوع الوقود', 'Fuel type'), 'value' => isset($car->specs['fuel']) ? $car->specs['fuel'] : (isset($car->specs['fuel_type']) ? $car->specs['fuel_type'] : $tr('هجين', 'Hybrid'))],
         ['label' => $tr('المحرك', 'Engine'), 'value' => isset($car->specs['engine']) ? $car->specs['engine'] : (isset($car->specs['hp']) ? $car->specs['hp'] : '2.5')],
         ['label' => $tr('سنة الصنع', 'Year'), 'value' => (string)($car->year ?: 2026)],
-        ['label' => $tr('اللون الخارجي', 'Exterior Color'), 'value' => $car->color ? $fmt($car->color) : (isset($car->colors[0]['name']) ? $fmt($car->colors[0]['name']) : $tr('رمادي', 'Grey'))],
-        ['label' => $tr('اللون الداخلي', 'Interior Color'), 'value' => isset($car->specs['interior_color']) ? $fmt($car->specs['interior_color']) : (isset($car->specs['interior']) ? $fmt($car->specs['interior']) : $tr('أسود', 'Black'))],
-        ['label' => $tr('ناقل الحركة', 'Transmission'), 'value' => isset($car->specs['gearbox']) ? $fmt($car->specs['gearbox']) : (isset($car->specs['transmission']) ? $fmt($car->specs['transmission']) : $tr('أوتوماتيك', 'Automatic'))],
+        ['label' => $tr('اللون الخارجي', 'Exterior Color'), 'value' => $car->color ?: (isset($car->colors[0]['name']) ? $car->colors[0]['name'] : $tr('رمادي', 'Grey'))],
+        ['label' => $tr('اللون الداخلي', 'Interior Color'), 'value' => isset($car->specs['interior_color']) ? $car->specs['interior_color'] : (isset($car->specs['interior']) ? $car->specs['interior'] : $tr('أسود', 'Black'))],
+        ['label' => $tr('ناقل الحركة', 'Transmission'), 'value' => isset($car->specs['gearbox']) ? $car->specs['gearbox'] : (isset($car->specs['transmission']) ? $car->specs['transmission'] : $tr('أوتوماتيك', 'Automatic'))],
         ['label' => $tr('نظام الدفع', 'Drive'), 'value' => isset($car->specs['drive']) ? $car->specs['drive'] : (isset($car->specs['drive_type']) ? $car->specs['drive_type'] : 'AWD')],
         ['label' => $tr('الفئة', 'Trim'), 'value' => isset($car->specs['trim']) ? $car->specs['trim'] : ($car->type ? ucfirst($car->type) : 'Adventure')],
     ];
