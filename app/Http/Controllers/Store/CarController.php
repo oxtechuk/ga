@@ -102,8 +102,8 @@ class CarController extends Controller
 
         $filename = \Illuminate\Support\Str::slug($car->name ?: 'car') . '-specs.pdf';
 
-        // If custom spec_file is uploaded in CRM, serve it as PDF
-        if (!empty($car->spec_file) && \Storage::disk('public')->exists($car->spec_file)) {
+        // If custom manual spec_file was uploaded in CRM (not auto-generated specs), serve it
+        if (!empty($car->spec_file) && !str_starts_with($car->spec_file, 'cars/specs/') && \Storage::disk('public')->exists($car->spec_file)) {
             $filePath = storage_path('app/public/' . $car->spec_file);
             return response()->download($filePath, $filename, [
                 'Content-Type' => 'application/pdf',

@@ -6,7 +6,7 @@ use App\Http\Controllers\LanguageController;
 // =============================================
 use Illuminate\Support\Facades\Route;
 
-Route::get('/lang/{lang}', [LanguageController::class, 'switchLang'])->name('lang.switch');
+Route::get('/lang/{lang}', [LanguageController::class, 'switchLang'])->where('lang', 'ar|en')->name('lang.switch');
 
 // =============================================
 //  STORE (Public Frontend)

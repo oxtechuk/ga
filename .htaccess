@@ -1,17 +1,42 @@
 <IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
     RewriteEngine On
 
-    # Force HTTPS and redirect www to non-www
-    RewriteCond %{HTTPS} off [OR]
-    RewriteCond %{HTTP_HOST} ^www\. [NC]
-    RewriteRule ^(.*)$ https://gr-motor.com/$1 [L,R=301]
+    # Prevent direct access to sensitive files
+    <FilesMatch "^\.|\.(env|json|lock|md|xml|yml|yaml)$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
 
-    # 1. Redirect empty root to public/
-    RewriteRule ^$ public/ [L]
+    # Force HTTPS (exclude localhost)
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP_HOST} !^localhost [NC]
+    RewriteCond %{HTTP_HOST} !^127\.0\.0\.1 [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-    # 2. Redirect all other paths to public/ unless they already contain /public/ or exist in root
-    RewriteCond %{REQUEST_URI} !/public/
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME} !-d
+    # Force non-www
+    RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+    RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+    # Strip /public/ from URL if accessed directly
+    RewriteCond %{THE_REQUEST} \s/public/([^\s?]*) [NC]
+    RewriteRule ^ %1 [L,NE,R=301]
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # 1. Empty root request -> public/index.php
+    RewriteRule ^$ public/index.php [L]
+
+    # 2. If static file exists inside public/, rewrite to public/<file>
+    RewriteCond %{DOCUMENT_ROOT}/public/$1 -f [OR]
+    RewriteCond %{REQUEST_URI} ^/public/
     RewriteRule ^(.*)$ public/$1 [L]
+
+    # 3. All other requests go to public/index.php
+    RewriteRule ^ public/index.php [L]
 </IfModule>
