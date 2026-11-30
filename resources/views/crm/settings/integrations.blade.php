@@ -14,8 +14,122 @@
 
         <form action="{{ route('crm.settings.update') }}" method="POST">
             @csrf
+            <input type="hidden" name="settings_section" value="integrations">
             <div class="row g-4">
                 <div class="col-lg-8">
+
+                    {{-- ============================== --}}
+                    {{-- ربط منصات التتبع والإعلانات بالموقع --}}
+                    {{-- ============================== --}}
+                    @php
+                        $metaPixelId = $settings['meta_pixel_id'] ?? '';
+                        $gaId = $settings['google_analytics_id'] ?? '';
+                        $gtmId = $settings['gtm_id'] ?? '';
+                        $tiktokPixelId = $settings['tiktok_pixel_id'] ?? '';
+                        $snapchatPixelId = $settings['snapchat_pixel_id'] ?? '';
+                    @endphp
+                    <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+                        <div class="card-header bg-white border-bottom pt-4 px-4 pb-3 d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="fw-bold mb-0 text-dark">
+                                    <i class="bi bi-broadcast text-primary me-2"></i>{{ __('ربط منصات التتبع والإعلانات بالموقع') }}
+                                </h6>
+                                <p class="text-muted small mb-0 mt-1">{{ __('اربط موقعك بمنصات Meta (Facebook / Instagram) و Google و TikTok و Snapchat لتتبع الزيارات والحجوزات') }}</p>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row g-3">
+                                {{-- Meta Pixel --}}
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold small text-muted d-flex align-items-center gap-2">
+                                        <i class="bi bi-facebook" style="color:#1877F2;"></i>
+                                        <span>{{ __('معرف Meta Pixel (Facebook / Instagram)') }}</span>
+                                        @if($metaPixelId)
+                                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-1 ms-auto" style="font-size:10px;">
+                                                <i class="bi bi-check-circle-fill me-1"></i>{{ __('مفعل') }}
+                                            </span>
+                                        @else
+                                            <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-2 py-1 ms-auto" style="font-size:10px;">
+                                                <i class="bi bi-dash-circle me-1"></i>{{ __('غير مفعل') }}
+                                            </span>
+                                        @endif
+                                    </label>
+                                    <input type="text" name="meta_pixel_id"
+                                        class="form-control bg-light border-0 shadow-none py-2 font-monospace"
+                                        placeholder="123456789012345"
+                                        value="{{ $metaPixelId }}" dir="ltr">
+                                    <small class="text-muted">{{ __('أدخل رقم Pixel ID من Meta Events Manager (مثال: 123456789012345)') }}</small>
+                                </div>
+
+                                {{-- Google Analytics (GA4) --}}
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold small text-muted d-flex align-items-center gap-2">
+                                        <i class="bi bi-google text-danger"></i>
+                                        <span>{{ __('معرف Google Analytics (GA4)') }}</span>
+                                        @if($gaId)
+                                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-1 ms-auto" style="font-size:10px;">
+                                                <i class="bi bi-check-circle-fill me-1"></i>{{ __('مفعل') }}
+                                            </span>
+                                        @else
+                                            <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-2 py-1 ms-auto" style="font-size:10px;">
+                                                <i class="bi bi-dash-circle me-1"></i>{{ __('غير مفعل') }}
+                                            </span>
+                                        @endif
+                                    </label>
+                                    <input type="text" name="google_analytics_id"
+                                        class="form-control bg-light border-0 shadow-none py-2 font-monospace"
+                                        placeholder="G-XXXXXXXXXX"
+                                        value="{{ $gaId }}" dir="ltr">
+                                    <small class="text-muted">{{ __('مثال: G-5MG4BCPZC2') }}</small>
+                                </div>
+
+                                {{-- Google Tag Manager --}}
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold small text-muted d-flex align-items-center gap-2">
+                                        <i class="bi bi-tags text-primary"></i>
+                                        <span>{{ __('Google Tag Manager') }}</span>
+                                        @if($gtmId)
+                                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-1 ms-auto" style="font-size:10px;">{{ __('مفعل') }}</span>
+                                        @endif
+                                    </label>
+                                    <input type="text" name="gtm_id"
+                                        class="form-control bg-light border-0 shadow-none py-2 font-monospace"
+                                        placeholder="GTM-XXXXXXX"
+                                        value="{{ $gtmId }}" dir="ltr">
+                                </div>
+
+                                {{-- TikTok Pixel --}}
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold small text-muted d-flex align-items-center gap-2">
+                                        <i class="bi bi-tiktok text-dark"></i>
+                                        <span>{{ __('TikTok Pixel ID') }}</span>
+                                        @if($tiktokPixelId)
+                                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-1 ms-auto" style="font-size:10px;">{{ __('مفعل') }}</span>
+                                        @endif
+                                    </label>
+                                    <input type="text" name="tiktok_pixel_id"
+                                        class="form-control bg-light border-0 shadow-none py-2 font-monospace"
+                                        placeholder="CXXXXXXXXXXXXXXXXX"
+                                        value="{{ $tiktokPixelId }}" dir="ltr">
+                                </div>
+
+                                {{-- Snapchat Pixel --}}
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold small text-muted d-flex align-items-center gap-2">
+                                        <i class="bi bi-snapchat text-warning"></i>
+                                        <span>{{ __('Snapchat Pixel ID') }}</span>
+                                        @if($snapchatPixelId)
+                                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-1 ms-auto" style="font-size:10px;">{{ __('مفعل') }}</span>
+                                        @endif
+                                    </label>
+                                    <input type="text" name="snapchat_pixel_id"
+                                        class="form-control bg-light border-0 shadow-none py-2 font-monospace"
+                                        placeholder="xxxxxxxx-xxxx-xxxx-xxxx"
+                                        value="{{ $snapchatPixelId }}" dir="ltr">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                     {{-- ============================== --}}
                     {{-- HyperPay Payment Gateway --}}

@@ -56,7 +56,7 @@ class GeneralSettingController extends Controller
             'page_loader_enabled', 'site_font',
             'twilio_sid', 'twilio_auth_token', 'twilio_whatsapp_number', 'twilio_sms_number',
             'whatsapp_template_new_lead', 'whatsapp_template_status_update',
-            'google_analytics_id', 'meta_pixel_id',
+            'google_analytics_id', 'meta_pixel_id', 'gtm_id', 'tiktok_pixel_id', 'snapchat_pixel_id',
             'meta_title', 'meta_description', 'meta_keywords',
             // Coming Soon
             'coming_soon_enabled', 'coming_soon_date', 'coming_soon_title_ar',
@@ -89,48 +89,69 @@ class GeneralSettingController extends Controller
             'mail_from_name',
         ];
 
+        $section = $request->input('settings_section', 'general');
+        $trackingKeys = ['google_analytics_id', 'meta_pixel_id', 'gtm_id', 'tiktok_pixel_id', 'snapchat_pixel_id'];
+
         // Update text/array settings
         foreach ($keys as $key) {
             if ($request->has($key)) {
-                Setting::updateOrCreate(['key' => $key], ['value' => $request->get($key)]);
+                $val = $request->get($key);
+
+                if (in_array($key, $trackingKeys, true)) {
+                    $val = trim((string) ($val ?? ''));
+                    if ($key === 'meta_pixel_id' && $val !== '' && ! ctype_digit($val)) {
+                        if (preg_match('/(?:fbq\([\'"]init[\'"]\s*,\s*[\'"]|tr\?id=)(\d{5,25})/', $val, $m)) {
+                            $val = $m[1];
+                        }
+                    }
+                }
+
+                Setting::updateOrCreate(['key' => $key], ['value' => $val]);
             } elseif (in_array($key, ['twilio_sid', 'twilio_auth_token', 'twilio_whatsapp_number', 'twilio_sms_number', 'whatsapp_template_new_lead', 'whatsapp_template_status_update'])) {
                 // Allow empty values for these keys
-                Setting::updateOrCreate(['key' => $key], ['value' => $request->get($key, '')]);
+                if ($section === 'integrations') {
+                    Setting::updateOrCreate(['key' => $key], ['value' => $request->get($key, '')]);
+                }
             }
         }
 
-        // Checkbox unchecked case for page_loader_enabled, coming_soon_enabled, cookie_consent_enabled
-        if (! $request->has('page_loader_enabled')) {
-            Setting::updateOrCreate(['key' => 'page_loader_enabled'], ['value' => '0']);
-        }
-        if (! $request->has('coming_soon_enabled')) {
-            Setting::updateOrCreate(['key' => 'coming_soon_enabled'], ['value' => '0']);
-        }
-        if (! $request->has('cookie_consent_enabled')) {
-            Setting::updateOrCreate(['key' => 'cookie_consent_enabled'], ['value' => '0']);
-        }
-        if (! $request->has('otp_enabled')) {
-            Setting::updateOrCreate(['key' => 'otp_enabled'], ['value' => '0']);
-        }
-        if (! $request->has('hyperpay_enabled')) {
-            Setting::updateOrCreate(['key' => 'hyperpay_enabled'], ['value' => '0']);
+        // Checkbox unchecked cases scoped by settings section so saving one tab never overwrites another
+        if ($section === 'general') {
+            if (! $request->has('page_loader_enabled')) {
+                Setting::updateOrCreate(['key' => 'page_loader_enabled'], ['value' => '0']);
+            }
+            if (! $request->has('coming_soon_enabled')) {
+                Setting::updateOrCreate(['key' => 'coming_soon_enabled'], ['value' => '0']);
+            }
+            if (! $request->has('cookie_consent_enabled')) {
+                Setting::updateOrCreate(['key' => 'cookie_consent_enabled'], ['value' => '0']);
+            }
+
+            // Handle Social Media Array
+            $socialIcons = $request->input('social_icon', []);
+            $socialLinks = $request->input('social_link', []);
+            $socialColors = $request->input('social_color', []);
+            $socialMedia = [];
+            foreach ($socialIcons as $index => $icon) {
+                if (! empty($icon) && ! empty($socialLinks[$index])) {
+                    $socialMedia[] = [
+                        'icon' => $icon,
+                        'link' => $socialLinks[$index],
+                        'color' => $socialColors[$index] ?? '#333333',
+                    ];
+                }
+            }
+            Setting::updateOrCreate(['key' => 'social_media'], ['value' => $socialMedia]);
         }
 
-        // Handle Social Media Array
-        $socialIcons = $request->input('social_icon', []);
-        $socialLinks = $request->input('social_link', []);
-        $socialColors = $request->input('social_color', []);
-        $socialMedia = [];
-        foreach ($socialIcons as $index => $icon) {
-            if (! empty($icon) && ! empty($socialLinks[$index])) {
-                $socialMedia[] = [
-                    'icon' => $icon,
-                    'link' => $socialLinks[$index],
-                    'color' => $socialColors[$index] ?? '#333333',
-                ];
+        if ($section === 'integrations') {
+            if (! $request->has('otp_enabled')) {
+                Setting::updateOrCreate(['key' => 'otp_enabled'], ['value' => '0']);
+            }
+            if (! $request->has('hyperpay_enabled')) {
+                Setting::updateOrCreate(['key' => 'hyperpay_enabled'], ['value' => '0']);
             }
         }
-        Setting::updateOrCreate(['key' => 'social_media'], ['value' => $socialMedia]);
 
         // Handle Default Car Thumbnail Deletion
         if ($request->input('delete_default_car_thumbnail') === '1') {
@@ -268,30 +289,32 @@ class GeneralSettingController extends Controller
             Setting::updateOrCreate(['key' => 'hero_slides'], ['value' => $newSlides]);
         }
 
-        // Handle Promo Popup
-        $existingPopup = Setting::where('key', 'promo_popup')->first();
-        $existingPopupValue = [];
-        if ($existingPopup && ! empty($existingPopup->value)) {
-            $existingPopupValue = is_array($existingPopup->value) ? $existingPopup->value : (json_decode($existingPopup->value, true) ?: []);
-        }
-
-        $popupImage = $existingPopupValue['image'] ?? null;
-        if ($request->hasFile('popup_image')) {
-            $popupImage = $request->file('popup_image')->store('settings/popup', 'public');
-            if (! empty($existingPopupValue['image']) && \Storage::disk('public')->exists($existingPopupValue['image'])) {
-                \Storage::disk('public')->delete($existingPopupValue['image']);
+        // Handle Promo Popup (only when saving General settings)
+        if ($section === 'general') {
+            $existingPopup = Setting::where('key', 'promo_popup')->first();
+            $existingPopupValue = [];
+            if ($existingPopup && ! empty($existingPopup->value)) {
+                $existingPopupValue = is_array($existingPopup->value) ? $existingPopup->value : (json_decode($existingPopup->value, true) ?: []);
             }
-        }
 
-        $popupData = [
-            'enabled' => $request->boolean('popup_enabled', false),
-            'image' => $popupImage,
-            'title' => $request->input('popup_title', ''),
-            'text' => $request->input('popup_text', ''),
-            'link' => $request->input('popup_link', ''),
-            'button_text' => $request->input('popup_button_text', __('تصفح العروض')),
-        ];
-        Setting::updateOrCreate(['key' => 'promo_popup'], ['value' => $popupData]);
+            $popupImage = $existingPopupValue['image'] ?? null;
+            if ($request->hasFile('popup_image')) {
+                $popupImage = $request->file('popup_image')->store('settings/popup', 'public');
+                if (! empty($existingPopupValue['image']) && \Storage::disk('public')->exists($existingPopupValue['image'])) {
+                    \Storage::disk('public')->delete($existingPopupValue['image']);
+                }
+            }
+
+            $popupData = [
+                'enabled' => $request->boolean('popup_enabled', false),
+                'image' => $popupImage,
+                'title' => $request->input('popup_title', ''),
+                'text' => $request->input('popup_text', ''),
+                'link' => $request->input('popup_link', ''),
+                'button_text' => $request->input('popup_button_text', __('تصفح العروض')),
+            ];
+            Setting::updateOrCreate(['key' => 'promo_popup'], ['value' => $popupData]);
+        }
 
         // Handle Main Gallery (Multiple Images)
         if ($request->hasFile('main_gallery')) {
@@ -329,6 +352,7 @@ class GeneralSettingController extends Controller
         // Clear settings cache
         try {
             app(\App\Services\Cache\BaseCacheService::class)->forgetSettings();
+            app(\App\Services\Cache\HomeCacheService::class)->forgetHome();
         } catch (\Throwable $e) {
             // Ignore if cache service unavailable
         }

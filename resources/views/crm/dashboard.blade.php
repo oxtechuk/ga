@@ -101,9 +101,36 @@
                             </span>
                         @endif
                     </div>
+                    @if(!empty($trackingGTM))
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-tags text-primary" style="font-size:15px;"></i>
+                        <span class="small fw-bold">GTM</span>
+                        <span class="badge rounded-pill" style="background:#EDFAF4;color:#12B76A;font-size:10px;">
+                            <i class="bi bi-check-circle-fill me-1"></i>{{ $trackingGTM }}
+                        </span>
+                    </div>
+                    @endif
+                    @if(!empty($trackingTikTok))
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-tiktok text-dark" style="font-size:15px;"></i>
+                        <span class="small fw-bold">TikTok</span>
+                        <span class="badge rounded-pill" style="background:#EDFAF4;color:#12B76A;font-size:10px;">
+                            <i class="bi bi-check-circle-fill me-1"></i>{{ $trackingTikTok }}
+                        </span>
+                    </div>
+                    @endif
+                    @if(!empty($trackingSnap))
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-snapchat text-warning" style="font-size:15px;"></i>
+                        <span class="small fw-bold">Snapchat</span>
+                        <span class="badge rounded-pill" style="background:#EDFAF4;color:#12B76A;font-size:10px;">
+                            <i class="bi bi-check-circle-fill me-1"></i>{{ $trackingSnap }}
+                        </span>
+                    </div>
+                    @endif
                 </div>
-                <a href="{{ route('crm.settings.seo') }}" class="btn btn-sm rounded-3 ms-auto" style="background:var(--crm-red-light);color:var(--crm-red);font-weight:700;font-size:11px;text-decoration:none;">
-                    <i class="bi bi-gear me-1"></i>{{ __('إعدادات التتبع') }}
+                <a href="{{ route('crm.settings.integrations') }}" class="btn btn-sm rounded-3 ms-auto" style="background:var(--crm-red-light);color:var(--crm-red);font-weight:700;font-size:11px;text-decoration:none;">
+                    <i class="bi bi-gear me-1"></i>{{ __('إعدادات التتبع والربط') }}
                 </a>
             </div>
         </div>

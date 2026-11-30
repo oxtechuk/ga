@@ -14,6 +14,7 @@
 
         <form action="{{ route('crm.settings.update') }}" method="POST" enctype="multipart/form-data">
             @csrf
+            <input type="hidden" name="settings_section" value="general">
             <div class="row g-4">
                 <div class="col-lg-9">
                     {{-- Navigation Tabs --}}

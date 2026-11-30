@@ -12,6 +12,7 @@
 
         <form action="{{ route('crm.settings.update') }}" method="POST">
             @csrf
+            <input type="hidden" name="settings_section" value="seo">
             <div class="row g-4">
                 <div class="col-lg-8">
                     <div class="card border-0 shadow-sm mb-4 rounded-4">

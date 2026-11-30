@@ -60,8 +60,14 @@ class ReportController extends Controller
             ->orderByDesc('total_bookings')
             ->get();
 
+        // 6. Detailed Bookings Table
+        $bookingsList = (clone $base)
+            ->with(['car.brand', 'employee:id,name'])
+            ->latest()
+            ->get();
+
         return view('crm.reports.bookings', compact(
-            'from', 'to', 'financial', 'employees', 'topCars', 'installments', 'sourcesReport', 'settings'
+            'from', 'to', 'financial', 'employees', 'topCars', 'installments', 'sourcesReport', 'bookingsList', 'settings'
         ));
     }
 

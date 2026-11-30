@@ -102,11 +102,14 @@ class DashboardController extends Controller
 
         $trackingGA = Setting::where('key', 'google_analytics_id')->first()?->value ?? '';
         $trackingPixel = Setting::where('key', 'meta_pixel_id')->first()?->value ?? '';
+        $trackingGTM = Setting::where('key', 'gtm_id')->first()?->value ?? '';
+        $trackingTikTok = Setting::where('key', 'tiktok_pixel_id')->first()?->value ?? '';
+        $trackingSnap = Setting::where('key', 'snapchat_pixel_id')->first()?->value ?? '';
 
         return view('crm.dashboard', compact(
             'stats', 'topCars', 'weeklyBookings', 'recentBookings',
             'totalCars', 'totalBrands', 'totalEmployees',
-            'trackingGA', 'trackingPixel'
+            'trackingGA', 'trackingPixel', 'trackingGTM', 'trackingTikTok', 'trackingSnap'
         ));
     }
 }
